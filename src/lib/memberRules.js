@@ -7,7 +7,7 @@ export function perksList(restoreDays = 30) {
   return [
     { icon: "🏷️", title: "Members-only discounts", text: "Codes for Atlanta detail, tint, wrap and parts shops." },
     { icon: "🛍️", title: "TUNR merch for less", text: "Member prices on TUNR hats and shirts." },
-    { icon: "🔥", title: "Streak restore", text: `Missed a day? Bring your Pit Stop streak back, ${every}.` },
+    { icon: "🔥", title: "Streak restore", text: `Missed a day? Bring your Pit Stop streak back free, ${every} (everyone else pays points).` },
     { icon: "🎨", title: "Profile colors", text: "Color your name and photo ring. No invites needed." },
     { icon: "🚗", title: "Your whole garage", text: "Add every car you own, and start your own club." },
     { icon: "🅿️", title: "Every Park Up level", text: "All levels open, no stars needed." },

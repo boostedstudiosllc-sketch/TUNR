@@ -68,11 +68,12 @@ POINTS AND REWARDS (Perks tab)
 - Earn points by checking in at meets (you must actually be there; check-in uses your location), the Daily Pit Stop, streaks, TUNR Rush, TUNR Tuesdays picks, invites, getting-started steps, Boost Day, and purchases from Boosted Studios. Claim waiting points from the 📋 checklist.
 - Boost Day: one weekday a week, opt in, RSVP Going to a meet before it starts, check in there and stay 20 minutes for bonus points. Members find out on the day.
 - Comeback bonus: if you've been away a while you may get an alert with bonus points to claim within 48 hours. Turn these off in Settings → Alerts → Comeback rewards.
+- Lost your Daily Pit Stop streak? The Pit Stop card offers to bring it back (for a streak that ended in the last 7 days): TUNR+ members get 1 free restore a month, and anyone can restore with points (50 points by default, once a week). The card shows which you have, when your next free one is back, and your points. While your streak is going it shows whether your free restore is ready.
 - Spend points on rewards, scratch cards, TUNR Rush scenery and stickers. One free scratch card a week.
 - Points have no cash value, can't be sold or transferred, and can be changed or removed for cheating.
 
 TUNR+ MEMBERSHIP
-- $4.99 a month or $39.99 a year. Includes members-only perks and discounts, restoring a lost Daily Pit Stop streak once every 30 days, and more. Join from Perks or Settings → TUNR+ membership.
+- $4.99 a month or $39.99 a year. Includes members-only perks and discounts, 1 free Daily Pit Stop streak restore a month (others pay points), and more. Join from Perks or Settings → TUNR+ membership.
 - Cancel any time: Settings → TUNR+ membership → MANAGE BILLING (card, plan, cancel). You keep the benefits until the end of the period you paid for. Payments aren't refundable except where the law requires.
 
 MERCH SHOP

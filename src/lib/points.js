@@ -393,11 +393,11 @@ export const STORES = [
 ];
 
 export async function loadPointsSettings() {
-  const fallback = { points_per_dollar: 1, member_bonus: 50, referral_points: 5, welcome_points: 1, receipt_points: 10, photo_points: 25, starter_photo_points: 5, starter_car_points: 10, starter_alerts_points: 5, taco_points: 5, scratch_on: true, daily_points: 1, daily_streak_bonus: 5 };
+  const fallback = { points_per_dollar: 1, member_bonus: 50, referral_points: 5, welcome_points: 1, receipt_points: 10, photo_points: 25, starter_photo_points: 5, starter_car_points: 10, starter_alerts_points: 5, taco_points: 5, scratch_on: true, daily_points: 1, daily_streak_bonus: 5, restore_points: 50 };
   if (!supabase) return fallback;
   const { data, error } = await supabase
     .from("points_settings")
-    .select("points_per_dollar, member_bonus, referral_points, welcome_points, receipt_points, photo_points, starter_photo_points, starter_car_points, starter_alerts_points, taco_points, scratch_on, daily_points, daily_streak_bonus")
+    .select("points_per_dollar, member_bonus, referral_points, welcome_points, receipt_points, photo_points, starter_photo_points, starter_car_points, starter_alerts_points, taco_points, scratch_on, daily_points, daily_streak_bonus, restore_points")
     .maybeSingle();
   if (error) throw new Error(withReason("Couldn't load the points rates.", error));
   return data || fallback;
@@ -478,6 +478,7 @@ export async function savePointsSettings(settings) {
       scratch_on: settings.scratch_on !== false,
       daily_points: Number(settings.daily_points ?? 1),
       daily_streak_bonus: Number(settings.daily_streak_bonus ?? 5),
+      restore_points: Math.max(0, Math.min(1000, Number(settings.restore_points ?? 50) || 0)),
       updated_at: new Date().toISOString(),
     })
     .eq("id", true);

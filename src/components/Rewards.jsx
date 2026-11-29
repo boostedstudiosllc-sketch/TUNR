@@ -73,7 +73,7 @@ export default function RewardsPanel({ user, initialCard = "", onToast }) {
   const [rewards, setRewards] = useState([]);
   const [claims, setClaims] = useState([]);
   const [history, setHistory] = useState([]);
-  const [rates, setRates] = useState({ points_per_dollar: 1, member_bonus: 50, referral_points: 5, welcome_points: 1, receipt_points: 10, photo_points: 25, starter_photo_points: 5, starter_car_points: 10, starter_alerts_points: 5, taco_points: 5, scratch_on: true, daily_points: 1, daily_streak_bonus: 5 });
+  const [rates, setRates] = useState({ points_per_dollar: 1, member_bonus: 50, referral_points: 5, welcome_points: 1, receipt_points: 10, photo_points: 25, starter_photo_points: 5, starter_car_points: 10, starter_alerts_points: 5, taco_points: 5, scratch_on: true, daily_points: 1, daily_streak_bonus: 5, restore_points: 50 });
   const [streak, setStreak] = useState(null);
   const [showBoard, setShowBoard] = useState(false);
   const [error, setError] = useState("");
@@ -1322,6 +1322,9 @@ export function PurchasesAdmin({ onToast }) {
             </Field>
             <Field name="7-DAY BONUS">
               <input style={field} inputMode="numeric" maxLength={2} value={rates.daily_streak_bonus ?? 5} onChange={(e) => setRates((r) => ({ ...r, daily_streak_bonus: e.target.value.replace(/\D/g, "") }))} />
+            </Field>
+            <Field name="STREAK RESTORE, POINTS (0 = OFF)">
+              <input style={field} inputMode="numeric" maxLength={4} value={rates.restore_points ?? 50} onChange={(e) => setRates((r) => ({ ...r, restore_points: e.target.value.replace(/\D/g, "") }))} />
             </Field>
           </div>
           <div style={{ display: "flex", gap: 10, marginTop: 8, alignItems: "flex-end" }}>

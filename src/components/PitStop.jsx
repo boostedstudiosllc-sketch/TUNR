@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { claimPitStop, restorePitStop } from "../lib/pitStop.js";
-import { weekDots, bonusLine, restoreOffer } from "../lib/pitStopRules.js";
+import { weekDots, bonusLine, restoreOffer, protectionLine, restoredLine } from "../lib/pitStopRules.js";
 
 // The Daily Pit Stop card: seven days in a row, a point a day, a bonus on
 // the 7th (117_daily_pit_stop.sql). Used in the pop-up once a day
@@ -9,15 +9,15 @@ import { weekDots, bonusLine, restoreOffer } from "../lib/pitStopRules.js";
 export function PitStopCard({ status: given, onClaimed, onError }) {
   const [busy, setBusy] = useState(false);
   const [won, setWon] = useState(null); // { points, streak, bonus }
-  const [restored, setRestored] = useState(null); // the streak brought back (TUNR+)
-  const status = restored ? { ...given, streak: restored, lost_streak: 0 } : given;
+  const [restored, setRestored] = useState(null); // { streak, paid, balance, free_at } once restored
+  const status = restored ? { ...given, streak: restored.streak, lost_streak: 0 } : given;
   const done = Boolean(won) || Boolean(status?.today_done);
   const streak = won ? won.streak : status?.streak || 0;
   const offer = won ? null : restoreOffer(status);
-  const restore = async () => {
+  const restore = async (withPoints) => {
     setBusy(true);
     try {
-      setRestored((await restorePitStop()).streak);
+      setRestored(await restorePitStop(withPoints));
     } catch (e) {
       onError?.(e.message);
     } finally {
@@ -50,19 +50,30 @@ export function PitStopCard({ status: given, onClaimed, onError }) {
       {offer && (
         <div style={{ marginTop: 14, padding: "10px 12px", borderRadius: 12, background: "rgba(167,139,250,0.12)", border: "1px solid rgba(167,139,250,0.45)", textAlign: "left" }}>
           <div style={{ fontSize: 14, color: "#DDD6FE", fontFamily: "'Barlow', sans-serif", lineHeight: 1.4 }}>💔 {offer.text}</div>
-          {offer.action === "restore" && (
-            <button onClick={restore} disabled={busy} style={{ width: "100%", marginTop: 8, padding: "10px 0", borderRadius: 10, border: "none", background: "#7C3AED", color: "#fff", fontSize: 15, fontWeight: 900, letterSpacing: 1, cursor: "pointer", fontFamily: "inherit" }}>
-              {busy ? "…" : `💜 RESTORE MY ${status.lost_streak}-DAY STREAK`}
+          {offer.free && (
+            <button onClick={() => restore(false)} disabled={busy} style={{ width: "100%", marginTop: 8, padding: "10px 0", borderRadius: 10, border: "none", background: "#7C3AED", color: "#fff", fontSize: 15, fontWeight: 900, letterSpacing: 1, cursor: "pointer", fontFamily: "inherit" }}>
+              {busy ? "…" : `💜 RESTORE FREE (TUNR+)`}
             </button>
           )}
-          {offer.action === "member" && (
+          {offer.points && (
+            <button onClick={() => restore(true)} disabled={busy || !offer.points.enough} style={{ width: "100%", marginTop: 8, padding: "10px 0", borderRadius: 10, border: "1px solid #FACC15", background: offer.free ? "transparent" : "#FACC15", color: offer.free ? "#FACC15" : "#111", fontSize: 15, fontWeight: 900, letterSpacing: 1, cursor: offer.points.enough ? "pointer" : "default", opacity: offer.points.enough ? 1 : 0.55, fontFamily: "inherit" }}>
+              {busy ? "…" : offer.points.enough ? `⭐ RESTORE FOR ${offer.points.cost} POINTS (YOU HAVE ${offer.points.balance})` : `⭐ NEEDS ${offer.points.cost} POINTS (YOU HAVE ${offer.points.balance})`}
+            </button>
+          )}
+          {offer.join && (
             <button onClick={() => window.dispatchEvent(new CustomEvent("tunr:open", { detail: { link: "open:membership" } }))} style={{ width: "100%", marginTop: 8, padding: "10px 0", borderRadius: 10, border: "1px solid #A855F7", background: "transparent", color: "#DDD6FE", fontSize: 15, fontWeight: 900, letterSpacing: 1, cursor: "pointer", fontFamily: "inherit" }}>
-              💎 SEE TUNR+
+              💎 GET A FREE RESTORE EVERY MONTH WITH TUNR+
             </button>
           )}
+          <ul style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 12.5, color: "#A9A3C9", fontFamily: "'Barlow', sans-serif", lineHeight: 1.45 }}>
+            {offer.rules.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
         </div>
       )}
-      {restored && <div style={{ marginTop: 10, fontSize: 14, fontWeight: 800, color: "#C4B5FD" }}>💜 Streak restored. Claim today to keep it going.</div>}
+      {restored && <div style={{ marginTop: 10, fontSize: 14, fontWeight: 800, color: "#C4B5FD", fontFamily: "'Barlow', sans-serif" }}>{restoredLine(restored)}</div>}
+      {!offer && !restored && protectionLine(status) && <div style={{ marginTop: 10, fontSize: 13, color: "#A9A3C9", fontFamily: "'Barlow', sans-serif" }}>{protectionLine(status)}</div>}
 
       <div style={{ display: "flex", justifyContent: "center", gap: 7, marginTop: 18 }}>
         {dots.map((d) => (

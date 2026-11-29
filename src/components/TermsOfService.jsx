@@ -289,8 +289,9 @@ export default function TermsOfService({ onAccept, onClose, onDecline = null, re
           <br />
           <br />
           <strong>Spending points.</strong> Besides rewards, you can spend points on TUNR Rush
-          scenery (looks only: it never changes a run's score or points) and, when we offer it, a
-          mailed sticker. Spent points aren't given back, except when we cancel a sticker order
+          scenery (looks only: it never changes a run's score or points), bringing back a Daily Pit
+          Stop streak, scratch cards (section 19) and, when we offer it, a mailed sticker. Spent
+          points aren't given back, except when we cancel a sticker order
           paid with points. What you unlock is for your account only.
           We can change point values, rewards and the rules, or end the program, at any time;
           points never become something you own.

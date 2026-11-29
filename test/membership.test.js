@@ -163,6 +163,6 @@ test("membership errors say what went wrong", () => {
 });
 
 test("the streak restore offer uses the wait from the database", () => {
-  assert.match(restoreOffer({ lost_streak: 9, can_restore: true, restore_days: 30 }).text, /once a month/);
+  assert.match(restoreOffer({ lost_streak: 9, member: true, can_restore: true, restore_days: 30 }).rules[0], /once a month, ready now/);
   assert.match(restoreOffer({ lost_streak: 9, restore_days: 90 }).text, /once every 90 days/);
 });
