@@ -159,7 +159,9 @@ export default function Shop({ user, onClose, onNeedAccount }) {
           <button disabled={busy} onClick={pay} style={{ ...bigButton, marginTop: 10 }}>
             {!user ? "CREATE A FREE ACCOUNT TO BUY" : busy ? "OPENING SECURE CHECKOUT…" : `CHECKOUT · ${priceLabel(totals.total)}`}
           </button>
-          <div style={{ ...muted, fontSize: 11.5, marginTop: 6 }}>Paid by card on Stripe's secure page, where you enter where to ship it (US only).</div>
+          <div style={{ ...muted, fontSize: 11.5, marginTop: 6 }}>
+            <strong>All sales are final: no returns, exchanges or refunds.</strong> Check your size first. Paid by card on Stripe's secure page, where you enter where to ship it (US only).
+          </div>
           {!me.isMember && pct > 0 && (
             <button onClick={openTunrPlus} style={{ background: "none", border: "none", color: "var(--a-a855f7)", fontWeight: 800, fontSize: 13.5, padding: "6px 0 0", cursor: "pointer" }}>
               💎 Save {pct}% with TUNR+ ›

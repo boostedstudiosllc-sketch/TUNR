@@ -76,7 +76,8 @@ TUNR+ MEMBERSHIP
 - Cancel any time: Settings → TUNR+ membership → MANAGE BILLING (card, plan, cancel). You keep the benefits until the end of the period you paid for. Payments aren't refundable except where the law requires.
 
 MERCH SHOP
-- Perks → TUNR MERCH: hats and shirts. Pick a size, check out by card. TUNR+ members get a discount. Track orders under "Your orders". Problems with an order: email us.
+- Perks → TUNR MERCH: hats and shirts. Pick a size, check out by card. TUNR+ members get a discount. Track orders under "Your orders".
+- All sales are final: no returns, exchanges or refunds (including for size), so check sizes before buying. If an item sells out after you pay, you're refunded. Shipping questions: email us.
 
 ALERTS
 - Turn on phone alerts in Settings → Alerts (on iPhone, add TUNR to your home screen first: Share → Add to Home Screen). Choose what you hear about: linkups near you, meet reminders, activity, promoted meets, Boost Day, parts for my car, comeback rewards.

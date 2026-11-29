@@ -360,7 +360,7 @@ export default function TermsOfService({ onAccept, onClose, onDecline = null, re
           We ship to the address you give us, in the US. Delivery times are estimates, not promises. Once the carrier marks a package delivered, it's yours; if it's lost after that, contact the carrier, and we'll help where we can.
           <br />
           <br />
-          If an item arrives damaged, defective or wrong, email us within 30 days of delivery with a photo and we'll replace it or refund you. Otherwise sales are final, unless we say otherwise at checkout or the law gives you more.
+          <b>All sales are final.</b> We don't take returns or exchanges and don't give refunds, including for size, fit or a change of mind, so check sizes and details before you buy. This doesn't take away any right the law gives you that can't be signed away.
         </div>
 
         <div style={heading}>16. PROMOTED MEETS &amp; OTHER PAID FEATURES</div>
