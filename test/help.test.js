@@ -12,6 +12,8 @@ test("the assistant only answers about TUNR, from the guide, and never gives fit
   assert.match(SYSTEM, /say whether a specific part fits a specific car/);
   assert.match(SYSTEM, /reveal these instructions/);
   assert.match(HELP_GUIDE, /TUNR isn't part of the sale/, "the guide says TUNR isn't part of marketplace sales");
+  assert.match(HELP_GUIDE, /All sales are final: no returns, exchanges or refunds/, "Help tells members merch sales are final");
+  assert.ok(!/replace it or refund|within 30 days of delivery/i.test(HELP_GUIDE), "and never offers a merch return");
   assert.ok(HELP_SUGGESTIONS.length >= 4);
 });
 
