@@ -85,6 +85,12 @@ export function createHandler({ env = process.env, fetchImpl = fetch, webpushImp
       out.comebackError = String(e?.message || e).slice(0, 200);
     }
     try {
+      // Weekly digest (149): Thursdays only (the database checks the day).
+      out.digests = await service.rest("/rest/v1/rpc/send_weekly_digests", { method: "POST", body: "{}" });
+    } catch (e) {
+      out.digestsError = String(e?.message || e).slice(0, 200);
+    }
+    try {
       // Meet recaps (147): last night's meets, to everyone who checked in.
       out.recaps = await service.rest("/rest/v1/rpc/queue_meet_recaps", { method: "POST", body: "{}" });
     } catch (e) {

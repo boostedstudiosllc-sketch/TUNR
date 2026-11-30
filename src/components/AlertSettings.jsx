@@ -136,6 +136,12 @@ export default function AlertSettings({ user, onClose, onToast }) {
               sub="When someone lists a part made for a car in your garage (same make, model, year and trim), and when you add a car that parts are already listed for."
             />
             <Toggle
+              on={settings.digest !== false}
+              onChange={(v) => save({ digest: v })}
+              title="Weekly digest"
+              sub="Thursday mornings: how many meets are on this weekend near you, new shops for your car, and your season standing."
+            />
+            <Toggle
               on={settings.comeback !== false}
               onChange={(v) => save({ comeback: v })}
               title="Comeback rewards"
