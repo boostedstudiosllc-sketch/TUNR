@@ -55,4 +55,46 @@ select tests.login(tests.id('alpha'));
 select tests.eq((public.meet_recap('00000000-0000-0000-0000-0000000c0001', public.atl_today() - 1))->>'status', 'not_found', 'a taken-down meet has no recap');
 select tests.logout();
 
+-- 151: a recap names nobody. Car photos (their link carries the owner's id)
+-- and years are left out, and so are the cars of members hidden from
+-- leaderboards and of anyone blocked either way, and photos by people you
+-- blocked.
+select tests.user('dave');
+select tests.user('shy');
+select tests.user('blocker');
+select tests.user('stalker');
+select tests.logout();
+update public.profiles set hide_from_leaderboards = true where id = tests.id('shy');
+insert into public.blocks (blocker_id, blocked_id) values (tests.id('blocker'), tests.id('stalker'));
+insert into public.events (id, title, created_by, start_at, end_at, location, lat, lng) values
+  ('00000000-0000-0000-0000-0000000c0003', 'Sunday Lot', tests.id('host'), now() - interval '1 day', now() - interval '20 hours', 'Lot', 33.75, -84.39);
+insert into public.vehicles (owner_id, year, make, model, is_primary, photo_url) values
+  (tests.id('dave'), 2017, 'Nissan', 'GT-R', true, 'http://127.0.0.1:54321/storage/v1/object/public/vehicle-photos/' || tests.id('dave') || '/gtr.jpg'),
+  (tests.id('shy'), 1997, 'Porsche', '993 Turbo S', true, null),
+  (tests.id('blocker'), 2012, 'Tesla', 'Roadster', true, null);
+insert into public.meet_checkins (user_id, event_id, occurrence, distance_m)
+select tests.id(u), '00000000-0000-0000-0000-0000000c0003', public.atl_today() - 1, 10 from unnest(array['dave', 'shy', 'blocker']) u;
+insert into public.meet_photos (event_id, user_id, photo_url) values
+  ('00000000-0000-0000-0000-0000000c0003', tests.id('stalker'), 'https://x.supabase.co/storage/v1/object/public/meet-photos/s/1.jpg');
+select tests.login(tests.id('stalker'));
+create temp table r3 as select public.meet_recap('00000000-0000-0000-0000-0000000c0003', public.atl_today() - 1) as j;
+grant select on r3 to authenticated;
+select tests.eq((select (j->>'checkins')::int from r3), 3, 'everyone who checked in is counted');
+select tests.ok((select position(tests.id('dave')::text in j::text) = 0 from r3), 'a car photo doesn''t give away whose car it is');
+select tests.ok(not exists (select 1 from r3, jsonb_array_elements(j->'cars') x where x ? 'photo_url' or x ? 'year'), 'cars are make and model only, like the attendee list');
+select tests.ok(not exists (select 1 from r3, jsonb_array_elements(j->'cars') x where x->>'make' = 'Tesla'), 'a member who blocked you isn''t in the cars you see');
+select tests.ok(not exists (select 1 from r3, jsonb_array_elements(j->'makes') x where x->>'make' = 'Tesla'), 'or in the makes');
+select tests.ok(not exists (select 1 from r3, jsonb_array_elements(j->'cars') x where x->>'make' = 'Porsche'), 'a member hidden from leaderboards isn''t listed');
+select tests.ok(not exists (select 1 from r3, jsonb_array_elements(j->'makes') x where x->>'make' = 'Porsche'), 'or counted by make');
+select tests.login(tests.id('blocker'));
+select tests.eq((select jsonb_array_length(j->'photos') from public.meet_recap('00000000-0000-0000-0000-0000000c0003', public.atl_today() - 1) x(j)), 0, 'no photos from someone you blocked');
+-- Meet photos (shown in the recap, its share card and the gallery) must be
+-- TUNR uploads from your own folder, not any link (a tracking pixel, say).
+select tests.login(tests.id('dave'));
+select tests.fails($$ insert into public.meet_photos (event_id, user_id, photo_url) values ('00000000-0000-0000-0000-0000000c0003', auth.uid(), 'https://tracker.example/pixel.gif') $$, 'bad_photo_url', 'a meet photo can''t be a link to another site');
+select tests.fails($$ insert into public.meet_photos (event_id, user_id, photo_url) values ('00000000-0000-0000-0000-0000000c0003', auth.uid(), 'http://127.0.0.1:54321/storage/v1/object/public/meet-photos/' || tests.id('shy') || '/x.jpg') $$, 'bad_photo_url', 'or someone else''s upload');
+insert into public.meet_photos (event_id, user_id, photo_url) values ('00000000-0000-0000-0000-0000000c0003', auth.uid(), 'http://127.0.0.1:54321/storage/v1/object/public/meet-photos/' || auth.uid() || '/1733000000.jpg');
+select tests.ok(true, 'your own upload is fine');
+select tests.logout();
+
 rollback;

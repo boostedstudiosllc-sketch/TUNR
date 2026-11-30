@@ -39,6 +39,7 @@ export function lotAlertText(a) {
 
 const ERRORS = {
   not_signed_in: "Sign in first.",
+  unconfirmed: "Confirm your email first.",
   bad_rating: "Pick 👍 or 👎.",
   not_found: "That meet isn't listed any more.",
   own_meet: "Hosts can't rate their own meet.",

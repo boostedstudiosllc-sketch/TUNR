@@ -24,4 +24,6 @@ test("lot alerts say what to do", () => {
   assert.match(rateError("not_there"), /checked in/);
   assert.match(rateError("too_soon"), /Wait a few minutes/);
   assert.equal(rateError("weird"), "Couldn't do that. (weird)");
+  assert.match(rateError("unconfirmed"), /Confirm your email/, "accounts that haven't confirmed can't rate or send (151)");
+  assert.match(rateError("not_found"), /isn't listed/, "a taken-down meet can't send lot alerts (151)");
 });

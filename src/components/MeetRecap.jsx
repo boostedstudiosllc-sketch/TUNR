@@ -66,8 +66,9 @@ export default function MeetRecap({ eventId, day = null, onClose, onToast }) {
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {r.cars.map((c, i) => (
                   <div key={i} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    {c.photo_url ? <img src={c.photo_url} alt="" loading="lazy" style={thumb} /> : <span aria-hidden="true" style={{ ...thumb, display: "grid", placeItems: "center" }}>🚗</span>}
-                    <span style={{ fontSize: 15, fontWeight: 800 }}>{[c.year, c.make, c.model].filter(Boolean).join(" ") || "A car"}</span>
+                    {/* Make and model only: a car photo's link carries its owner's id (151). */}
+                    <span aria-hidden="true" style={{ ...thumb, display: "grid", placeItems: "center" }}>🚗</span>
+                    <span style={{ fontSize: 15, fontWeight: 800 }}>{[c.make, c.model].filter(Boolean).join(" ") || "A car"}</span>
                   </div>
                 ))}
               </div>

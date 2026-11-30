@@ -104,3 +104,7 @@ test("sign-in errors say what actually happened", async () => {
   assert.equal(authErrorMessage({ message: "Invalid login credentials" }), "Wrong email or password.");
   assert.equal(authErrorMessage({ message: "boom" }), "Couldn't sign you in. (boom)");
 });
+
+test("a meet photo that isn't a TUNR upload says so (151)", () => {
+  assert.match(friendlyWriteError({ message: "bad_photo_url" }, "Couldn't add that photo."), /uploaded from your phone/);
+});

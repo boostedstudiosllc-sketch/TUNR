@@ -15,6 +15,7 @@ const WRITE_ERROR_COPY = {
   rate_limit_photos:
     "You're posting photos quickly — give it a few minutes and try again.",
   photo_limit_per_meet: "That's the photo limit for one meet.",
+  bad_photo_url: "That photo has to be uploaded from your phone, not linked from another site.",
   rate_limit_requests:
     "We've had several requests about this recently. Email us instead and we'll sort it out.",
   not_listable:

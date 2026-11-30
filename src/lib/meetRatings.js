@@ -17,9 +17,11 @@ export async function rateMeet(eventId, score, reason = null) {
   return data;
 }
 
-export async function loadHostRep(host) {
+// On a meet, pass its id: the rating is that meet's host's own (151), not
+// everyone who has posted under the same name.
+export async function loadHostRep(host, eventId = null) {
   if (!supabase || !host) return null;
-  const { data, error } = await supabase.rpc("host_reputation", { p_host: host });
+  const { data, error } = await supabase.rpc("host_reputation", { p_host: host, p_event: eventId });
   if (error) throw new Error(withReason("Couldn't load the host's rating.", error));
   return data;
 }

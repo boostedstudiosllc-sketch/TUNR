@@ -205,7 +205,7 @@ export default function MeetDetail({
               }}
             >
               Hosted by @{event.host} {event.verified && "✓"}
-              <HostRep host={event.host} style={{ display: "block", marginTop: 2 }} />
+              <HostRep host={event.host} eventId={event.id} style={{ display: "block", marginTop: 2 }} />
             </div>
             {cohosts.length > 0 && (
               <div style={{ fontSize: 12.5, color: "var(--n-999999)", width: "100%", marginTop: -4 }}>

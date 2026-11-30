@@ -56,17 +56,17 @@ export default function RateMeet({ eventId, onToast }) {
 }
 
 // The host's rating, on the meet and their profile.
-export function HostRep({ host, style = {} }) {
+export function HostRep({ host, eventId = null, style = {} }) {
   const [rep, setRep] = useState(null);
   useEffect(() => {
     let alive = true;
-    loadHostRep(host)
+    loadHostRep(host, eventId)
       .then((r) => alive && setRep(r))
       .catch(() => {}); // quiet: the rating is extra; the meet shows without it
     return () => {
       alive = false;
     };
-  }, [host]);
+  }, [host, eventId]);
   if (!rep) return null;
   const tone = repTone(rep);
   const color = tone === "good" ? "var(--a-86efac)" : tone === "bad" ? "var(--a-f87171)" : tone === "ok" ? "var(--a-fbbf24)" : "var(--n-888888)";
