@@ -71,6 +71,12 @@ export function createHandler({ env = process.env, fetchImpl = fetch, webpushImp
       out.awardsError = String(e?.message || e).slice(0, 200);
     }
     try {
+      // Seasons (141): crown the winners of a season that just ended.
+      out.seasonWinners = await service.rest("/rest/v1/rpc/finish_seasons", { method: "POST", body: "{}" });
+    } catch (e) {
+      out.seasonsError = String(e?.message || e).slice(0, 200);
+    }
+    try {
       // Comeback nudges (136): queue today's, each for a random afternoon time.
       out.comebackQueued = await service.rest("/rest/v1/rpc/queue_comeback_nudges", { method: "POST", body: "{}" });
       out.comebackSent = await service.rest("/rest/v1/rpc/release_comeback_nudges", { method: "POST", body: "{}" });

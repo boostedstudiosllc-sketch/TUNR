@@ -7,6 +7,7 @@ import TunrTuesdays from "./TunrTuesdays.jsx";
 import ScratchCards from "./ScratchCards.jsx";
 import DetailingRequest from "./DetailingRequest.jsx";
 import { failWith } from "../lib/toast.js";
+import SeasonCard from "./SeasonCard.jsx";
 
 const CATEGORY_LABELS = {
   detailing: "DETAILING",
@@ -111,6 +112,7 @@ export default function PerksTab({ user, onNeedAccount, onToast, launch = null, 
         }}
       >
         <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: 1 }}>PERKS</div>
+        <SeasonCard user={user} />
         <div style={{ fontSize: 13, color: "var(--n-888888)", marginTop: 4, fontFamily: "'Barlow', sans-serif" }}>
           {isMember
             ? "Your member discounts at Atlanta shops."

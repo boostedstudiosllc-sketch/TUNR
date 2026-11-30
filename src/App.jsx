@@ -63,6 +63,7 @@ import NotificationBell from "./components/NotificationBell.jsx";
 import ThemeToggle from "./components/ThemeToggle.jsx";
 import ComebackSheet from "./components/ComebackSheet.jsx";
 import HelpChat from "./components/HelpChat.jsx";
+import Leaderboard from "./components/Leaderboard.jsx";
 import { markSeen } from "./lib/comeback.js";
 import RatePrompt from "./components/RatePrompt.jsx";
 import Checklist from "./components/Checklist.jsx";
@@ -259,6 +260,7 @@ export default function App() {
     };
   }, [user?.id]);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [seasonsOpen, setSeasonsOpen] = useState(false);
   useEffect(() => {
     const open = () => setSpotsOpen(true);
     window.addEventListener(SPOTS_OPEN, open);
@@ -803,6 +805,7 @@ export default function App() {
       else if (id === "shop") setShopOpen(true);
       else if (id === "boost") (setPitStop(null), setBoostOpen(true));
       else if (id === "help") setHelpOpen(true);
+      else if (id === "seasons") setSeasonsOpen(true);
       else if (id === "comeback")
         markSeen()
           .then((offer) => (offer ? setComeback(offer) : showToast("That bonus was already claimed or has ended.")))
@@ -1844,6 +1847,7 @@ export default function App() {
       {setupTour && user && <SetupTour all={setupTour === "all"} onDone={() => (setSetupTour(null), setPitStop(null))} onToast={showToast} />}
       {pitStop && !setupTour && <PitStopPopup status={pitStop} onClose={() => setPitStop(null)} onToast={showToast} />}
       {helpOpen && <HelpChat onClose={() => setHelpOpen(false)} />}
+      {seasonsOpen && <Leaderboard initialKind="season" onClose={() => setSeasonsOpen(false)} onOpenPerson={(id) => (setSeasonsOpen(false), setPersonView(id))} />}
       {comeback && <ComebackSheet offer={comeback} onClose={() => setComeback(null)} onToast={showToast} />}
       {boostOpen && (
         <BoostSheet
