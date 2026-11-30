@@ -46,10 +46,10 @@ export default function TicketsAdmin({ onToast }) {
         <>
           <div style={{ ...card, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontFamily: "'Barlow', sans-serif", fontSize: 14 }}>
             <div>
-              <b>{d.tickets_sold}</b> tickets sold
+              <b>{Number(d.tickets_sold || 0).toLocaleString("en-US")}</b> tickets sold
             </div>
             <div>
-              <b>{d.hosts_linked}</b> hosts with payouts
+              <b>{Number(d.hosts_linked || 0).toLocaleString("en-US")}</b> hosts with payouts
             </div>
             <div>
               <b>{exactMoney(d.sales_cents)}</b> to hosts
@@ -61,7 +61,7 @@ export default function TicketsAdmin({ onToast }) {
               <b>{exactMoney(d.fees_30d_cents)}</b> fees, 30 days
             </div>
             <div>
-              <b>{d.refunded_orders}</b> refunded orders
+              <b>{Number(d.refunded_orders || 0).toLocaleString("en-US")}</b> refunded orders
             </div>
           </div>
           <div style={{ ...muted, fontSize: 12 }}>Stripe's card fee comes out of TUNR's fee.</div>
@@ -91,7 +91,7 @@ export default function TicketsAdmin({ onToast }) {
           {d.events.length === 0 && <div style={muted}>None yet.</div>}
           {d.events.map((e) => (
             <div key={e.id} style={{ ...muted, color: "var(--n-cccccc)", padding: "6px 0", borderBottom: "1px solid var(--n-222222)" }}>
-              <b>{e.title}</b> · {new Date(e.start_at).toLocaleDateString()} · {e.sold || 0} sold · {exactMoney(e.sales_cents)} to host · {exactMoney(e.fees_cents)} fees{e.cancelled ? " · cancelled" : ""}
+              <b>{e.title}</b> · {new Date(e.start_at).toLocaleDateString("en-US", { timeZone: "America/New_York" })} · {e.sold || 0} sold · {exactMoney(e.sales_cents)} to host · {exactMoney(e.fees_cents)} fees{e.cancelled ? " · cancelled" : ""}
             </div>
           ))}
         </>

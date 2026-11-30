@@ -4,7 +4,7 @@ import { codeFrom, gateResult } from "../lib/ticketRules.js";
 
 // The gate (145): scan a ticket's QR with the camera (phones whose browser
 // can read QR codes), or type the code. Each ticket gets in once. Always dark.
-export default function TicketGate({ eventTitle = "", initialCode = "", onClose }) {
+export default function TicketGate({ eventId = null, eventTitle = "", initialCode = "", onClose }) {
   const [typed, setTyped] = useState("");
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -20,7 +20,7 @@ export default function TicketGate({ eventTitle = "", initialCode = "", onClose 
     last.current = { code, at: Date.now() };
     setBusy(true);
     try {
-      const r = await scanTicket(code);
+      const r = await scanTicket(code, eventId);
       setResult(gateResult(r));
       navigator.vibrate?.(r?.status === "ok" ? 80 : [60, 60, 60]);
     } catch (e) {

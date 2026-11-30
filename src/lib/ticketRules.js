@@ -5,7 +5,7 @@ export const money = (cents) => {
   const n = Number(cents || 0) / 100;
   return n === 0 ? "Free" : `$${n.toFixed(n % 1 ? 2 : 0)}`;
 };
-export const exactMoney = (cents) => `$${(Number(cents || 0) / 100).toFixed(2)}`;
+export const exactMoney = (cents) => `$${(Number(cents || 0) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 // What an order of qty tickets of this type costs: { ticket, fee, total } in cents.
 export function orderCost(type, qty = 1) {
@@ -78,7 +78,9 @@ export function gateResult(r) {
   const who = r?.holder ? `@${r.holder}` : "Ticket holder";
   switch (r?.status) {
     case "ok":
-      return { tone: "good", title: "✅ ADMIT", line: `${who} · ${r.type || "Ticket"}`, count: r.total ? `${r.checked_in} of ${r.total} in` : "" };
+      return { tone: "good", title: "✅ ADMIT", line: `${who} · ${r.type || "Ticket"}${r.event_title ? ` · ${r.event_title}` : ""}`, count: r.total ? `${r.checked_in} of ${r.total} in` : "" };
+    case "wrong_meet":
+      return { tone: "bad", title: "⛔ WRONG MEET", line: `This ticket is for ${r.event_title || "another meet"}${r.type ? ` (${r.type})` : ""}. Not let in.`, count: "" };
     case "used":
       return { tone: "bad", title: "⛔ ALREADY USED", line: `${who} · ${r.type || "Ticket"} · in at ${new Date(r.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`, count: "" };
     case "void":
@@ -96,3 +98,7 @@ export function payoutLine(p) {
   if (p.charges_enabled) return p.payouts_enabled ? "✅ Payouts are set up. Ticket money goes to your bank through Stripe." : "✅ You can sell tickets. Stripe still needs a detail before it pays out to your bank.";
   return p.details_submitted ? "⏳ Stripe is checking your details. Usually a few minutes." : "Finish setting up payouts with Stripe to sell paid tickets.";
 }
+
+// A ticket's meet time, in the meet's own timezone ("Sat, Dec 19, 9:00 AM").
+export const ticketWhen = (iso, tz = "America/New_York") =>
+  new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: tz || "America/New_York" });

@@ -28,6 +28,16 @@ export function parseRecapLink(link) {
   return m ? { event: m[1], day: m[2] || null } : null;
 }
 
+// The cars that came, same make and model counted together: [["Subaru WRX", 2], …], most first.
+export function carsByModel(cars) {
+  const counts = new Map();
+  for (const c of cars || []) {
+    const name = [c?.make, c?.model].filter(Boolean).join(" ") || "Other";
+    counts.set(name, (counts.get(name) || 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
 // What the share card says.
 export function recapShareData(r) {
   return {

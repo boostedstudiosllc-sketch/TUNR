@@ -267,3 +267,13 @@ test("the gate says it big, and errors say why", () => {
   assert.match(payoutLine({ linked: true, charges_enabled: true, payouts_enabled: true }), /Payouts are set up/);
   assert.match(payoutLine({ linked: true, details_submitted: true }), /checking your details/);
 });
+
+test("polish (152): wrong meet at the gate, the meet's own time, thousands", async () => {
+  const { gateResult: g, ticketWhen, exactMoney: m } = await import("../src/lib/ticketRules.js");
+  assert.match(g({ status: "wrong_meet", event_title: "West Show", type: "Spectator" }).title, /WRONG MEET/);
+  assert.match(g({ status: "wrong_meet", event_title: "West Show" }).line, /for West Show/);
+  assert.match(g({ status: "ok", holder: "jay", type: "Show car", event_title: "Spring Show" }).line, /Spring Show/);
+  assert.equal(ticketWhen("2026-12-19T17:00:00Z", "America/Los_Angeles"), "Sat, Dec 19, 9:00 AM");
+  assert.equal(ticketWhen("2026-12-19T17:00:00Z", null), "Sat, Dec 19, 12:00 PM");
+  assert.equal(m(2841500), "$28,415.00");
+});

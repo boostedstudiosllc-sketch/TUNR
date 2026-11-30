@@ -67,7 +67,7 @@ export function HostRep({ host, eventId = null, style = {} }) {
       alive = false;
     };
   }, [host, eventId]);
-  if (!rep) return null;
+  if (!rep?.shown) return null; // under 5 ratings: no score to show yet
   const tone = repTone(rep);
   const color = tone === "good" ? "var(--a-86efac)" : tone === "bad" ? "var(--a-f87171)" : tone === "ok" ? "var(--a-fbbf24)" : "var(--n-888888)";
   return (

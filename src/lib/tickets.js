@@ -41,8 +41,9 @@ export async function loadHostSales(eventId) {
   return data;
 }
 
-export async function scanTicket(code) {
-  const { data, error } = await supabase.rpc("scan_ticket", { p_code: code });
+// eventId: at this meet's gate, a ticket for another meet is "wrong meet" (152).
+export async function scanTicket(code, eventId = null) {
+  const { data, error } = await supabase.rpc("scan_ticket", { p_code: code, p_event: eventId });
   if (error) throw new Error(withReason("Couldn't check that ticket.", error));
   return data;
 }

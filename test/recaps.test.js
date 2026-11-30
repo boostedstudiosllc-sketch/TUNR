@@ -36,3 +36,8 @@ test("the share card: how many and what, never who", () => {
   assert.equal(card.image, "https://x/p.jpg");
   assert.equal(cardContent("recap", recapShareData({ ...R, you_were_there: false }), { origin: "" }).kicker, "MEET RECAP");
 });
+
+test("the cars that came, same models together", async () => {
+  const { carsByModel } = await import("../src/lib/recapRules.js");
+  assert.deepEqual(carsByModel([{ make: "Subaru", model: "WRX" }, { make: "Honda", model: "Civic" }, { make: "Subaru", model: "WRX" }, {}]), [["Subaru WRX", 2], ["Honda Civic", 1], ["Other", 1]]);
+});

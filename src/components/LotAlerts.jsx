@@ -6,7 +6,9 @@ import { failWith } from "../lib/toast.js";
 
 // On a meet (150): the host's latest updates ("police here", "we're moving")
 // for everyone, and for hosts, one-tap alerts to everyone checked in or going.
-export default function LotAlerts({ event, isHost, live, onToast }) {
+// part: "banner" (the latest update, near the top of the meet), "panel" (the
+// host's buttons) or both.
+export default function LotAlerts({ event, isHost, live, onToast, part = "both" }) {
   const [alerts, setAlerts] = useState([]);
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState("");
@@ -20,9 +22,12 @@ export default function LotAlerts({ event, isHost, live, onToast }) {
       .catch(failWith("Couldn't load the host's updates."));
   useEffect(() => {
     refresh();
-    if (!live) return undefined;
-    const t = setInterval(refresh, 60000);
-    return () => clearInterval(t);
+    window.addEventListener("tunr:lot-alert", refresh);
+    const t = live ? setInterval(refresh, 60000) : null;
+    return () => {
+      window.removeEventListener("tunr:lot-alert", refresh);
+      if (t) clearInterval(t);
+    };
   }, [event.id, live]);
 
   async function send() {
@@ -36,6 +41,7 @@ export default function LotAlerts({ event, isHost, live, onToast }) {
       setMessage("");
       setPlace("");
       await refresh();
+      window.dispatchEvent(new CustomEvent("tunr:lot-alert"));
     } catch (e) {
       onToast(e.message);
     } finally {
@@ -46,7 +52,8 @@ export default function LotAlerts({ event, isHost, live, onToast }) {
   const latest = alerts[0];
   return (
     <>
-      {latest &&
+      {part !== "panel" &&
+        latest &&
         (() => {
           const t = lotAlertText(latest);
           const nav = latest.kind === "move" ? wazeUrl({ place: latest.place, lat: latest.lat, lng: latest.lng }) : null;
@@ -66,7 +73,7 @@ export default function LotAlerts({ event, isHost, live, onToast }) {
             </div>
           );
         })()}
-      {isHost && live && (
+      {part !== "banner" && isHost && live && (
         <div style={{ marginTop: 10 }}>
           {!open ? (
             <button onClick={() => setOpen(true)} style={{ width: "100%", padding: "11px 0", borderRadius: 10, border: "1px solid #EF4444", background: "rgba(239,68,68,0.10)", color: "var(--a-f87171)", fontSize: 13, fontWeight: 900, letterSpacing: 1.4, cursor: "pointer", fontFamily: "'Barlow Condensed', sans-serif" }}>

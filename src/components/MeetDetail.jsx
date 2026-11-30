@@ -1,7 +1,8 @@
 import { activeTheme } from "../lib/theme.js";
 import { useEffect, useState } from "react";
 import { VIBES } from "../data/events.js";
-import { displayDate, displayTime, isPast } from "../lib/dates.js";
+import { displayDate, displayTime, isPast, isHappeningNow, nextOccurrence } from "../lib/dates.js";
+import { loadRecapDay } from "../lib/recaps.js";
 import { CarSilhouette } from "./MeetCard.jsx";
 import Comments from "./Comments.jsx";
 import ReportMeet from "./ReportMeet.jsx";
@@ -63,6 +64,20 @@ export default function MeetDetail({
   // answer, once the RSVP has been saved.
   const [history, setHistory] = useState([]);
   const [promoting, setPromoting] = useState(false);
+  // Lot alerts (150) only around the meet's time: from 30 minutes before to the end.
+  const lotLive = !event.cancelledAt && (isHappeningNow(event) || (() => {
+    const next = nextOccurrence(event);
+    return Boolean(next) && next - Date.now() < 30 * 60000 && next > Date.now();
+  })());
+  // The recap button shows only when this meet has one (152).
+  const [recapDay, setRecapDay] = useState(null);
+  useEffect(() => {
+    setRecapDay(null);
+    if (!user || !(event.recurrence || isPast(event, new Date()))) return;
+    loadRecapDay(event.id)
+      .then(setRecapDay)
+      .catch(() => {}); // quiet: the recap button is extra; the meet shows without it
+  }, [event.id, user?.id]);
   useEffect(() => {
     let alive = true;
     const timer = setTimeout(
@@ -187,6 +202,7 @@ export default function MeetDetail({
 
         <div style={{ padding: "16px 20px 0" }}>
           <div style={{ fontSize: 28, fontWeight: 900, lineHeight: 1.1 }}>{event.title}</div>
+          <LotAlerts event={event} isHost={false} live={lotLive} onToast={onToast} part="banner" />
           <div
             style={{
               display: "flex",
@@ -515,12 +531,12 @@ export default function MeetDetail({
           {canEdit && (event.cancelledAt || !isPast(event, new Date())) && <CancelMeetButton event={event} onChanged={onJoined} onToast={onToast} />}
           {promoting && <PromoteSheet event={event} onClose={() => setPromoting(false)} />}
           {sharing && <ShareSheet kind="meet" title="Share meet" data={{ ...event, when: `${displayDate(event)} · ${displayTime(event)}`, goingCount: event.going }} onClose={() => setSharing(false)} onToast={onToast} />}
-          <LotAlerts event={event} isHost={canEdit} live={!event.cancelledAt && !isPast(event, new Date())} onToast={onToast} />
+          <LotAlerts event={event} isHost={canEdit} live={lotLive} onToast={onToast} part="panel" />
           {user && <RateMeet eventId={event.id} onToast={onToast} />}
-          {user && (event.recurrence || isPast(event, new Date())) && (
+          {user && recapDay && (
             <button
               className="action-btn"
-              onClick={() => window.dispatchEvent(new CustomEvent("tunr:open", { detail: { link: `recap:${event.id}` } }))}
+              onClick={() => window.dispatchEvent(new CustomEvent("tunr:open", { detail: { link: `recap:${event.id}:${recapDay}` } }))}
               style={{ width: "100%", marginTop: 10, padding: "11px 0", background: "var(--n-141414)", border: "1px solid var(--n-2a2a2a)", borderRadius: 10, color: "var(--n-f0f0f0)", fontSize: 13, fontWeight: 800, letterSpacing: 1.5, cursor: "pointer", fontFamily: "'Barlow Condensed', sans-serif" }}
             >
               📸 {event.recurrence ? "LAST MEET'S RECAP" : "SEE THE RECAP"}

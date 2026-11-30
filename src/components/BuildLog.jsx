@@ -96,7 +96,7 @@ export default function BuildLog({ vehicleId, userId, onToast, dark = false }) {
     <div style={{ marginTop: 14, color: text }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
         <div style={{ fontSize: 11, fontWeight: 900, letterSpacing: 1.8, color: sub }}>📒 BUILD LOG · {log.count}</div>
-        {log.spent_cents > 0 && <div style={{ fontSize: 12, color: sub, fontFamily: "'Barlow', sans-serif" }}>{mine ? "Spent" : "Shown"}: {costText(log.spent_cents)}</div>}
+        {log.spent_cents > 0 && <div style={{ fontSize: 12, color: sub, fontFamily: "'Barlow', sans-serif" }}>{mine ? "Spent" : "Spent (shown)"}: {costText(log.spent_cents)}</div>}
       </div>
       {mine && !form && (
         <button onClick={() => (setProblem(""), setForm(blank()))} style={{ ...quietButton, marginTop: 6 }}>
@@ -109,12 +109,12 @@ export default function BuildLog({ vehicleId, userId, onToast, dark = false }) {
         <div style={{ marginTop: 8, padding: 12, borderRadius: 12, border: "1px solid var(--n-2a2a2a)", background: "var(--n-121212)" }}>
           <div style={label}>WHAT WAS DONE</div>
           <input style={field} maxLength={80} value={form.title} onChange={set("title")} placeholder="Coilovers, ceramic tint, oil change…" />
-          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-            <div style={{ flex: 1 }}>
+          <div style={{ marginTop: 8 }}>
+            <div>
               <div style={label}>DATE</div>
               <input type="date" style={field} max={today()} value={form.done_on} onChange={set("done_on")} />
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ marginTop: 8 }}>
               <div style={label}>CATEGORY</div>
               <select style={field} value={form.category} onChange={set("category")}>
                 {LOG_CATS.map(([id, icon, name]) => (
@@ -167,7 +167,7 @@ export default function BuildLog({ vehicleId, userId, onToast, dark = false }) {
               <input type="checkbox" checked={form.add_to_mods} onChange={set("add_to_mods")} /> Also add it to my build sheet's mod list
             </label>
           )}
-          {problem && <div role="alert" style={{ color: "var(--a-f87171)", fontSize: 13, marginTop: 8, fontFamily: "'Barlow', sans-serif" }}>{problem}</div>}
+          {problem && <div role="alert" style={{ color: "var(--a-f87171)", fontSize: 13, margin: "8px 0 10px", fontFamily: "'Barlow', sans-serif" }}>{problem}</div>}
           <div style={{ display: "flex", gap: 8 }}>
             <button disabled={busy === "save"} onClick={save} style={bigButton}>
               {busy === "save" ? "SAVING…" : "SAVE"}

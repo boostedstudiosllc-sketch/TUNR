@@ -4,7 +4,7 @@ import LoadError from "./LoadError.jsx";
 import ShareSheet from "./ShareSheet.jsx";
 import RateMeet from "./MeetRating.jsx";
 import { loadRecap } from "../lib/recaps.js";
-import { makesLine, standingLine, recapDay, recapShareData } from "../lib/recapRules.js";
+import { makesLine, standingLine, recapDay, recapShareData, carsByModel } from "../lib/recapRules.js";
 
 const open = (link) => window.dispatchEvent(new CustomEvent("tunr:open", { detail: { link } }));
 
@@ -31,7 +31,12 @@ export default function MeetRecap({ eventId, day = null, onClose, onToast }) {
       <div style={sheetTitle}>📸 RECAP</div>
       <LoadError message={error} onRetry={load} />
       {!r && !error && <div style={muted}>Loading…</div>}
-      {r && !ok && <div style={muted}>{r.status === "no_recap" ? "No recap yet. Recaps come the morning after a meet where 3 or more people checked in." : "This meet isn't listed any more."}</div>}
+      {r && !ok && <div style={muted}>{r.status === "no_recap" ? "This meet doesn't have a recap. Recaps come the morning after a meet where 3 or more people checked in." : "This meet isn't listed any more."}</div>}
+      {r?.status === "no_recap" && (
+        <button onClick={() => (onClose(), open(`meet:${eventId}`))} style={quietButton}>
+          SEE THE MEET
+        </button>
+      )}
       {ok && (
         <>
           <div style={{ fontSize: 24, fontWeight: 900, lineHeight: 1.1 }}>{r.title}</div>
@@ -64,11 +69,11 @@ export default function MeetRecap({ eventId, day = null, onClose, onToast }) {
             <>
               <div style={label}>WHAT CAME</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                {r.cars.map((c, i) => (
-                  <div key={i} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    {/* Make and model only: a car photo's link carries its owner's id (151). */}
-                    <span aria-hidden="true" style={{ ...thumb, display: "grid", placeItems: "center" }}>🚗</span>
-                    <span style={{ fontSize: 15, fontWeight: 800 }}>{[c.make, c.model].filter(Boolean).join(" ") || "A car"}</span>
+                {/* Make and model only (a car photo's link carries its owner's id, 151), same models counted together. */}
+                {carsByModel(r.cars).map(([name, n]) => (
+                  <div key={name} style={{ fontSize: 15, fontWeight: 800 }}>
+                    🚗 {name}
+                    {n > 1 && <span style={{ color: "var(--n-888888)" }}> ×{n}</span>}
                   </div>
                 ))}
               </div>

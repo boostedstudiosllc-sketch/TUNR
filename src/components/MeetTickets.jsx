@@ -72,7 +72,7 @@ export default function MeetTickets({ event, user, onNeedAccount, onToast }) {
                 {t.description && <div style={muted}>{t.description}</div>}
                 <div style={{ ...muted, color: "var(--n-cccccc)" }}>
                   {priceLine(t)}
-                  {left && <span style={{ color: t.left === 0 ? "var(--a-f87171)" : "var(--a-fbbf24)", fontWeight: 700 }}> · {left}</span>}
+                  {left && t.on_sale && <span style={{ color: t.left === 0 ? "var(--a-f87171)" : "var(--a-fbbf24)", fontWeight: 700 }}> · {left}</span>}
                 </div>
               </div>
               {t.on_sale && (
@@ -89,7 +89,7 @@ export default function MeetTickets({ event, user, onNeedAccount, onToast }) {
             </div>
             {t.on_sale ? (
               <button disabled={busy === t.id} onClick={() => buy(t)} style={buyButton}>
-                {busy === t.id ? "ONE MOMENT…" : t.price_cents > 0 ? `BUY · ${exactMoney(cost.total)}` : n > 1 ? `GET ${n} FREE TICKETS` : "GET A FREE TICKET"}
+                {busy === t.id ? "ONE MOMENT…" : t.price_cents > 0 ? `BUY ${n > 1 ? `${n} ` : ""}· ${exactMoney(cost.total)}` : n > 1 ? `GET ${n} FREE TICKETS` : "GET A FREE TICKET"}
               </button>
             ) : (
               <div style={{ ...muted, marginTop: 6 }}>{t.left === 0 ? "Sold out." : data.open ? (t.price_cents > 0 && data.host && !data.payout_ready ? ticketError("payouts_needed") : "Not on sale right now.") : "Ticket sales are closed."}</div>

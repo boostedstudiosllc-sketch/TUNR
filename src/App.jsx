@@ -120,6 +120,8 @@ const SORTS = [
 // Going or maybe. "Not going" is an answer, not a saved meet.
 const isSaved = (status) => status === "going" || status === "interested";
 
+const GATE_KEY = "tunr.gate.code";
+
 export default function App() {
   const [events, setEvents] = useState([]);
   const [rsvps, setRsvps] = useState({});
@@ -274,7 +276,33 @@ export default function App() {
   const [ticketsOpen, setTicketsOpen] = useState(false);
   // A meet recap (147): { event, day } from "recap:<event>:<day>".
   const [recap, setRecap] = useState(null);
-  const [gateCode, setGateCode] = useState(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("ticket")) || "");
+  // Kept on this tab until it's checked, so a host who scans while signed out
+  // can sign in and land straight back on the gate (152).
+  const [gateCode, setGateCode] = useState(() => {
+    if (typeof window === "undefined") return "";
+    const fromLink = new URLSearchParams(window.location.search).get("ticket");
+    if (fromLink) return fromLink;
+    try {
+      return sessionStorage.getItem(GATE_KEY) || "";
+    } catch (e) {
+      return ""; // quiet: no storage (private mode); the link itself still works
+    }
+  });
+  useEffect(() => {
+    try {
+      if (gateCode) sessionStorage.setItem(GATE_KEY, gateCode);
+      else sessionStorage.removeItem(GATE_KEY);
+    } catch (e) {
+      // quiet: no storage (private mode); the code stays in memory for this visit
+    }
+    if (!gateCode || user) return undefined;
+    // The saved sign-in can take a moment to load; only then ask them to sign in.
+    const t = setTimeout(() => {
+      setTab("profile");
+      showToast("🎟️ Sign in as the meet's host to check this ticket. It opens again once you're signed in.");
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [gateCode, user]);
   useEffect(() => {
     const open = () => setSpotsOpen(true);
     window.addEventListener(SPOTS_OPEN, open);

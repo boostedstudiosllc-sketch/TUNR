@@ -82,11 +82,11 @@ export default function HostTickets({ event, onClose, onToast }) {
           {sales && (
             <div style={{ ...box, display: "flex", justifyContent: "space-around", textAlign: "center" }}>
               <div>
-                <div style={big}>{(sales.types || []).reduce((n, t) => n + Number(t.sold || 0), 0)}</div>
+                <div style={big}>{(sales.types || []).reduce((n, t) => n + Number(t.sold || 0), 0).toLocaleString("en-US")}</div>
                 <div style={muted}>sold</div>
               </div>
               <div>
-                <div style={big}>{(sales.types || []).reduce((n, t) => n + Number(t.checked_in || 0), 0)}</div>
+                <div style={big}>{(sales.types || []).reduce((n, t) => n + Number(t.checked_in || 0), 0).toLocaleString("en-US")}</div>
                 <div style={muted}>in</div>
               </div>
               <div>
@@ -112,7 +112,7 @@ export default function HostTickets({ event, onClose, onToast }) {
                     {st.sold || 0} sold{t.capacity ? ` of ${t.capacity}` : ""} · {st.checked_in || 0} in
                   </div>
                 </div>
-                <button onClick={() => setEdit({ id: t.id, name: t.name, price: String(t.price_cents / 100), capacity: t.capacity ?? "", description: t.description || "", active: t.active, sales_end: t.sales_end })} style={small}>
+                <button onClick={() => setEdit({ id: t.id, name: t.name, price: String(t.price_cents / 100), capacity: t.capacity ?? "", description: t.description || "", active: t.active, sales_end: t.sales_end, sold: Number(st.sold || 0) })} style={small}>
                   EDIT
                 </button>
               </div>
@@ -130,7 +130,8 @@ export default function HostTickets({ event, onClose, onToast }) {
               <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
                 <div style={{ flex: 1 }}>
                   <div style={label}>PRICE ($, 0 = FREE)</div>
-                  <input style={field} inputMode="decimal" value={edit.price} onChange={(e) => setEdit({ ...edit, price: e.target.value.replace(/[^0-9.]/g, "") })} placeholder="25" />
+                  <input style={field} inputMode="decimal" disabled={edit.sold > 0} value={edit.price} onChange={(e) => setEdit({ ...edit, price: e.target.value.replace(/[^0-9.]/g, "") })} placeholder="25" />
+                  {edit.sold > 0 && <div style={{ ...muted, fontSize: 11.5 }}>Locked: people have bought it.</div>}
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={label}>HOW MANY (BLANK = NO LIMIT)</div>
@@ -177,7 +178,7 @@ export default function HostTickets({ event, onClose, onToast }) {
           </div>
         </>
       )}
-      {gate && <TicketGate eventTitle={event.title} onClose={() => (setGate(false), load())} />}
+      {gate && <TicketGate eventId={event.id} eventTitle={event.title} onClose={() => (setGate(false), load())} />}
     </Sheet>
   );
 }
