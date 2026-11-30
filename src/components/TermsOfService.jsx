@@ -3,7 +3,7 @@ import { CONTACT_EMAIL, LEGAL_ENTITY } from "../lib/contact.js";
 import { LINKUP_RULES } from "../lib/linkupRules.js";
 
 // Shown at the top. Change it whenever TOS_VERSION in lib/store.js changes.
-const TERMS_UPDATED = "November 2026";
+const TERMS_UPDATED = "December 2026";
 
 const body = { fontFamily: "'Barlow', sans-serif", fontSize: 13, color: "var(--n-aaaaaa)", lineHeight: 1.7 };
 const heading = {
@@ -367,6 +367,9 @@ export default function TermsOfService({ onAccept, onClose, onDecline = null, re
         <div style={heading}>16. PROMOTED MEETS &amp; OTHER PAID FEATURES</div>
         <div style={body}>
           Promoting a meet buys placement for a time: a spot at the top of Discover, and with Spotlight a banner slide and one alert to members nearby. It doesn't guarantee views, RSVPs, attendance or any result. The price and what you get are shown before you pay through Stripe. If the meet is removed, hidden or over before the promotion starts, you get a refund; once a promotion is live it isn't refundable, except where the law requires. We can turn down or stop a promotion for a meet that breaks these terms, without a refund. Promoted meets are labeled "Promoted"; promotion isn't an endorsement by us.
+          <br />
+          <br />
+          <b>Shop listings.</b> A business can pay monthly for a page in Perks → Local shops, a deal for members, and turns in the Discover banner. We check that a shop appears to be a real business before its page goes live, and you pay only after it's approved. "Checked by TUNR" means only that; it isn't an endorsement, a license check or a guarantee of the shop's work, prices, insurance or deal. Listings renew monthly until you cancel in billing, and stay up until the end of the month you've paid for; payments aren't refundable, including for part months, except where the law requires. You're responsible for everything on your page being true and lawful (your deal included), for honoring your deal, and for your own licenses, taxes and work. Changing your shop's name, address or kind of business sends it back to us to check. We can pause or remove a listing that breaks these terms, gets credible complaints, or misleads members, without a refund. Members: anything you buy from or arrange with a listed shop is between you and the shop (section 21); TUNR isn't part of it and isn't responsible for it.
         </div>
 
         <div style={heading}>17. MAPS, DIRECTIONS, LOCATION &amp; DRIVING</div>

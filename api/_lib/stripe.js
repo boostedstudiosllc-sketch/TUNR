@@ -97,6 +97,28 @@ export function createMembershipCheckout({ secretKey, fetchImpl = fetch, userId,
   });
 }
 
+// Local shops (143): a monthly listing for an approved shop page.
+export function createShopListingCheckout({ secretKey, fetchImpl = fetch, userId, shopId, shopName, amountCents, customer, email, successUrl, cancelUrl }) {
+  const metadata = { kind: "local_shop", user_id: userId, shop_id: shopId };
+  return stripePost(secretKey, fetchImpl, "checkout/sessions", {
+    mode: "subscription",
+    success_url: successUrl,
+    cancel_url: cancelUrl,
+    client_reference_id: shopId,
+    customer: customer || undefined,
+    customer_email: customer ? undefined : email || undefined,
+    metadata,
+    subscription_data: { metadata },
+    line_items: { 0: { quantity: 1, price_data: { currency: "usd", unit_amount: amountCents, recurring: { interval: "month" }, product_data: { name: `TUNR shop listing: ${String(shopName || "").slice(0, 60)}` } } } },
+  });
+}
+
+// What a listing's subscription event means (sync_local_shop_billing's args).
+export function shopBillingFromSubscription(sub, eventType) {
+  const m = membershipFromSubscription(sub, eventType);
+  return { p_shop: sub?.metadata?.shop_id || null, p_status: m.p_status, p_until: m.p_until, p_cancel_at: m.p_cancel_at, p_customer: m.p_customer, p_subscription: m.p_subscription };
+}
+
 // Does this customer already have a subscription that's running (or
 // retrying a card)? Catches a second checkout before the webhook lands.
 export async function hasLiveSubscription({ secretKey, fetchImpl = fetch, customer }) {

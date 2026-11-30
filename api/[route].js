@@ -16,6 +16,7 @@ const ROUTES = {
   hosts: () => import("./_routes/hosts.js"),
   "instagram-sync": () => import("./_routes/instagram-sync.js"),
   join: () => import("./_routes/join.js"),
+  "local-shop": () => import("./_routes/local-shop.js"),
   meets: () => import("./_routes/meets.js"),
   membership: () => import("./_routes/membership.js"),
   password: () => import("./_routes/password.js"),

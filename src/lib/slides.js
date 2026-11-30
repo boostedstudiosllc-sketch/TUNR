@@ -67,8 +67,8 @@ export function nextMine(events, rsvps, now = Date.now()) {
 
 // Everything for the banner, in order, at most MAX_SLIDES.
 // admin: rows from home_slides; taco: { is_tuesday, pick: { open, my_choice } };
-// pit: pit_stop_status().
-export function buildSlides({ admin = [], events = [], rsvps = {}, taco = null, pit = null, boost = null, now = Date.now() } = {}) {
+// pit: pit_stop_status(); shop: shopSlide(local_shop_banner()).
+export function buildSlides({ admin = [], events = [], rsvps = {}, taco = null, pit = null, boost = null, shop = null, now = Date.now() } = {}) {
   const out = [];
   // Boost Day (132): first, on the day only, until you've earned it.
   if (boost?.active && !boost.confirmed_at) {
@@ -87,6 +87,8 @@ export function buildSlides({ admin = [], events = [], rsvps = {}, taco = null, 
   for (const e of upcoming(events, now, 30).filter((x) => x.promotedBanner).sort((a, b) => startOf(a) - startOf(b))) {
     out.push({ id: `promo:${e.id}`, kicker: "⭐ PROMOTED", title: e.title, body: `${whenLabel(startOf(e), now)}${e.location ? ` · ${e.location}` : ""}`, cta: "See the meet", link: `meet:${e.id}`, theme: "gold", image: e.flyerUrl || null, auto: true });
   }
+  // Local shops (143): today's paid shop (a different one each day).
+  if (shop?.link) out.push(shop);
   const hot = hotMeet(events, now);
   if (hot && hot.id !== mine?.id) {
     out.push({ id: `hot:${hot.id}`, kicker: "🔥 HOTTEST THIS WEEK", title: hot.title, body: `${hot.going} going · ${whenLabel(startOf(hot), now)}${hot.location ? ` · ${hot.location}` : ""}`, cta: "See the meet", link: `meet:${hot.id}`, theme: "red", image: hot.flyerUrl || null, auto: true });

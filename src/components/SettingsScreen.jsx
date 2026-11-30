@@ -42,6 +42,7 @@ import ComebackAdmin from "./ComebackAdmin.jsx";
 import HelpChat from "./HelpChat.jsx";
 import HelpRatingsAdmin from "./HelpRatingsAdmin.jsx";
 import SeasonsAdmin from "./SeasonsAdmin.jsx";
+import LocalShopsAdmin from "./LocalShopsAdmin.jsx";
 import FoundMeetsAdmin from "./FoundMeetsAdmin.jsx";
 import { failWith } from "../lib/toast.js";
 
@@ -55,6 +56,7 @@ const PAGES = {
   comebackAdmin: "Comeback nudges",
   helpRatings: "Help answers",
   seasons: "Seasons",
+  localShops: "Local shops",
   foundMeets: "Found meets",
   email: "Email",
   password: "Password",
@@ -435,6 +437,7 @@ export default function SettingsScreen({
                 <Row icon="🖼️" label="Home banner" sub="The swipeable slides at the top of Discover" onClick={() => open("homeSlides")} />
                 <Row icon="🚀" label="Promoted meets" sub="Prices, free promotions, what's paid" onClick={() => open("promotions")} />
                 <Row icon="💎" label="TUNR+ membership" sub="Prices, members, free memberships" onClick={() => open("membershipAdmin")} />
+                <Row icon="🏪" label="Local shops" sub="Paid shop pages: review, pins, free time, price" onClick={() => open("localShops")} />
                 <Row icon="🛍️" label="Merch shop" sub="Open it, products, orders to ship" onClick={() => open("shopAdmin")} />
                 <Row icon="🔥" label="Boost Day" sub="This week's pick, change the day, bonus points" onClick={() => open("boostAdmin")} />
                 <Row icon="🎁" label="Comeback nudges" sub="Bring quiet members back: points per step, what's working" onClick={() => open("comebackAdmin")} />
@@ -557,6 +560,8 @@ function SubPage({ page, user, profile, account, onToast, onCohostChange, onFoll
       return <HelpRatingsAdmin />;
     case "seasons":
       return <SeasonsAdmin onToast={onToast} />;
+    case "localShops":
+      return <LocalShopsAdmin onToast={onToast} />;
     case "shopAdmin":
       return <ShopAdmin user={user} onToast={onToast} />;
     case "claims":

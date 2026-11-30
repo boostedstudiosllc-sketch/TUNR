@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { loadShopBanner } from "../lib/localShops.js";
+import { shopSlide, garageMakes } from "../lib/localShopRules.js";
+import { loadVehicles } from "../lib/store.js";
 import { loadHomeSlides } from "../lib/homeSlides.js";
 import { buildSlides, THEMES, isExternal } from "../lib/slides.js";
 import { loadTaco } from "../lib/tunrTuesdays.js";
@@ -16,7 +19,7 @@ const go = (link) => (isExternal(link) ? window.open(link, "_blank", "noopener")
 
 // The big picture on the right when a slide has no photo.
 const ICON = (link) =>
-  link.startsWith("meet:") ? "🏁" : link === "open:photo-spots" ? "📸" : link === "open:pitstop" || link === "open:boost" ? "🔥" : link === "tab:community" ? "🚗" : link.startsWith("play:") || link === "tab:perks" ? "🎮" : link.startsWith("https:") ? "🔗" : "⭐";
+  link.startsWith("meet:") ? "🏁" : link.startsWith("biz:") ? "🏪" : link === "open:photo-spots" ? "📸" : link === "open:pitstop" || link === "open:boost" ? "🔥" : link === "tab:community" ? "🚗" : link.startsWith("play:") || link === "tab:perks" ? "🎮" : link.startsWith("https:") ? "🔗" : "⭐";
 
 export function Slide({ s, onGo = go }) {
   const [a, b, c] = THEMES[s.theme] || THEMES.blue;
@@ -51,6 +54,7 @@ export default function HomeSlides({ user, events, rsvps }) {
   const [taco, setTaco] = useState(null);
   const [pit, setPit] = useState(null);
   const [boost, setBoost] = useState(null);
+  const [shop, setShop] = useState(null);
   const [at, setAt] = useState(0);
   const strip = useRef(null);
   const pausedUntil = useRef(0);
@@ -70,6 +74,13 @@ export default function HomeSlides({ user, events, rsvps }) {
     window.addEventListener("tunr:boost", refreshBoost);
     return () => window.removeEventListener("tunr:boost", refreshBoost);
   }, [user?.id]);
+  // Today's local shop, one for your car if there is one.
+  useEffect(() => {
+    (user ? loadVehicles(user.id).then((v) => garageMakes(v)[0] || null) : Promise.resolve(null))
+      .then((make) => loadShopBanner(make))
+      .then((b) => setShop(shopSlide(b)))
+      .catch(failWith("Couldn't load the shop banner."));
+  }, [user?.id]);
   useEffect(() => {
     if (!user) return setPit(null);
     const refresh = () =>
@@ -81,7 +92,7 @@ export default function HomeSlides({ user, events, rsvps }) {
     return () => window.removeEventListener("tunr:points", refresh);
   }, [user?.id]);
 
-  const slides = useMemo(() => buildSlides({ admin, events, rsvps, taco, pit, boost, now: Date.now() }), [admin, events, rsvps, taco, pit, boost]);
+  const slides = useMemo(() => buildSlides({ admin, events, rsvps, taco, pit, boost, shop, now: Date.now() }), [admin, events, rsvps, taco, pit, boost, shop]);
 
   // Which slide is showing, from the scroll position (swiping moves it).
   const onScroll = () => {

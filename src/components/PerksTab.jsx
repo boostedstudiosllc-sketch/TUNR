@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import LocalShops from "./LocalShops.jsx";
 import { loadPerks, recordRedemption, loadProfile, track } from "../lib/store.js";
 import { loadMyPoints, hasPendingCard, takePendingCard } from "../lib/points.js";
 import { RewardsSheet } from "./Rewards.jsx";
@@ -188,6 +189,7 @@ export default function PerksTab({ user, onNeedAccount, onToast, launch = null, 
           </span>
           <span aria-hidden="true" style={{ fontSize: 20, color: "var(--a-7fbff5)" }}>›</span>
         </button>
+        <LocalShops user={user} />
         <TunrTuesdays user={user} onNeedAccount={onNeedAccount} onToast={onToast} />
         <ScratchCards user={user} onNeedAccount={onNeedAccount} onToast={onToast} />
         {playing && (

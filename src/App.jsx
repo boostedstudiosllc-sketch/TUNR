@@ -64,6 +64,8 @@ import ThemeToggle from "./components/ThemeToggle.jsx";
 import ComebackSheet from "./components/ComebackSheet.jsx";
 import HelpChat from "./components/HelpChat.jsx";
 import Leaderboard from "./components/Leaderboard.jsx";
+import ShopPage from "./components/ShopPage.jsx";
+import MyShop from "./components/MyShop.jsx";
 import { markSeen } from "./lib/comeback.js";
 import RatePrompt from "./components/RatePrompt.jsx";
 import Checklist from "./components/Checklist.jsx";
@@ -261,6 +263,9 @@ export default function App() {
   }, [user?.id]);
   const [helpOpen, setHelpOpen] = useState(false);
   const [seasonsOpen, setSeasonsOpen] = useState(false);
+  // Local shops (143): a shop's page, and your own shop.
+  const [shopPageId, setShopPageId] = useState(null);
+  const [myShopOpen, setMyShopOpen] = useState(false);
   useEffect(() => {
     const open = () => setSpotsOpen(true);
     window.addEventListener(SPOTS_OPEN, open);
@@ -529,6 +534,16 @@ export default function App() {
     showToast("💎 Welcome to TUNR+! Your perks switch on as soon as the payment's through.");
     setMemberOpen(true);
   }, []);
+  // Back from Stripe for a shop listing (?shop_listing=paid|cancel|back).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const v = params.get("shop_listing");
+    if (!v) return;
+    params.delete("shop_listing");
+    window.history.replaceState(null, "", `${window.location.pathname}${params.size ? `?${params}` : ""}`);
+    if (v === "paid") showToast("🏪 Payment received. Your shop page goes live as soon as it's through (a few seconds).");
+    setMyShopOpen(true);
+  }, []);
   // Back from paying to promote a meet (?promoted=<id>).
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -796,6 +811,8 @@ export default function App() {
       setCommunityOpen({ type, id });
     } else if (type === "person") {
       setPersonView(id);
+    } else if (type === "biz") {
+      setShopPageId(id);
     } else if (type === "open") {
       // Screens that aren't tabs (from the Discover banner and alerts).
       if (id === "photo-spots") setSpotsOpen(true);
@@ -806,6 +823,8 @@ export default function App() {
       else if (id === "boost") (setPitStop(null), setBoostOpen(true));
       else if (id === "help") setHelpOpen(true);
       else if (id === "seasons") setSeasonsOpen(true);
+      else if (id === "my-shop") (setShopPageId(null), setMyShopOpen(true));
+      else if (id === "shops") (setSelected(null), setTab("perks"));
       else if (id === "comeback")
         markSeen()
           .then((offer) => (offer ? setComeback(offer) : showToast("That bonus was already claimed or has ended.")))
@@ -1848,6 +1867,30 @@ export default function App() {
       {pitStop && !setupTour && <PitStopPopup status={pitStop} onClose={() => setPitStop(null)} onToast={showToast} />}
       {helpOpen && <HelpChat onClose={() => setHelpOpen(false)} />}
       {seasonsOpen && <Leaderboard initialKind="season" onClose={() => setSeasonsOpen(false)} onOpenPerson={(id) => (setSeasonsOpen(false), setPersonView(id))} />}
+      {shopPageId && (
+        <ShopPage
+          id={shopPageId}
+          user={user}
+          onClose={() => setShopPageId(null)}
+          onNeedAccount={() => {
+            setShopPageId(null);
+            setTab("profile");
+            showToast("Create a free account first");
+          }}
+        />
+      )}
+      {myShopOpen && (
+        <MyShop
+          user={user}
+          onClose={() => setMyShopOpen(false)}
+          onToast={showToast}
+          onNeedAccount={() => {
+            setMyShopOpen(false);
+            setTab("profile");
+            showToast("Create a free account first");
+          }}
+        />
+      )}
       {comeback && <ComebackSheet offer={comeback} onClose={() => setComeback(null)} onToast={showToast} />}
       {boostOpen && (
         <BoostSheet

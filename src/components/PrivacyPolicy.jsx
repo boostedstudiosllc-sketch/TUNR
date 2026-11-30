@@ -250,8 +250,15 @@ export default function PrivacyPolicy({ onClose }) {
           if you turn them on — their push services receive the alert (encrypted) and deliver it.
           <br />
           <br />
-          <strong>Payments:</strong> paying by card for a sticker (and paid membership, when it
-          launches) happens on a payment processor's checkout page, such as Stripe's. The
+          <strong>Local shops:</strong> if you list a shop, its page (name, address, map pin, links,
+          deal) is public; your TUNR account isn't shown on it. For your stats we count, once a day, which
+          signed-in members viewed your page, opened your deal or tapped a link, and show you only the
+          totals, never who. "Near me" in Local shops uses your location once, on the phone, to sort
+          shops; it isn't saved.
+          <br />
+          <br />
+          <strong>Payments:</strong> paying by card for a sticker, a membership, a promoted meet or a
+          shop listing happens on a payment processor's checkout page, such as Stripe's. The
           processor collects your card details; we never see or store your full card number.{" "}
           <strong>Printing and mailing:</strong> to make a sticker we send its design to a print
           shop, and your name and mailing address go to whoever mails it (the print shop or the
