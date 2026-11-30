@@ -5,6 +5,7 @@ import { Avatar } from "./EditProfile.jsx";
 import Sheet, { muted, bigButton, quietButton } from "./Sheet.jsx";
 import BuildSheetView from "./BuildSheetView.jsx";
 import CarPhotos from "./CarPhotos.jsx";
+import BuildLog from "./BuildLog.jsx";
 
 // What a "Scan my build" sticker opens: the car, its build notes and its
 // owner. Works for people without an account; they're invited to join.
@@ -88,6 +89,7 @@ export default function BuildPage({ vehicleId, user, onClose, onOpenPerson, onJo
                 <CarPhotos car={car} />
               </div>
             )}
+            <BuildLog vehicleId={car.id} userId={user?.id} onToast={onToast} dark />
           </div>
 
           {owner?.username && (

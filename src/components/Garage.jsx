@@ -20,6 +20,8 @@ import { ShowroomStage, GarageShowroom, OtherColor, repairLink } from "./Showroo
 import { saveGameLook } from "../lib/rush.js";
 import { lookOf, lookColumns, GAME_COLORS, COLOR_NAMES, guessBody, BODY_NAMES } from "../lib/rushEngine.js";
 import LoadError from "./LoadError.jsx";
+import Sheet, { sheetTitle } from "./Sheet.jsx";
+import BuildLog from "./BuildLog.jsx";
 
 const inputStyle = {
   background: "var(--n-0f0f0f)",
@@ -55,6 +57,8 @@ export default function Garage({ user, onToast }) {
   const [editing, setEditing] = useState(null);
   // The car whose "Scan my build" sticker sheet is open.
   const [sticker, setSticker] = useState(null);
+  // The build log (148) of one car, in a sheet.
+  const [logFor, setLogFor] = useState(null);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -202,6 +206,12 @@ export default function Garage({ user, onToast }) {
         marginBottom: 12,
       }}
     >
+      {logFor && (
+        <Sheet onClose={() => setLogFor(null)} label="Build log">
+          <div style={sheetTitle}>📒 {[logFor.year, logFor.make, logFor.model].filter(Boolean).join(" ").toUpperCase()}</div>
+          <BuildLog vehicleId={logFor.id} userId={user.id} onToast={onToast} />
+        </Sheet>
+      )}
       {sticker && (
         <StickerSheet vehicle={sticker} onClose={() => setSticker(null)} onToast={onToast} onChanged={refresh} />
       )}
@@ -355,6 +365,9 @@ export default function Garage({ user, onToast }) {
                       make main
                     </button>
                   )}
+                  <button className="action-btn" onClick={() => setLogFor(v)} style={{ ...linkStyle, color: "var(--a-86efac)" }}>
+                    📒 build log
+                  </button>
                   <button className="action-btn" onClick={() => setShowroom(v.id)} style={{ ...linkStyle, color: "#FACC15" }}>
                     style in 3D
                   </button>
