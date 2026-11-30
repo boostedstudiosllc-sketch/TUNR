@@ -27,3 +27,10 @@ export async function markPrizeSent(key, userId, sent = true) {
   const { error } = await supabase.rpc("admin_mark_season_prize_sent", { p_key: key, p_user: userId, p_sent: sent });
   if (error) throw new Error(withReason("Couldn't mark the prize.", error));
 }
+
+// Check-ins refused as too far from the member's last one (142).
+export async function loadCheckinFlags(days = 30) {
+  const { data, error } = await supabase.rpc("admin_checkin_flags", { p_days: days });
+  if (error) throw new Error(withReason("Couldn't load the flagged check-ins.", error));
+  return data || [];
+}

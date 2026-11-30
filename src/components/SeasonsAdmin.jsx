@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { loadSeasonsAdmin, setSeasonReward, markPrizeSent } from "../lib/seasons.js";
+import { loadSeasonsAdmin, setSeasonReward, markPrizeSent, loadCheckinFlags } from "../lib/seasons.js";
 import { muted, label, field, bigButton, quietButton } from "./Sheet.jsx";
 import LoadError from "./LoadError.jsx";
 
@@ -10,6 +10,13 @@ export default function SeasonsAdmin({ onToast }) {
   const [error, setError] = useState("");
   const [forms, setForms] = useState({});
   const [busy, setBusy] = useState("");
+  const [flags, setFlags] = useState(null);
+  const [flagError, setFlagError] = useState("");
+
+  function loadFlags() {
+    setFlagError("");
+    return loadCheckinFlags(30).then(setFlags).catch((e) => setFlagError(e.message));
+  }
 
   function refresh() {
     setError("");
@@ -22,6 +29,7 @@ export default function SeasonsAdmin({ onToast }) {
   }
   useEffect(() => {
     refresh();
+    loadFlags();
   }, []);
 
   async function act(key, fn, done) {
@@ -85,6 +93,19 @@ export default function SeasonsAdmin({ onToast }) {
           </div>
         ))}
       </div>
+      <div style={{ ...label, marginTop: 18 }}>🚩 CHECK-INS THAT DIDN'T ADD UP (30 DAYS)</div>
+      <div style={{ ...muted, fontSize: 13 }}>Refused because the meet was too far from the member's last check-in to have driven there in the time. Usually a faked location. Worth a look before a season's winners are paid (3 days after it ends).</div>
+      <LoadError message={flagError} onRetry={loadFlags} />
+      {flags?.length === 0 && <div style={{ ...muted, fontSize: 13, marginTop: 6 }}>None. 👍</div>}
+      {(flags || []).map((f, i) => (
+        <div key={i} style={{ marginTop: 6, fontFamily: "'Barlow', sans-serif", fontSize: 14, borderBottom: "1px solid var(--n-222222)", paddingBottom: 6 }}>
+          <strong>@{f.username || "deleted account"}</strong>
+          {f.times > 1 && <span style={{ color: "#F59E0B" }}> · {f.times}× in 30 days</span>}
+          <div style={{ ...muted, fontSize: 12 }}>
+            {f.from || "a meet"} → {f.to || "a meet"} · {Math.round(f.miles)} mi in {f.minutes} min · {new Date(f.at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

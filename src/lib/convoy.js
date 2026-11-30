@@ -72,7 +72,7 @@ export async function myConvoys() {
 export async function sharePosition(id, p) {
   const r = await call(
     "share_position",
-    { p_convoy: id, p_lat: p.lat, p_lng: p.lng, p_heading: p.heading, p_speed_mph: p.speedMph, p_accuracy_m: p.accuracyM },
+    { p_convoy: id, p_lat: p.lat, p_lng: p.lng, p_heading: p.heading, p_accuracy_m: p.accuracyM },
     "Couldn't share your location."
   );
   if (r?.status === "too_soon") return false;

@@ -167,7 +167,9 @@ export default function PrivacyPolicy({ onClose }) {
           linkup's location.
           When you check in at a meet for points, your location is sent once to confirm you're
           within a quarter mile of the meet; we keep only how far you were from it, not where
-          you were.
+          you were. To stop faked locations, a check-in is compared with your last one: if the
+          two meets are too far apart to have driven between in the time, it isn't counted and
+          admins see the two meets, the miles and the minutes (kept for review).
           <br />
           <br />
           <strong>Alerts:</strong> the alerts we've sent you, whether you've read them, your alert

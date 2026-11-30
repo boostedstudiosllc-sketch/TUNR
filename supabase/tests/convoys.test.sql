@@ -39,6 +39,8 @@ select tests.login(tests.id('lead'));
 select tests.eq((select count(*) from public.convoy_positions where convoy_id = (select (r->>'id')::uuid from cv))::int, 1, 'the leader sees the rider on the map');
 select tests.eq(jsonb_array_length((public.convoy_state((select (r->>'id')::uuid from cv)))->'members'), 2, 'convoy_state lists both members');
 select tests.ok(((public.convoy_state((select (r->>'id')::uuid from cv)))->'members'->1->'pos'->>'lat')::float = 33.78, 'with the rider''s position');
+select tests.ok(not ((public.convoy_state((select (r->>'id')::uuid from cv)))->'members'->1->'pos' ? 'speed_mph'), 'but never their speed (142)');
+select tests.ok(not exists (select 1 from public.convoy_positions where speed_mph is not null), 'speed isn''t stored even when an older app sends it');
 
 select tests.login(tests.id('stranger'));
 select tests.eq((select count(*) from public.convoy_positions)::int, 0, 'someone outside the convoy sees no positions');

@@ -64,7 +64,7 @@ DRIVES (Profile → Drives)
 - Your totals: miles, hours, miles per car, your longest drive, fun comparisons, and a map of every drive.
 - Miles leaderboard: this month and all time, ranked by miles recorded. Turn off "Show me on leaderboards" in Settings to hide.
 - Only you can see your routes. TUNR never records or shows speed.
-- In a convoy, everyone shows on the map as their own car (its colour from the garage).
+- In a convoy, everyone shows on the map as their own car (its colour from the garage). Convoys never show or keep anyone's speed.
 
 GARAGE
 - Profile → Garage → + ADD CAR: year, make, model, photos, build sheet (trim, engine, power, mods, features like adaptive headlights). Adding the trim and features makes the parts fit check more accurate.
@@ -75,7 +75,7 @@ GARAGE
 POINTS AND REWARDS (Perks tab)
 - Earn points by checking in at meets (you must actually be there; check-in uses your location), the Daily Pit Stop, streaks, TUNR Rush, TUNR Tuesdays picks, invites, getting-started steps, Boost Day, and purchases from Boosted Studios. Claim waiting points from the 📋 checklist.
 - Boost Day: one weekday a week, opt in, RSVP Going to a meet before it starts, check in there and stay 20 minutes for bonus points. Members find out on the day.
-- Seasons: Winter (Dec–Feb), Spring (Mar–May), Summer (Jun–Aug), Fall (Sep–Nov). The season leaderboard (Perks → the 🏆 season card, or the leaderboard's 🏆 SEASON tab) ranks members by meets checked in at that season. Whoever is #1 when it ends wins the prize shown there (ties for first all win). Check-ins only count when you're actually at the meet.
+- Seasons: Winter (Dec–Feb), Spring (Mar–May), Summer (Jun–Aug), Fall (Sep–Nov). The season leaderboard (Perks → the 🏆 season card, or the leaderboard's 🏆 SEASON tab) ranks members by meets checked in at that season. Whoever is #1 when it ends wins the prize shown there (ties for first all win). Check-ins only count when you're actually at the meet. A check-in too far from your last one to have driven there in the time (a faked location) isn't counted, and admins review those before a season's prize is paid.
 - Comeback bonus: if you've been away a while you may get an alert with bonus points to claim within 48 hours. Turn these off in Settings → Alerts → Comeback rewards.
 - Lost your Daily Pit Stop streak? The Pit Stop card offers to bring it back (for a streak that ended in the last 7 days): TUNR+ members get 1 free restore a month, and anyone can restore with points (50 points by default, once a week). The card shows which you have, when your next free one is back, and your points. While your streak is going it shows whether your free restore is ready.
 - Spend points on rewards, scratch cards, TUNR Rush scenery and stickers. One free scratch card a week.

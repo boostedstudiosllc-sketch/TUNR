@@ -237,7 +237,7 @@ export default function Convoy({ id, user, hidden = false, onMinimize, onClosed,
   };
 
   // Your own dot follows your phone straight away, not the server's copy.
-  const mine = myPos && sharing ? { lat: myPos.lat, lng: myPos.lng, heading: myPos.heading, speed_mph: myPos.speedMph, at: new Date(now).toISOString() } : null;
+  const mine = myPos && sharing ? { lat: myPos.lat, lng: myPos.lng, heading: myPos.heading, at: new Date(now).toISOString() } : null;
   const shown = state && mine ? { ...state, members: state.members.map((m) => (m.user_id === user?.id ? { ...m, pos: mine } : m)) } : state;
   const members = convoyMembers(shown, user?.id, now);
   const meRow = members.find((m) => m.me);
@@ -347,7 +347,6 @@ export default function Convoy({ id, user, hidden = false, onMinimize, onClosed,
                     </span>
                   </span>
                   <span style={{ textAlign: "right", fontSize: 13, fontWeight: 800, color: m.behind ? LEADER : "#C9D1DC", whiteSpace: "nowrap" }}>
-                    {m.live && m.pos?.speed_mph != null && <span style={{ display: "block" }}>{Math.round(m.pos.speed_mph)} mph</span>}
                     {!m.me && m.fromMe != null && <span style={{ display: "block", color: "#8A94A3" }}>{formatMiles(m.fromMe)} away</span>}
                   </span>
                 </div>
