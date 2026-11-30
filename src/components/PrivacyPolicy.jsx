@@ -250,6 +250,12 @@ export default function PrivacyPolicy({ onClose }) {
           if you turn them on — their push services receive the alert (encrypted) and deliver it.
           <br />
           <br />
+          <strong>Tickets:</strong> if you get a ticket, the meet's hosts see your username, what you bought and
+          when it was scanned at the gate. Hosts who sell paid tickets give their identity and bank
+          details to Stripe (not to TUNR) to get paid; TUNR keeps only their Stripe account id and whether
+          it can take payments.
+          <br />
+          <br />
           <strong>Local shops:</strong> if you list a shop, its page (name, address, map pin, links,
           deal) is public; your TUNR account isn't shown on it. For your stats we count, once a day, which
           signed-in members viewed your page, opened your deal or tapped a link, and show you only the
@@ -257,8 +263,8 @@ export default function PrivacyPolicy({ onClose }) {
           shops; it isn't saved.
           <br />
           <br />
-          <strong>Payments:</strong> paying by card for a sticker, a membership, a promoted meet or a
-          shop listing happens on a payment processor's checkout page, such as Stripe's. The
+          <strong>Payments:</strong> paying by card for a sticker, a membership, a promoted meet, a
+          shop listing or a ticket happens on a payment processor's checkout page, such as Stripe's. The
           processor collects your card details; we never see or store your full card number.{" "}
           <strong>Printing and mailing:</strong> to make a sticker we send its design to a print
           shop, and your name and mailing address go to whoever mails it (the print shop or the

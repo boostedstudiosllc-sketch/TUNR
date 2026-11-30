@@ -9,12 +9,15 @@
 // Local shops: the same for a shop's monthly listing (sync_local_shop_billing);
 // a listing for a shop that no longer exists, or a second one for the same
 // shop, is cancelled in Stripe.
+// Tickets: a paid ticket order (pay_ticket_order, amount checked); a host's
+// Stripe account changing (account.updated → sync_payout_account). Hosts'
+// account events may come signed with STRIPE_CONNECT_WEBHOOK_SECRET.
 // Anything else is acknowledged and ignored.
 //
 // → 200 { received: true, result? }  ·  400 bad_signature  ·  500 <function>_failed | stripe_cancel_failed (Stripe retries)
 //   503 not_configured
 
-import { verifyStripeSignature, readRawBody, membershipFromSubscription, shopBillingFromSubscription, shippingFromSession, cancelSubscription } from "../_lib/stripe.js";
+import { accountState, verifyStripeSignature, readRawBody, membershipFromSubscription, shopBillingFromSubscription, shippingFromSession, cancelSubscription } from "../_lib/stripe.js";
 
 export function createHandler({ env = process.env, fetchImpl = fetch, now = () => Math.floor(Date.now() / 1000) } = {}) {
   return async function handler(req, res) {
@@ -27,7 +30,10 @@ export function createHandler({ env = process.env, fetchImpl = fetch, now = () =
     if (!env.STRIPE_WEBHOOK_SECRET || !url || !key) return res.status(503).json({ error: "not_configured" });
 
     const raw = await readRawBody(req);
-    if (!verifyStripeSignature(raw, req.headers["stripe-signature"], env.STRIPE_WEBHOOK_SECRET, now())) {
+    // Connected accounts' events (hosts' Stripe accounts, 145) can come from
+    // a second endpoint with its own secret.
+    const sig = req.headers["stripe-signature"];
+    if (!verifyStripeSignature(raw, sig, env.STRIPE_WEBHOOK_SECRET, now()) && !(env.STRIPE_CONNECT_WEBHOOK_SECRET && verifyStripeSignature(raw, sig, env.STRIPE_CONNECT_WEBHOOK_SECRET, now()))) {
       return res.status(400).json({ error: "bad_signature" });
     }
     let event;
@@ -105,6 +111,16 @@ export function createHandler({ env = process.env, fetchImpl = fetch, now = () =
         p_subscription: typeof s.subscription === "string" ? s.subscription : null,
         p_event_at: at,
       });
+    }
+
+    // Tickets (145): a paid ticket order (the amount must cover it).
+    if (event.type === "checkout.session.completed" && s.metadata?.kind === "ticket") {
+      if (s.payment_status !== "paid" || !s.metadata?.order_id) return res.status(200).json({ received: true });
+      return rpc("pay_ticket_order", { p_order: s.metadata.order_id, p_session: s.id, p_payment_intent: typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id || null, p_amount_cents: s.amount_total });
+    }
+    // A host's Stripe account can now take payments (or can't any more).
+    if (event.type === "account.updated" && /^acct_/.test(s.id || "")) {
+      return rpc("sync_payout_account", { p_account: s.id, ...accountState(s) });
     }
 
     // Merch shop (124): a paid order, with where to ship it.

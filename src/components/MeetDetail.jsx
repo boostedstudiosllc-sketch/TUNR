@@ -22,6 +22,7 @@ import DirectionsIcon from "./DirectionsIcon.jsx";
 import PromoteSheet from "./PromoteSheet.jsx";
 import ShareSheet from "./ShareSheet.jsx";
 import MeetAwardsCard from "./MeetAwards.jsx";
+import MeetTickets from "./MeetTickets.jsx";
 import { BoostCard } from "./Boost.jsx";
 import { CancelledBanner, CancelMeetButton } from "./MeetCancel.jsx";
 
@@ -511,6 +512,7 @@ export default function MeetDetail({
           {canEdit && (event.cancelledAt || !isPast(event, new Date())) && <CancelMeetButton event={event} onChanged={onJoined} onToast={onToast} />}
           {promoting && <PromoteSheet event={event} onClose={() => setPromoting(false)} />}
           {sharing && <ShareSheet kind="meet" title="Share meet" data={{ ...event, when: `${displayDate(event)} · ${displayTime(event)}`, goingCount: event.going }} onClose={() => setSharing(false)} onToast={onToast} />}
+          <MeetTickets event={event} user={user} onNeedAccount={onNeedAccount} onToast={onToast} />
           <BoostCard event={event} user={user} onToast={onToast} />
           <MeetAwardsCard event={event} user={user} canEdit={canEdit} onNeedAccount={onNeedAccount} onToast={onToast} />
 

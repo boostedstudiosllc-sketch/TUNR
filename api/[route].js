@@ -28,6 +28,7 @@ const ROUTES = {
   shop: () => import("./_routes/shop.js"),
   "sign-in": () => import("./_routes/sign-in.js"),
   sitemap: () => import("./_routes/sitemap.js"),
+  tickets: () => import("./_routes/tickets.js"),
   "stripe-webhook": () => import("./_routes/stripe-webhook.js"),
   turn: () => import("./_routes/turn.js"),
   vin: () => import("./_routes/vin.js"),

@@ -458,6 +458,11 @@ function SignedIn({
         {tab === "garage" && <Garage user={user} onToast={onToast} />}
         {tab === "drives" && <Drives user={user} onToast={onToast} />}
         {tab === "meets" && (
+          <button onClick={() => window.dispatchEvent(new CustomEvent("tunr:open", { detail: { link: "open:tickets" } }))} style={{ width: "100%", marginBottom: 10, padding: "11px 14px", textAlign: "left", background: "var(--n-141414)", border: "1px solid var(--n-2a2a2a)", borderRadius: 12, color: "var(--n-f0f0f0)", fontSize: 15, fontWeight: 900, cursor: "pointer", fontFamily: "'Barlow Condensed', sans-serif" }}>
+            🎟️ MY TICKETS <span style={{ float: "right", color: "var(--n-666666)" }}>›</span>
+          </button>
+        )}
+        {tab === "meets" && (
           <MeetsPanel events={events} rsvps={rsvps} filter={meetFilter} onFilter={setMeetFilter} onOpenMeet={onOpenMeet} />
         )}
         {tab === "posts" && <PostsPanel user={user} onOpenLink={onOpenLink} onToast={onToast} />}

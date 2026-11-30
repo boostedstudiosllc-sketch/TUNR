@@ -66,6 +66,9 @@ import HelpChat from "./components/HelpChat.jsx";
 import Leaderboard from "./components/Leaderboard.jsx";
 import ShopPage from "./components/ShopPage.jsx";
 import MyShop from "./components/MyShop.jsx";
+import MyTickets from "./components/MyTickets.jsx";
+import TicketGate from "./components/TicketGate.jsx";
+import { refreshPayouts } from "./lib/tickets.js";
 import { markSeen } from "./lib/comeback.js";
 import RatePrompt from "./components/RatePrompt.jsx";
 import Checklist from "./components/Checklist.jsx";
@@ -266,6 +269,9 @@ export default function App() {
   // Local shops (143): a shop's page, and your own shop.
   const [shopPageId, setShopPageId] = useState(null);
   const [myShopOpen, setMyShopOpen] = useState(false);
+  // Tickets (145): your tickets, and the gate opened by scanning a ticket's QR (?ticket=CODE).
+  const [ticketsOpen, setTicketsOpen] = useState(false);
+  const [gateCode, setGateCode] = useState(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("ticket")) || "");
   useEffect(() => {
     const open = () => setSpotsOpen(true);
     window.addEventListener(SPOTS_OPEN, open);
@@ -533,6 +539,29 @@ export default function App() {
     window.history.replaceState(null, "", `${window.location.pathname}${params.size ? `?${params}` : ""}`);
     showToast("💎 Welcome to TUNR+! Your perks switch on as soon as the payment's through.");
     setMemberOpen(true);
+  }, []);
+  // Tickets: back from paying (?tickets=paid|cancel) or from Stripe's payout setup (?payouts=back|retry).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const t = params.get("tickets");
+    const p = params.get("payouts");
+    if (params.has("ticket")) params.delete("ticket");
+    if (!t && !p) {
+      if (window.location.search.includes("ticket=")) window.history.replaceState(null, "", `${window.location.pathname}${params.size ? `?${params}` : ""}`);
+      return;
+    }
+    params.delete("tickets");
+    params.delete("payouts");
+    params.delete("meet");
+    window.history.replaceState(null, "", `${window.location.pathname}${params.size ? `?${params}` : ""}`);
+    if (t === "paid") {
+      showToast("🎟️ Paid! Your tickets appear in a few seconds (Profile → Meets → My tickets).");
+      setTimeout(() => setTicketsOpen(true), 2500);
+    }
+    if (p)
+      refreshPayouts()
+        .then((s) => showToast(s.charges_enabled ? "✅ Payouts are set up. You can sell paid tickets now." : "Stripe still needs a few details. Open your meet's tickets to finish."))
+        .catch((e) => showToast(e.message, true));
   }, []);
   // Back from Stripe for a shop listing (?shop_listing=paid|cancel|back).
   useEffect(() => {
@@ -824,6 +853,7 @@ export default function App() {
       else if (id === "help") setHelpOpen(true);
       else if (id === "seasons") setSeasonsOpen(true);
       else if (id === "my-shop") (setShopPageId(null), setMyShopOpen(true));
+      else if (id === "tickets") setTicketsOpen(true);
       else if (id === "shops") (setSelected(null), setTab("perks"));
       else if (id === "comeback")
         markSeen()
@@ -1879,6 +1909,8 @@ export default function App() {
           }}
         />
       )}
+      {ticketsOpen && <MyTickets onClose={() => setTicketsOpen(false)} />}
+      {gateCode && user && <TicketGate initialCode={gateCode} onClose={() => setGateCode("")} />}
       {myShopOpen && (
         <MyShop
           user={user}

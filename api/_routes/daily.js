@@ -10,6 +10,7 @@
 // only Vercel Cron can start it.
 
 import { createPushService } from "../_lib/push.js";
+import { refundCancelledTickets } from "./tickets.js";
 import { createAccounts } from "../_lib/accounts.js";
 import { queueMeetReminders } from "./reminders.js";
 
@@ -82,6 +83,12 @@ export function createHandler({ env = process.env, fetchImpl = fetch, webpushImp
       out.comebackSent = await service.rest("/rest/v1/rpc/release_comeback_nudges", { method: "POST", body: "{}" });
     } catch (e) {
       out.comebackError = String(e?.message || e).slice(0, 200);
+    }
+    try {
+      // Tickets (145): refund everyone for meets that were cancelled or taken down.
+      out.ticketRefunds = await refundCancelledTickets(service, { env, fetchImpl });
+    } catch (e) {
+      out.ticketRefundsError = String(e?.message || e).slice(0, 200);
     }
     try {
       out.accounts = await createAccounts(service, { now }).runDaily();

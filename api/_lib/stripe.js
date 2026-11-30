@@ -197,3 +197,73 @@ export async function readRawBody(req) {
   for await (const c of req) chunks.push(typeof c === "string" ? Buffer.from(c) : c);
   return Buffer.concat(chunks).toString("utf8");
 }
+
+// ---------- Tickets (145): Stripe Connect ----------
+// Any Stripe call; throws Stripe's own message on an error.
+async function stripeRequest(secretKey, fetchImpl, method, path, fields = null) {
+  const r = await fetchImpl(`https://api.stripe.com/v1/${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${secretKey}`, ...(fields ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) },
+    ...(fields ? { body: formEncode(fields) } : {}),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data?.error?.message || `stripe ${r.status}`);
+  return data;
+}
+
+// A host's Express account (Stripe collects their ID and bank details).
+export const createConnectAccount = ({ secretKey, fetchImpl = fetch, userId, email }) =>
+  stripeRequest(secretKey, fetchImpl, "POST", "accounts", {
+    type: "express",
+    country: "US",
+    email: email || undefined,
+    capabilities: { card_payments: { requested: true }, transfers: { requested: true } },
+    business_profile: { mcc: "7999", product_description: "Car meet and car show tickets sold on TUNR" },
+    metadata: { kind: "tunr_host", user_id: userId },
+  });
+
+export const createAccountLink = ({ secretKey, fetchImpl = fetch, account, refreshUrl, returnUrl }) =>
+  stripeRequest(secretKey, fetchImpl, "POST", "account_links", { account, refresh_url: refreshUrl, return_url: returnUrl, type: "account_onboarding" });
+
+// The host's own Stripe dashboard (payouts, balance).
+export const createLoginLink = ({ secretKey, fetchImpl = fetch, account }) =>
+  stripeRequest(secretKey, fetchImpl, "POST", `accounts/${encodeURIComponent(account)}/login_links`);
+
+export const getAccount = ({ secretKey, fetchImpl = fetch, account }) => stripeRequest(secretKey, fetchImpl, "GET", `accounts/${encodeURIComponent(account)}`);
+
+// What an account's state means for set_payout_account / sync_payout_account.
+export const accountState = (a) => ({ p_charges: Boolean(a?.charges_enabled), p_payouts: Boolean(a?.payouts_enabled), p_details: Boolean(a?.details_submitted) });
+
+// The buyer pays the ticket and TUNR's fee as two lines; the ticket money
+// goes to the host's account (a destination charge) and TUNR keeps the fee
+// (application_fee_amount). Closes after ~30 minutes, when the seats are let go.
+export const createTicketCheckout = ({ secretKey, fetchImpl = fetch, now = Date.now, order, email, successUrl, cancelUrl }) =>
+  stripeRequest(secretKey, fetchImpl, "POST", "checkout/sessions", {
+    mode: "payment",
+    success_url: successUrl,
+    cancel_url: cancelUrl,
+    client_reference_id: order.order_id,
+    customer_email: email || undefined,
+    expires_at: Math.floor(now() / 1000) + 30 * 60 + 30,
+    metadata: { kind: "ticket", order_id: order.order_id, event_id: order.event_id },
+    payment_intent_data: {
+      application_fee_amount: order.fee_cents * order.qty,
+      transfer_data: { destination: order.stripe_account },
+      metadata: { kind: "ticket", order_id: order.order_id },
+    },
+    line_items: {
+      0: { quantity: order.qty, price_data: { currency: "usd", unit_amount: order.unit_cents, product_data: { name: `${String(order.ticket_name || "Ticket").slice(0, 40)}: ${String(order.event_title || "").slice(0, 80)}` } } },
+      1: { quantity: order.qty, price_data: { currency: "usd", unit_amount: order.fee_cents, product_data: { name: "TUNR service fee" } } },
+    },
+  });
+
+// A refund: from the host's balance (reverse_transfer); TUNR's fee back too
+// only when refundFee (a cancelled meet).
+export const createRefund = ({ secretKey, fetchImpl = fetch, paymentIntent, amountCents, refundFee = false, orderId }) =>
+  stripeRequest(secretKey, fetchImpl, "POST", "refunds", {
+    payment_intent: paymentIntent,
+    amount: amountCents,
+    reverse_transfer: true,
+    refund_application_fee: refundFee,
+    metadata: { kind: "ticket", order_id: orderId },
+  });
