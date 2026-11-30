@@ -153,12 +153,73 @@ async function hook(event, secret, e = env) {
 }
 
 test("webhook: a paid ticket checkout pays the order (not a promoted meet)", async () => {
-  const { calls } = await hook({ type: "checkout.session.completed", data: { object: { id: "cs_1", mode: "payment", payment_status: "paid", amount_total: 5348, payment_intent: "pi_1", client_reference_id: "o1", metadata: { kind: "ticket", order_id: "o1" } } } });
+  const { calls } = await hook({ type: "checkout.session.completed", data: { object: { id: "cs_1", mode: "payment", payment_status: "paid", amount_total: 5348, currency: "usd", payment_intent: "pi_1", client_reference_id: "o1", metadata: { kind: "ticket", order_id: "o1" } } } });
   assert.equal(calls.length, 1);
   assert.match(calls[0].url, /rpc\/pay_ticket_order$/);
-  assert.deepEqual(calls[0].body, { p_order: "o1", p_session: "cs_1", p_payment_intent: "pi_1", p_amount_cents: 5348 });
+  assert.deepEqual(calls[0].body, { p_order: "o1", p_session: "cs_1", p_payment_intent: "pi_1", p_amount_cents: 5348, p_currency: "usd" });
   const unpaid = await hook({ type: "checkout.session.completed", data: { object: { payment_status: "unpaid", client_reference_id: "o1", metadata: { kind: "ticket", order_id: "o1" } } } });
   assert.equal(unpaid.calls.length, 0);
+});
+
+test("webhook (146): the dollar amount is checked, even when the buyer paid in their own currency", async () => {
+  const { calls } = await hook({ type: "checkout.session.completed", data: { object: { id: "cs_1", payment_status: "paid", amount_total: 4300, currency: "gbp", currency_conversion: { amount_total: 5348, source_currency: "usd" }, payment_intent: "pi_1", metadata: { kind: "ticket", order_id: "o1" } } } });
+  assert.equal(calls[0].body.p_amount_cents, 5348, "US cents, not pence");
+  assert.equal(calls[0].body.p_currency, "usd");
+  const yen = await hook({ type: "checkout.session.completed", data: { object: { id: "cs_2", payment_status: "paid", amount_total: 800000, currency: "jpy", payment_intent: "pi_2", metadata: { kind: "ticket", order_id: "o1" } } } });
+  assert.equal(yen.calls[0].body.p_currency, "jpy", "the database refuses anything but dollars");
+});
+
+test("webhook (146): a payment inside a host's own Stripe account never pays for anything of TUNR's", async () => {
+  const s = { id: "cs_x", mode: "payment", payment_status: "paid", amount_total: 999999, currency: "usd", payment_intent: "pi_x" };
+  const e = { ...env, STRIPE_CONNECT_WEBHOOK_SECRET: "whsec_connect" };
+  for (const metadata of [{ kind: "ticket", order_id: "o1" }, { kind: "shop", order_id: "o1" }, { promotion_id: "p1" }]) {
+    const { r, calls } = await hook({ type: "checkout.session.completed", account: "acct_host1", data: { object: { ...s, metadata } } }, "whsec_connect", e);
+    assert.equal(r.code, 200);
+    assert.equal(calls.length, 0, `ignored: ${JSON.stringify(metadata)}`);
+  }
+});
+
+test("refunds (146): one refund per order however often it's asked (idempotency key); ticket checkouts are cards only", async () => {
+  const f = apiFetch({ rpc: { refund_ticket_check: { status: "ok", free: false, payment_intent: "pi_1", amount_cents: 5000 } }, stripe: { refunds: { id: "re_1" } } });
+  await ticketsHandler({ env, fetchImpl: f })(post({ action: "refund", order: ORDER.order_id }), res());
+  await ticketsHandler({ env, fetchImpl: f })(post({ action: "refund", order: ORDER.order_id }), res());
+  const keys = f.calls.filter((c) => c.url.includes("/v1/refunds")).map((c) => c.init.headers["Idempotency-Key"]);
+  assert.equal(keys.length, 2);
+  assert.ok(keys[0] && keys[0] === keys[1], "the same key both times, so Stripe refunds once");
+  assert.match(keys[0], new RegExp(ORDER.order_id));
+  const owner = res();
+  await ticketsHandler({ env, fetchImpl: apiFetch({ rpc: { refund_ticket_check: { status: "owner_only" } } }) })(post({ action: "refund", order: ORDER.order_id }), owner);
+  assert.deepEqual([owner.code, owner.body.error], [400, "owner_only"]);
+  assert.match(ticketError("owner_only"), /owner/);
+  const buy = apiFetch({ rpc: { start_ticket_order: ORDER }, stripe: { "checkout/sessions": { id: "cs_1", url: "https://checkout.stripe.com/x" } } });
+  await ticketsHandler({ env, fetchImpl: buy })(post({ action: "buy", type: "22222222-2222-2222-2222-222222222222", qty: 2 }), res());
+  const b = form(buy.calls.find((c) => c.url.includes("checkout/sessions")).init.body);
+  assert.equal(b.get("payment_method_types[0]"), "card");
+});
+
+test("daily job (146): a refund Stripe refuses is noted (and goes to the back of the line); sold-out refunds say why", async () => {
+  const calls = [];
+  const service = {
+    rest: async (path, init) => {
+      calls.push({ path, body: init?.body ? JSON.parse(init.body) : null });
+      if (path.endsWith("tickets_to_refund"))
+        return [
+          { order_id: "o1", payment_intent: "pi_1", amount_cents: 5348, free: false },
+          { order_id: "o2", payment_intent: "pi_2", amount_cents: 2674, free: false, reason: "sold_out" },
+        ];
+      return { status: "ok" };
+    },
+  };
+  let n = 0;
+  const f = async (url, init) => (n++ === 0 ? reply(400, { error: { message: "This charge has a dispute" } }) : reply(200, { id: "re_2" }));
+  const out = await refundCancelledTickets(service, { env, fetchImpl: f });
+  assert.equal(out.refunded, 1);
+  assert.equal(out.failed, 1);
+  const noted = calls.find((c) => c.path.endsWith("note_ticket_refund_failed"));
+  assert.deepEqual(noted.body, { p_order: "o1", p_error: "This charge has a dispute" });
+  const mark = calls.find((c) => c.path.endsWith("mark_ticket_order_refunded"));
+  assert.equal(mark.body.p_order, "o2");
+  assert.match(mark.body.p_reason, /sold out/);
 });
 
 test("webhook: a host's account update, also from the Connect endpoint's own secret", async () => {

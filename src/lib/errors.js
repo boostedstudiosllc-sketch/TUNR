@@ -23,6 +23,7 @@ const WRITE_ERROR_COPY = {
   host_reserved:
     "That host name belongs to a verified host. Post under your own handle.",
   meet_cancelled: "This meet was cancelled, so it isn't taking RSVPs.",
+  meet_has_tickets: "A meet that sold tickets can't be deleted. Cancel it instead: every buyer is refunded, then it can go.",
   linkup_terms_required: "Agree to the linkup rules first.",
   linkup_starts_within_2_hours: "A linkup has to start within the next 2 hours.",
   linkup_start_passed: "That start time has already passed. Pick a later time.",

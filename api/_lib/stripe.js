@@ -200,10 +200,14 @@ export async function readRawBody(req) {
 
 // ---------- Tickets (145): Stripe Connect ----------
 // Any Stripe call; throws Stripe's own message on an error.
-async function stripeRequest(secretKey, fetchImpl, method, path, fields = null) {
+async function stripeRequest(secretKey, fetchImpl, method, path, fields = null, idempotencyKey = null) {
   const r = await fetchImpl(`https://api.stripe.com/v1/${path}`, {
     method,
-    headers: { Authorization: `Bearer ${secretKey}`, ...(fields ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) },
+    headers: {
+      Authorization: `Bearer ${secretKey}`,
+      ...(fields ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+    },
     ...(fields ? { body: formEncode(fields) } : {}),
   });
   const data = await r.json().catch(() => ({}));
@@ -245,6 +249,9 @@ export const createTicketCheckout = ({ secretKey, fetchImpl = fetch, now = Date.
     client_reference_id: order.order_id,
     customer_email: email || undefined,
     expires_at: Math.floor(now() / 1000) + 30 * 60 + 30,
+    // Cards only: a slow bank payment would finish after the seats are let go
+    // (and checkout.session.async_payment_succeeded isn't handled).
+    payment_method_types: { 0: "card" },
     metadata: { kind: "ticket", order_id: order.order_id, event_id: order.event_id },
     payment_intent_data: {
       application_fee_amount: order.fee_cents * order.qty,
@@ -258,12 +265,29 @@ export const createTicketCheckout = ({ secretKey, fetchImpl = fetch, now = Date.
   });
 
 // A refund: from the host's balance (reverse_transfer); TUNR's fee back too
-// only when refundFee (a cancelled meet).
+// only when refundFee (a cancelled meet). The idempotency key makes a double
+// tap, two tabs, or a retry after a lost answer one refund, not two.
 export const createRefund = ({ secretKey, fetchImpl = fetch, paymentIntent, amountCents, refundFee = false, orderId }) =>
-  stripeRequest(secretKey, fetchImpl, "POST", "refunds", {
-    payment_intent: paymentIntent,
-    amount: amountCents,
-    reverse_transfer: true,
-    refund_application_fee: refundFee,
-    metadata: { kind: "ticket", order_id: orderId },
-  });
+  stripeRequest(
+    secretKey,
+    fetchImpl,
+    "POST",
+    "refunds",
+    {
+      payment_intent: paymentIntent,
+      amount: amountCents,
+      reverse_transfer: true,
+      refund_application_fee: refundFee,
+      metadata: { kind: "ticket", order_id: orderId },
+    },
+    `tunr-ticket-refund-${orderId}-${amountCents}-${refundFee ? "full" : "ticket"}`
+  );
+
+// What a paid Checkout session paid, in US cents: with Stripe's Adaptive
+// Pricing the buyer may pay in their own currency, and the dollar amount is
+// in currency_conversion. → { amountCents, currency }
+export function paidAmount(s) {
+  const c = s?.currency_conversion;
+  if (c && c.source_currency && c.amount_total != null) return { amountCents: c.amount_total, currency: String(c.source_currency).toLowerCase() };
+  return { amountCents: s?.amount_total ?? null, currency: s?.currency ? String(s.currency).toLowerCase() : null };
+}

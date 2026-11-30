@@ -132,7 +132,8 @@ function safeJson(s) {
 }
 
 // The daily job (api/_routes/daily.js): refund every paid order for a meet
-// that was cancelled or taken down, in full, TUNR's fee too.
+// that was cancelled or taken down, and every payment TUNR couldn't honour
+// (146: paid after a cancel, or after the seats were resold), in full, TUNR's fee too.
 export async function refundCancelledTickets(service, { env = process.env, fetchImpl = fetch, limit = 50 } = {}) {
   const list = await service.rest("/rest/v1/rpc/tickets_to_refund", { method: "POST", body: "{}" });
   const out = { refunded: 0, failed: 0 };
@@ -146,11 +147,18 @@ export async function refundCancelledTickets(service, { env = process.env, fetch
           if (!/already been refunded|charge_already_refunded/i.test(e.message)) throw e;
         }
       }
-      await service.rest("/rest/v1/rpc/mark_ticket_order_refunded", { method: "POST", body: JSON.stringify({ p_order: o.order_id, p_refund_cents: o.free ? 0 : o.amount_cents, p_reason: "The meet was cancelled." }) });
+      const why = o.reason === "sold_out" ? "It sold out before your payment came through." : "The meet was cancelled.";
+      await service.rest("/rest/v1/rpc/mark_ticket_order_refunded", { method: "POST", body: JSON.stringify({ p_order: o.order_id, p_refund_cents: o.free ? 0 : o.amount_cents, p_reason: why }) });
       out.refunded++;
     } catch (e) {
       out.failed++;
       out.error = String(e?.message || e).slice(0, 200);
+      // Tried again tomorrow, after the others (146), so it can't hold them up.
+      try {
+        await service.rest("/rest/v1/rpc/note_ticket_refund_failed", { method: "POST", body: JSON.stringify({ p_order: o.order_id, p_error: out.error }) });
+      } catch (e2) {
+        out.noteError = String(e2?.message || e2).slice(0, 200); // quiet: reported in the job's result with the refund error
+      }
     }
   }
   return out;

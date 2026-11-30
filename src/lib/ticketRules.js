@@ -64,6 +64,8 @@ const ERRORS = {
   has_sales: "People have bought this ticket, so its price can't change. Add a new kind instead.",
   below_sold: "That's fewer than you've already sold.",
   not_paid: "That order isn't paid, so there's nothing to refund.",
+  owner_only: "Only the person the ticket money went to can refund it (the meet's owner, from their Stripe account).",
+  refund_due: "TUNR is already refunding that order in full. The buyer gets it back within a day.",
   no_account: "You haven't set up payouts yet.",
   payments_not_set_up: "Payments aren't switched on yet. Try again later.",
   stripe_failed: "Stripe didn't answer. Try again in a minute.",

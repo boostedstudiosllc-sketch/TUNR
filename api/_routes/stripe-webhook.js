@@ -17,7 +17,7 @@
 // → 200 { received: true, result? }  ·  400 bad_signature  ·  500 <function>_failed | stripe_cancel_failed (Stripe retries)
 //   503 not_configured
 
-import { accountState, verifyStripeSignature, readRawBody, membershipFromSubscription, shopBillingFromSubscription, shippingFromSession, cancelSubscription } from "../_lib/stripe.js";
+import { accountState, paidAmount, verifyStripeSignature, readRawBody, membershipFromSubscription, shopBillingFromSubscription, shippingFromSession, cancelSubscription } from "../_lib/stripe.js";
 
 export function createHandler({ env = process.env, fetchImpl = fetch, now = () => Math.floor(Date.now() / 1000) } = {}) {
   return async function handler(req, res) {
@@ -71,6 +71,11 @@ export function createHandler({ env = process.env, fetchImpl = fetch, now = () =
     };
     const at = new Date((Number(event.created) || now()) * 1000).toISOString();
 
+    // Events from hosts' own Stripe accounts (event.account, via the Connect
+    // endpoint) only ever say the account changed. A payment there isn't
+    // TUNR's, so it never pays for an order, a listing or a membership.
+    if (event.account && event.type !== "account.updated") return res.status(200).json({ received: true });
+
     // Local shops (143): a shop's monthly listing started, renewed, changed or ended.
     if (/^customer\.subscription\.(created|updated|deleted)$/.test(event.type || "") && s.metadata?.kind === "local_shop") {
       const b = shopBillingFromSubscription(s, event.type);
@@ -116,7 +121,14 @@ export function createHandler({ env = process.env, fetchImpl = fetch, now = () =
     // Tickets (145): a paid ticket order (the amount must cover it).
     if (event.type === "checkout.session.completed" && s.metadata?.kind === "ticket") {
       if (s.payment_status !== "paid" || !s.metadata?.order_id) return res.status(200).json({ received: true });
-      return rpc("pay_ticket_order", { p_order: s.metadata.order_id, p_session: s.id, p_payment_intent: typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id || null, p_amount_cents: s.amount_total });
+      const paid = paidAmount(s);
+      return rpc("pay_ticket_order", {
+        p_order: s.metadata.order_id,
+        p_session: s.id,
+        p_payment_intent: typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id || null,
+        p_amount_cents: paid.amountCents,
+        p_currency: paid.currency,
+      });
     }
     // A host's Stripe account can now take payments (or can't any more).
     if (event.type === "account.updated" && /^acct_/.test(s.id || "")) {
