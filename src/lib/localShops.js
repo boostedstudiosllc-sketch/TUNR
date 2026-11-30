@@ -50,8 +50,9 @@ export async function deleteMyShop() {
   if (data?.status !== "ok") throw new Error(shopError(data?.status, "Couldn't remove your shop."));
 }
 
-// A logo in your own folder of the public pictures bucket (the database checks).
-export async function uploadShopLogo(file, userId) {
+// A logo in the shop's own folder of the shop-logos bucket (144: the
+// address names the shop, never the owner; storage and the database check).
+export async function uploadShopLogo(file, shopId) {
   if (!file?.type?.startsWith("image/")) throw new Error("Pick an image file.");
   let small;
   try {
@@ -60,10 +61,10 @@ export async function uploadShopLogo(file, userId) {
     throw new Error(withReason("Couldn't shrink that picture for upload.", e));
   }
   if (small.size > 6 * 1024 * 1024) throw new Error("Image must be under 6MB.");
-  const path = `${userId}/shop-${Date.now()}.jpg`;
-  const { error } = await supabase.storage.from("avatars").upload(path, small, { cacheControl: "3600", upsert: false, contentType: small.type || "image/jpeg" });
+  const path = `${shopId}/logo-${Date.now()}.jpg`;
+  const { error } = await supabase.storage.from("shop-logos").upload(path, small, { cacheControl: "3600", upsert: false, contentType: small.type || "image/jpeg" });
   if (error) throw new Error(withReason("Couldn't upload the logo.", error));
-  return supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+  return supabase.storage.from("shop-logos").getPublicUrl(path).data.publicUrl;
 }
 
 // Pay for the listing, or open Stripe's billing page (api/local-shop).
@@ -110,7 +111,7 @@ export async function setShopPlan(priceCents, open) {
 }
 
 const ADMIN_ERRORS = {
-  no_pin: "Set a map pin first: the shop's address couldn't be placed. Tap USE THIS ADDRESS or enter the coordinates.",
+  no_pin: "Set a map pin first: type the coordinates (lat, lng) above APPROVE, or tap FIND to look up the address.",
   note_needed: "Say what needs changing; the owner sees it.",
   paying: "They're paying: pause it instead, and cancel the subscription in Stripe if needed.",
   bad_pin: "Those coordinates don't look right.",

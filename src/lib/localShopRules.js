@@ -86,9 +86,11 @@ export function ownerStatus(mine, now = Date.now()) {
 }
 
 // The owner's numbers for the last 30 days.
-export function statsLine(stats) {
+export function statsLine(stats, { admin = false } = {}) {
   if (!stats) return "";
   const n = (k) => Number(stats[k] || 0);
+  const s = (k, one, many) => `${n(k)} ${n(k) === 1 ? one : many}`;
+  if (admin) return `Last 30 days: ${s("views_30", "member viewed", "members viewed")} · ${s("deals_30", "deal open", "deal opens")} · ${s("links_30", "link tap", "link taps")}`;
   return `Last 30 days: ${n("views_30")} member${n("views_30") === 1 ? "" : "s"} viewed your page · ${n("deals_30")} opened your deal · ${n("links_30")} tapped a link`;
 }
 
@@ -104,6 +106,7 @@ export function shopSlide(b) {
     link: `biz:${b.id}`,
     theme: "night",
     image: b.logo_url || null,
+    fit: "contain", // a logo, not a flyer: show all of it
     auto: true,
   };
 }

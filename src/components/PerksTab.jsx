@@ -225,7 +225,7 @@ export default function PerksTab({ user, onNeedAccount, onToast, launch = null, 
         ) : perks.length === 0 ? (
           <Empty
             title="No perks yet"
-            sub="We're signing up Atlanta shops — detailers, parts, wheels, wraps. If you run one and want in, get in touch."
+            sub="Shop deals live in Local shops above. Run a shop? Tap Own a shop? there to list it."
           />
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>

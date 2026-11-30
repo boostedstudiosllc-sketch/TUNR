@@ -96,7 +96,7 @@ export default function LocalShopsAdmin({ onToast }) {
                   <span style={{ ...muted, fontSize: 12, whiteSpace: "nowrap" }}>{s.live ? "🟢 LIVE" : s.status.toUpperCase()}{s.recheck ? " · RE-CHECK" : ""}</span>
                 </div>
                 <div style={{ ...muted, fontSize: 13 }}>
-                  {c.icon} {c.label} · by @{s.owner || "deleted account"} · {s.address}, {s.city}
+                  {c.icon} {c.label} · by {s.owner ? `@${s.owner}` : "a deleted account"} · {s.address}, {s.city}
                 </div>
                 <div style={{ ...muted, fontSize: 13 }}>{worksOn(s.makes)} · 🎁 {s.deal_title}{s.deal_code ? ` (code ${s.deal_code})` : ""}</div>
                 <div style={{ ...muted, fontSize: 12 }}>
@@ -105,7 +105,7 @@ export default function LocalShopsAdmin({ onToast }) {
                   {s.billing_status ? `Billing: ${s.billing_status}${s.paid_until ? ` to ${new Date(s.paid_until).toLocaleDateString()}` : ""}` : "Not paying"}
                   {s.comp_until && new Date(s.comp_until) > new Date() ? ` · free to ${new Date(s.comp_until).toLocaleDateString()}` : ""}
                 </div>
-                {s.live && <div style={{ ...muted, fontSize: 12 }}>{statsLine(s.stats)}</div>}
+                {s.live && <div style={{ ...muted, fontSize: 12 }}>{statsLine(s.stats, { admin: true })}</div>}
                 <div style={{ ...muted, fontSize: 12 }}>
                   Pin: {s.lat != null ? <a href={`https://www.google.com/maps?q=${s.lat},${s.lng}`} target="_blank" rel="noopener noreferrer" style={{ color: "var(--a-3cabfd)" }}>{`${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}`} (check it)</a> : "none yet"}
                   {" · "}
@@ -125,7 +125,7 @@ export default function LocalShopsAdmin({ onToast }) {
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
                   <button disabled={busy === s.id} onClick={() => open(`biz:${s.id}`)} style={small}>VIEW</button>
                   {(s.status !== "approved" || s.recheck) && s.status !== "paused" && (
-                    <button disabled={busy === s.id} onClick={() => act(s.id, () => reviewShop(s.id, "approve", notes[s.id], pinOf(s)), "Approved")} style={{ ...small, color: "#22C55E" }}>
+                    <button disabled={busy === s.id} onClick={() => act(s.id, () => reviewShop(s.id, "approve", notes[s.id], pinOf(s)), "Approved")} style={{ ...small, color: "var(--a-86efac)" }}>
                       ✓ APPROVE
                     </button>
                   )}
@@ -137,7 +137,7 @@ export default function LocalShopsAdmin({ onToast }) {
                   {s.status === "paused" ? (
                     <button disabled={busy === s.id} onClick={() => act(s.id, () => reviewShop(s.id, "unpause", notes[s.id]), "Unpaused")} style={small}>UNPAUSE</button>
                   ) : (
-                    <button disabled={busy === s.id} onClick={() => act(s.id, () => reviewShop(s.id, "pause", notes[s.id]), "Paused")} style={{ ...small, color: "var(--a-ef4444)" }}>PAUSE</button>
+                    <button disabled={busy === s.id} onClick={() => act(s.id, () => reviewShop(s.id, "pause", notes[s.id]), "Paused")} style={{ ...small, color: "var(--a-f87171)" }}>PAUSE</button>
                   )}
                   <button disabled={busy === s.id} onClick={() => act(s.id, () => compShop(s.id, 30), "30 free days")} style={small}>+30 FREE DAYS</button>
                   {s.comp_until && <button disabled={busy === s.id} onClick={() => act(s.id, () => compShop(s.id, 0), "Free time ended")} style={small}>END FREE</button>}

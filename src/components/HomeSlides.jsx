@@ -29,7 +29,7 @@ export function Slide({ s, onGo = go }) {
       <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(115deg, transparent 0 34px, rgba(255,255,255,0.05) 34px 36px)" }} />
       <div aria-hidden="true" style={{ position: "absolute", right: -8, top: 18, width: "42%", height: 196, display: "flex", alignItems: "center", justifyContent: "center", transform: "rotate(7deg)" }}>
         {s.image ? (
-          <img src={s.image} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 12, border: "3px solid rgba(255,255,255,0.85)", boxShadow: "0 14px 30px rgba(0,0,0,0.45)" }} />
+          <img src={s.image} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: s.fit === "contain" ? "contain" : "cover", background: s.fit === "contain" ? "#fff" : undefined, borderRadius: 12, border: "3px solid rgba(255,255,255,0.85)", boxShadow: "0 14px 30px rgba(0,0,0,0.45)" }} />
         ) : (
           <span style={{ fontSize: 96, filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.35))" }}>{ICON(s.link)}</span>
         )}

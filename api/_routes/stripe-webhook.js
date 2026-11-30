@@ -6,12 +6,15 @@
 // Merch shop: a paid order is marked paid with its shipping address (pay_order).
 // TUNR+: a finished subscription checkout and every customer.subscription.*
 // event update the membership (sync_membership; older events are ignored).
-// Local shops: the same for a shop's monthly listing (sync_local_shop_billing).
+// Local shops: the same for a shop's monthly listing (sync_local_shop_billing);
+// a listing for a shop that no longer exists, or a second one for the same
+// shop, is cancelled in Stripe.
 // Anything else is acknowledged and ignored.
 //
-// → 200 { received: true, result? }  ·  400 bad_signature  ·  503 not_configured
+// → 200 { received: true, result? }  ·  400 bad_signature  ·  500 <function>_failed | stripe_cancel_failed (Stripe retries)
+//   503 not_configured
 
-import { verifyStripeSignature, readRawBody, membershipFromSubscription, shopBillingFromSubscription, shippingFromSession } from "../_lib/stripe.js";
+import { verifyStripeSignature, readRawBody, membershipFromSubscription, shopBillingFromSubscription, shippingFromSession, cancelSubscription } from "../_lib/stripe.js";
 
 export function createHandler({ env = process.env, fetchImpl = fetch, now = () => Math.floor(Date.now() / 1000) } = {}) {
   return async function handler(req, res) {
@@ -34,7 +37,7 @@ export function createHandler({ env = process.env, fetchImpl = fetch, now = () =
       return res.status(400).json({ error: "bad_body" });
     }
     const s = event?.data?.object || {};
-    const rpc = async (fn, args) => {
+    const rpc = async (fn, args, after = null) => {
       const r = await fetchImpl(`${url}/rest/v1/rpc/${fn}`, {
         method: "POST",
         headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
@@ -43,7 +46,22 @@ export function createHandler({ env = process.env, fetchImpl = fetch, now = () =
       const result = await r.json().catch(() => null);
       // A 500 makes Stripe retry later; a database "no" (underpaid, unknown, stale) won't change on retry.
       if (!r.ok) return res.status(500).json({ error: `${fn}_failed`, detail: result?.message || `status ${r.status}` });
+      if (after) {
+        try {
+          await after(result);
+        } catch (e) {
+          return res.status(500).json({ error: "stripe_cancel_failed", detail: e.message });
+        }
+      }
       return res.status(200).json({ received: true, result });
+    };
+    // A listing that's running for a shop that's gone (deleted mid-checkout, or
+    // the owner's account closed), or a second one for a shop that's already
+    // paying: cancel it so the card isn't charged again.
+    const cancelOrphan = (subscription, status) => async (result) => {
+      if (!["not_found", "duplicate"].includes(result?.status) || !subscription || !["active", "trialing", "past_due"].includes(status)) return;
+      if (!env.STRIPE_SECRET_KEY) throw new Error("no STRIPE_SECRET_KEY to cancel an orphaned listing");
+      await cancelSubscription({ secretKey: env.STRIPE_SECRET_KEY, fetchImpl, subscription });
     };
     const at = new Date((Number(event.created) || now()) * 1000).toISOString();
 
@@ -51,7 +69,7 @@ export function createHandler({ env = process.env, fetchImpl = fetch, now = () =
     if (/^customer\.subscription\.(created|updated|deleted)$/.test(event.type || "") && s.metadata?.kind === "local_shop") {
       const b = shopBillingFromSubscription(s, event.type);
       if (!b.p_shop) return res.status(200).json({ received: true });
-      return rpc("sync_local_shop_billing", { ...b, p_event_at: at });
+      return rpc("sync_local_shop_billing", { ...b, p_event_at: at }, cancelOrphan(b.p_subscription, b.p_status));
     }
     if (event.type === "checkout.session.completed" && s.mode === "subscription" && s.metadata?.kind === "local_shop") {
       if (!s.metadata?.shop_id || (s.payment_status !== "paid" && s.payment_status !== "no_payment_required")) return res.status(200).json({ received: true });
@@ -63,7 +81,7 @@ export function createHandler({ env = process.env, fetchImpl = fetch, now = () =
         p_customer: typeof s.customer === "string" ? s.customer : null,
         p_subscription: typeof s.subscription === "string" ? s.subscription : null,
         p_event_at: at,
-      });
+      }, cancelOrphan(typeof s.subscription === "string" ? s.subscription : null, "active"));
     }
 
     // TUNR+ (122): a subscription started, renewed, changed or ended.

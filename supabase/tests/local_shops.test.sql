@@ -28,10 +28,16 @@ select tests.eq((public.save_local_shop((select p from good) || '{"deal_title": 
 select tests.eq((public.save_local_shop((select p from good) || '{"deal_code": "<b>x</b>"}'))->>'status', 'bad_code', 'codes are letters and numbers');
 select tests.eq((public.save_local_shop((select p from good) || '{"lat": 33.9}'))->>'status', 'bad_pin', 'a pin needs both numbers');
 select tests.eq((public.save_local_shop((select p from good) || '{"lat": "north"}'))->>'status', 'bad_pin', 'and real ones');
-select tests.eq((public.save_local_shop((select p from good) || jsonb_build_object('logo_url', 'https://abcdefghijabcdefghij.supabase.co/storage/v1/object/public/avatars/' || tests.id('other') || '/x.jpg')))->>'status', 'bad_logo', 'a logo from your own uploads only');
-create temp table s1 as select public.save_local_shop((select p from good) || jsonb_build_object('logo_url', 'https://abcdefghijabcdefghij.supabase.co/storage/v1/object/public/avatars/' || auth.uid() || '/logo.jpg', 'about', 'Best fucking tint')) as j;
+select tests.eq((public.save_local_shop((select p from good) || jsonb_build_object('logo_url', 'https://abcdefghijabcdefghij.supabase.co/storage/v1/object/public/shop-logos/' || gen_random_uuid() || '/x.jpg')))->>'status', 'bad_logo', 'a new shop adds its logo after the first save');
+create temp table s1 as select public.save_local_shop((select p from good) || jsonb_build_object('about', 'Best fucking tint')) as j;
 grant select on s1 to authenticated, anon, service_role;
 select tests.eq((select j->>'review' from s1), 'pending', 'a new shop waits for review');
+select tests.eq((public.save_local_shop((select p from good) || jsonb_build_object('about', 'Best fucking tint', 'logo_url', 'https://abcdefghijabcdefghij.supabase.co/storage/v1/object/public/avatars/' || auth.uid() || '/logo.jpg')))->>'status', 'bad_logo', 'not from the avatars folder (its address names the owner)');
+select tests.eq((public.save_local_shop((select p from good) || jsonb_build_object('about', 'Best fucking tint', 'logo_url', 'https://abcdefghijabcdefghij.supabase.co/storage/v1/object/public/shop-logos/' || gen_random_uuid() || '/logo.jpg')))->>'status', 'bad_logo', 'nor another shop''s folder');
+select tests.eq((public.save_local_shop((select p from good) || jsonb_build_object('about', 'Best fucking tint', 'logo_url', 'https://abcdefghijabcdefghij.supabase.co/storage/v1/object/public/shop-logos/' || (select j->>'id' from s1) || '/logo.jpg')))->>'status', 'ok', 'a logo in the shop''s own folder');
+select tests.ok(public.owns_local_shop((select j->>'id' from s1)), 'the storage rule lets the owner upload to their shop''s folder');
+insert into storage.objects (bucket_id, name) values ('shop-logos', (select j->>'id' from s1) || '/logo.jpg');
+select tests.blocked_by_rls($$ insert into storage.objects (bucket_id, name) values ('shop-logos', gen_random_uuid() || '/x.jpg') $$, 'but not into anyone else''s');
 select tests.ok((select (j->>'id') is not null from s1), 'and is saved');
 select tests.eq((public.my_local_shop())->'shop'->>'about', 'Best *** tint', 'swear words are starred out');
 select tests.eq((public.my_local_shop())->'shop'->>'instagram', 'peachtint', 'the @ is dropped');
@@ -88,6 +94,14 @@ reset role;
 select tests.eq((select a->>'live' from sy), 'true', 'paid: it''s live');
 select tests.eq((select b->>'status' from sy), 'stale', 'an older event can''t undo a newer one');
 select tests.eq((select c->>'status' from sy), 'other_subscription', 'an old subscription ending doesn''t end this one');
+-- Paid twice (two checkout tabs open at once): the second listing is refused
+-- (the webhook cancels it in Stripe) and admins are told to refund it.
+set local role service_role;
+create temp table dup as select public.sync_local_shop_billing((select (j->>'id')::uuid from s1), 'active', now() + interval '30 days', null, 'cus_2', 'sub_2', now() + interval '1 second') as j;
+reset role;
+select tests.eq((select j->>'status' from dup), 'duplicate', 'a second running listing for the same shop is refused');
+select tests.ok((select stripe_subscription = 'sub_1' and stripe_customer = 'cus_1' from public.local_shops where id = (select (j->>'id')::uuid from s1)), 'and the first one stays on file');
+select tests.ok(exists (select 1 from public.notifications where user_id = tests.id('boss') and kind = 'local_shop_review' and title like '%paid twice%'), 'admins are told to refund the extra charge');
 select tests.ok(exists (select 1 from public.notifications where user_id = tests.id('owner') and title like '%live%'), 'the owner hears it''s live');
 
 -- ---------- members ----------
@@ -147,6 +161,55 @@ select tests.logout();
 select tests.user('late');
 select tests.login(tests.id('late'));
 select tests.eq((public.save_local_shop((select p from good)))->>'status', 'closed', 'no new shops while sign-ups are closed');
+select tests.logout();
+
+-- ---------- abuse checks (security audit) ----------
+select tests.user('spammer');
+create temp table acd as select id from public.local_shops where name = 'Any Car Detail';
+grant select on acd to authenticated, anon;
+select tests.login(tests.id('boss'));
+select public.admin_set_local_shop_plan(4900, true);
+-- Creating and deleting a shop over and over mustn't alert admins each time.
+select tests.login(tests.id('spammer'));
+select public.save_local_shop((select p from good) || '{"name": "Spam Shop"}');
+select public.delete_local_shop();
+select public.save_local_shop((select p from good) || '{"name": "Spam Shop"}');
+select public.delete_local_shop();
+select public.save_local_shop((select p from good) || '{"name": "Spam Shop"}');
+select public.save_local_shop((select p from good) || '{"name": "Spam Shop", "about": "edit"}');
+select tests.logout();
+select tests.eq((select count(*)::int from public.notifications where user_id = tests.id('boss') and kind = 'local_shop_review' and title like '%Spam Shop%'), 1,
+  'saving, deleting and saving again alerts admins once a day, not every time');
+
+-- Throwaway unconfirmed accounts don't pad a shop's numbers.
+select tests.login(tests.id('newbie'));
+select public.record_local_shop_event((select id from acd), 'view');
+select tests.logout();
+select tests.eq((select count(*)::int from public.local_shop_events where shop_id = (select id from acd)), 0,
+  'unconfirmed accounts don''t count as views');
+
+-- Swapping the links on an approved page asks admins to look again, and the
+-- "checked by TUNR" badge waits for that look.
+select tests.login(tests.id('other'));
+select public.save_local_shop(jsonb_build_object('name', 'Any Car Detail', 'category', 'detailing', 'address', '9 Peach St', 'city', 'Atlanta, GA',
+  'deal_title', 'Free tire shine', 'website', 'https://not-the-shop.example/login', 'booking_url', 'https://not-the-shop.example/pay',
+  'logo_url', 'https://abcdefghijabcdefghij.supabase.co/storage/v1/object/public/shop-logos/' || (select id from acd) || '/logo.jpg'));
+select tests.logout();
+select tests.ok((select recheck from public.local_shops where name = 'Any Car Detail'), 'a new website or booking link on an approved page is flagged for a re-check');
+select tests.ok(exists (select 1 from public.notifications where user_id = tests.id('boss') and kind = 'local_shop_review' and title like '%Any Car Detail%'), 'and admins are told');
+select tests.login(tests.id('member'));
+select tests.eq((public.local_shop_page((select id from acd)))->>'verified', 'false', 'no "checked by TUNR" badge on changes nobody has checked');
+select tests.logout();
+select tests.login(tests.id('boss'));
+select public.admin_review_local_shop((select id from acd), 'approve');
+select tests.login(tests.id('member'));
+select tests.eq((public.local_shop_page((select id from acd)))->>'verified', 'true', 'the badge is back once an admin approves the change');
+
+-- Lists and pages never say who owns a shop: not even inside the logo's address.
+select tests.login(null);
+select tests.ok(not exists (select 1 from public.local_shops_list() x(j), jsonb_array_elements(j) e
+                             where e->>'name' = 'Any Car Detail' and e->>'logo_url' like '%' || tests.id('other') || '%'),
+  'a shop''s logo address doesn''t reveal the owner''s account id');
 select tests.logout();
 
 rollback;

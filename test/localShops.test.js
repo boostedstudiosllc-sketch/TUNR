@@ -115,6 +115,38 @@ test("webhook: a listing's subscription events update that shop, not a membershi
   assert.match(member.calls[0].url, /sync_membership/, "TUNR+ still goes to memberships");
 });
 
+test("webhook: a listing for a shop that's gone (deleted, or its account closed), or a second one for the same shop, is cancelled so the card isn't charged again", async () => {
+  for (const event of [
+    { type: "customer.subscription.updated", created: 1_800_000_000, data: { object: { id: "sub_gone", status: "active", customer: "cus_9", current_period_end: 1_802_000_000, metadata: { kind: "local_shop", shop_id: "s_gone" } } } },
+    { type: "checkout.session.completed", created: 1_800_000_000, data: { object: { mode: "subscription", payment_status: "paid", customer: "cus_9", subscription: "sub_gone", metadata: { kind: "local_shop", shop_id: "s_gone" } } } },
+  ]) {
+    const calls = [];
+    const f = async (url, init = {}) => {
+      calls.push({ url, method: init.method || "GET" });
+      if (url.includes("/rpc/sync_local_shop_billing")) return reply(200, { status: "not_found" });
+      if (url.includes("api.stripe.com")) return reply(200, { id: "sub_gone", status: "canceled" });
+      return reply(404, {});
+    };
+    const r = res();
+    await webhookHandler({ env, fetchImpl: f, now: () => 1_800_000_000 })(signed(event), r);
+    assert.equal(r.code, 200);
+    assert.ok(calls.some((c) => c.method === "DELETE" && c.url.endsWith("/v1/subscriptions/sub_gone")), `${event.type}: the orphaned subscription is cancelled in Stripe`);
+  }
+  // Paid twice (two checkout tabs): the database refuses the second, and it's cancelled.
+  const calls2 = [];
+  const f2 = async (url, init = {}) => (calls2.push({ url, method: init.method || "GET" }), url.includes("/rpc/") ? reply(200, { status: "duplicate" }) : reply(200, {}));
+  await webhookHandler({ env, fetchImpl: f2, now: () => 1_800_000_000 })(signed({ type: "customer.subscription.created", created: 1_800_000_000, data: { object: { id: "sub_2", status: "active", metadata: { kind: "local_shop", shop_id: "s1" } } } }), res());
+  assert.ok(calls2.some((c) => c.method === "DELETE" && c.url.endsWith("/v1/subscriptions/sub_2")), "the second listing is cancelled");
+  // Cancelling fails: Stripe is asked to send the event again.
+  const r3 = res();
+  const f3 = async (url) => (url.includes("/rpc/") ? reply(200, { status: "not_found" }) : reply(500, { error: { message: "Stripe is down" } }));
+  await webhookHandler({ env, fetchImpl: f3, now: () => 1_800_000_000 })(signed({ type: "customer.subscription.updated", created: 1_800_000_000, data: { object: { id: "sub_gone", status: "active", metadata: { kind: "local_shop", shop_id: "s_gone" } } } }), r3);
+  assert.deepEqual([r3.code, r3.body.error], [500, "stripe_cancel_failed"]);
+  // A shop that's there, or a subscription that's already ended: nothing to cancel.
+  const { calls } = await hook({ type: "customer.subscription.deleted", created: 1_800_000_000, data: { object: { id: "sub_1", status: "canceled", metadata: { kind: "local_shop", shop_id: "s1" } } } });
+  assert.equal(calls.filter((c) => c.url.includes("api.stripe.com")).length, 0);
+});
+
 test("words: what a shop works on, prices, miles, kinds", () => {
   assert.equal(worksOn([]), "Works on every make");
   assert.equal(worksOn(["Honda"]), "Works on Honda");
@@ -180,4 +212,18 @@ test("today's shop takes a place in the Discover banner", async () => {
   const slides = buildSlides({ shop, now: Date.parse("2026-12-01T17:00:00Z") });
   assert.equal(slides[0].link, "biz:s1");
   assert.equal(buildSlides({ shop: null }).length, 0);
+});
+
+test("the listing's payment page closes after about half an hour", async () => {
+  const f = apiFetch();
+  await shopHandler({ env, fetchImpl: f })(post({ action: "pay" }), res());
+  const body = f.calls.find((c) => c.url.includes("checkout/sessions")).init.body;
+  const at = Number(new URLSearchParams(body).get("expires_at"));
+  const mins = (at - Date.now() / 1000) / 60;
+  assert.ok(mins > 30 && mins < 32, `expires in ${mins} minutes`);
+});
+
+test("admins' numbers don't say \"your\"; the banner shows the whole logo", () => {
+  assert.equal(statsLine({ views_30: 88, deals_30: 1, links_30: 2 }, { admin: true }), "Last 30 days: 88 members viewed · 1 deal open · 2 link taps");
+  assert.equal(shopSlide({ id: "s1", name: "X", logo_url: "https://x/logo.jpg" }).fit, "contain");
 });

@@ -9,7 +9,8 @@ import { SHOP_CATEGORIES, formProblem, ownerStatus, statsLine, priceText } from 
 
 const open = (link) => window.dispatchEvent(new CustomEvent("tunr:open", { detail: { link } }));
 const EMPTY = { name: "", category: "", about: "", address: "", city: "", lat: null, lng: null, makes: [], logo_url: "", website: "", booking_url: "", instagram: "", phone: "", deal_title: "", deal_details: "", deal_code: "", banner_title: "", banner_body: "" };
-const TONES = { good: "#22C55E", ready: "#22C55E", warn: "#F59E0B", wait: "#F59E0B", bad: "#EF4444" };
+const TONES = { good: "var(--a-86efac)", ready: "var(--a-86efac)", warn: "var(--a-fbbf24)", wait: "var(--a-fbbf24)", bad: "var(--a-f87171)" };
+const BORDERS = { good: "#22C55E", ready: "#22C55E", warn: "#F59E0B", wait: "#F59E0B", bad: "#EF4444" };
 
 // Perks → Local shops → Own a shop?: set up your shop page, send it for
 // review, pay monthly once approved, see how many members it reaches (143).
@@ -65,14 +66,16 @@ export default function MyShop({ user, onClose, onNeedAccount, onToast }) {
       setBusy("");
     }
   }
-  const save = () =>
-    act("save", async () => {
-      const p = formProblem(form);
-      if (p) throw new Error(p);
+  const save = () => {
+    // A form mistake shows on the line above the button (no pop-up over it).
+    const p = formProblem(form);
+    if (p) return setProblem(p);
+    return act("save", async () => {
       const r = await saveMyShop({ ...form, lat: form.lat ?? null, lng: form.lng ?? null });
       onToast(r.review === "pending" ? "Sent for review. We'll alert you." : "Saved");
       await load();
     });
+  };
   const findAddress = () =>
     act("pin", async () => {
       const g = await geocodeLocation(form.address, form.city, { token: MAPBOX_TOKEN });
@@ -97,7 +100,7 @@ export default function MyShop({ user, onClose, onNeedAccount, onToast }) {
     e.target.value = "";
     if (file)
       act("logo", async () => {
-        const url = await uploadShopLogo(file, user.id);
+        const url = await uploadShopLogo(file, shop.id);
         setForm((f) => ({ ...f, logo_url: url }));
       });
   };
@@ -121,10 +124,10 @@ export default function MyShop({ user, onClose, onNeedAccount, onToast }) {
           {!shop && (
             <div style={{ ...muted, marginBottom: 10 }}>
               A verified page in Perks where members find you by their car, a deal for TUNR members, and a turn in the Discover banner. <b style={{ color: "var(--n-f0f0f0)" }}>{priceText(mine.price_cents)}</b>, cancel anytime. Fill it in and send it for review; you only pay once it's approved.
-              {!mine.open && <div style={{ color: "#F59E0B", marginTop: 6 }}>TUNR isn't taking new shops right now.</div>}
+              {!mine.open && <div style={{ color: "var(--a-fbbf24)", marginTop: 6 }}>TUNR isn't taking new shops right now. Check back soon, or email boostedstudiosllc@gmail.com to get on the list.</div>}
             </div>
           )}
-          {status && <div style={{ ...statusBox, borderColor: TONES[status.tone], color: TONES[status.tone] }}>{status.text}</div>}
+          {status && <div style={{ ...statusBox, borderColor: BORDERS[status.tone], color: TONES[status.tone] }}>{status.text}</div>}
           {shop && mine.live && <div style={{ ...muted, fontSize: 12.5, marginBottom: 8 }}>{statsLine(mine.stats)}</div>}
 
           {shop?.status === "approved" && (
@@ -193,19 +196,21 @@ export default function MyShop({ user, onClose, onNeedAccount, onToast }) {
               <div style={{ ...label, marginTop: 14 }}>DEAL FOR TUNR MEMBERS</div>
               <input style={field} maxLength={60} value={form.deal_title} onChange={set("deal_title")} placeholder="15% off any tint" />
               <textarea style={{ ...field, minHeight: 60, marginTop: 6 }} maxLength={300} value={form.deal_details} onChange={set("deal_details")} placeholder="The fine print (optional): what it covers, how to claim it." />
-              <input style={{ ...field, marginTop: 6 }} maxLength={30} value={form.deal_code} onChange={set("deal_code")} placeholder="Code (optional), e.g. TUNR15. Without one, members show the screen." />
+              <input style={{ ...field, marginTop: 6 }} maxLength={30} value={form.deal_code} onChange={set("deal_code")} placeholder="Code (optional), e.g. TUNR15" />
+              <div style={{ ...muted, fontSize: 12 }}>Without a code, members show this screen at your shop.</div>
 
               <div style={{ ...label, marginTop: 14 }}>ABOUT</div>
               <textarea style={{ ...field, minHeight: 80 }} maxLength={600} value={form.about} onChange={set("about")} placeholder="What you do best, hours, how to book." />
               <div style={{ ...label, marginTop: 10 }}>LOGO</div>
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              {!shop && <div style={{ ...muted, fontSize: 12.5 }}>Add your logo after you send the page for review.</div>}
+              {shop && <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 {form.logo_url && <img src={form.logo_url} alt="" style={{ width: 52, height: 52, borderRadius: 10, objectFit: "cover" }} />}
                 <label style={{ ...quietButton, marginTop: 0, width: "auto", padding: "10px 14px", cursor: "pointer" }}>
                   {busy === "logo" ? "UPLOADING…" : form.logo_url ? "CHANGE" : "UPLOAD"}
                   <input type="file" accept="image/*" onChange={onLogo} style={{ display: "none" }} />
                 </label>
                 {form.logo_url && <button onClick={() => setForm((f) => ({ ...f, logo_url: "" }))} style={{ ...quietButton, marginTop: 0, width: "auto", padding: "10px 14px" }}>REMOVE</button>}
-              </div>
+              </div>}
               <div style={{ ...label, marginTop: 10 }}>CONTACT (ALL OPTIONAL)</div>
               <input style={field} maxLength={20} value={form.phone} onChange={set("phone")} placeholder="Phone" inputMode="tel" />
               <input style={{ ...field, marginTop: 6 }} maxLength={300} value={form.website} onChange={set("website")} placeholder="Website (https://…)" />
@@ -220,7 +225,7 @@ export default function MyShop({ user, onClose, onNeedAccount, onToast }) {
                 {busy === "save" ? "SAVING…" : !shop || shop.status === "rejected" ? "SEND FOR REVIEW" : "SAVE"}
               </button>
               <div style={{ ...muted, fontSize: 11.5, marginTop: 8 }}>
-                Billed monthly by card once approved; cancel anytime in billing and your page stays up to the end of the paid month. No refunds for part months. Changing your name, address or kind of shop asks TUNR to check again. See the Terms of Service (Shop listings).
+                Billed monthly by card once approved; cancel anytime in billing and your page stays up to the end of the paid month. No refunds for part months. Changing your name, address, kind of shop, links, logo or banner asks TUNR to check again. See the Terms of Service (Shop listings).
               </div>
               {shop && (
                 <button disabled={busy === "delete"} onClick={remove} style={{ ...quietButton, color: "var(--a-ef4444)" }}>

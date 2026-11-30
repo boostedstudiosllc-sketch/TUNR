@@ -54,7 +54,7 @@ export default function ShopPage({ id, user, onClose, onNeedAccount }) {
       {shop === null && <div style={muted}>This shop isn't listed right now.</div>}
       {shop && (
         <div>
-          {!shop.live && <div style={{ ...note, borderColor: "#A16207", color: "#FACC15" }}>Preview: members can't see this page until it's approved and live.</div>}
+          {!shop.live && <div style={{ ...note, borderColor: "#A16207", color: "var(--a-fbbf24)" }}>Preview: members can't see this page until it's approved and live.</div>}
           <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
             {shop.logo_url ? <img src={shop.logo_url} alt="" style={logo} /> : <span aria-hidden="true" style={{ ...logo, display: "grid", placeItems: "center", fontSize: 34 }}>{c.icon}</span>}
             <div style={{ minWidth: 0 }}>
@@ -63,16 +63,16 @@ export default function ShopPage({ id, user, onClose, onNeedAccount }) {
               <div style={{ ...muted, fontSize: 13 }}>{c.icon} {c.label} · {shop.city}</div>
             </div>
           </div>
-          <div style={{ ...muted, marginTop: 10, color: "var(--n-cccccc)" }}>{worksOn(shop.makes)}</div>
+          <div style={{ ...muted, marginTop: 10, color: "var(--n-cccccc)" }}>{shop.makes?.length ? `Works on ${shop.makes.join(", ")}` : worksOn(shop.makes)}</div>
           {shop.about && <div style={{ ...muted, marginTop: 8, whiteSpace: "pre-wrap", color: "var(--n-cccccc)" }}>{shop.about}</div>}
 
           <div style={dealBox}>
             <div style={{ fontSize: 11, letterSpacing: 1.6, fontWeight: 800, color: "#A16207" }}>🎁 TUNR MEMBER DEAL</div>
-            <div style={{ fontSize: 21, fontWeight: 900, color: "#FACC15", marginTop: 2 }}>{shop.deal_title}</div>
+            <div style={{ fontSize: 21, fontWeight: 900, color: "var(--a-fbbf24)", marginTop: 2 }}>{shop.deal_title}</div>
             {shop.deal_details && <div style={{ ...muted, color: "var(--n-cccccc)", marginTop: 4 }}>{shop.deal_details}</div>}
             {showCode && user ? (
               shop.deal_code ? (
-                <div style={{ marginTop: 10, fontSize: 26, fontWeight: 900, letterSpacing: 3, textAlign: "center", padding: "10px 0", border: "2px dashed #FACC15", borderRadius: 10 }}>{shop.deal_code}</div>
+                <div style={{ marginTop: 10, fontSize: 26, fontWeight: 900, letterSpacing: 3, textAlign: "center", padding: "10px 0", border: "2px dashed var(--a-fbbf24)", borderRadius: 10 }}>{shop.deal_code}</div>
               ) : (
                 <div style={{ ...muted, marginTop: 8, color: "var(--n-f0f0f0)" }}>Show this screen at the shop to get the deal.</div>
               )
@@ -102,4 +102,4 @@ export default function ShopPage({ id, user, onClose, onNeedAccount }) {
 
 const logo = { width: 72, height: 72, borderRadius: 14, objectFit: "cover", background: "var(--n-1a1a1a)", flexShrink: 0 };
 const dealBox = { marginTop: 14, padding: "14px 16px", borderRadius: 14, background: "linear-gradient(135deg, rgba(250,204,21,0.10), rgba(161,98,7,0.10))", border: "1px solid #A16207" };
-const note = { border: "1px solid", borderRadius: 10, padding: "8px 12px", fontSize: 13, marginBottom: 12, fontFamily: "'Barlow', sans-serif" };
+const note = { border: "1px solid", borderRadius: 10, padding: "8px 12px", fontSize: 13, marginTop: 14, marginBottom: 12, fontFamily: "'Barlow', sans-serif" };

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { loadLocalShops } from "../lib/localShops.js";
 import { loadVehicles } from "../lib/store.js";
 import { SHOP_CATEGORIES, categoryOf, garageMakes, milesText } from "../lib/localShopRules.js";
@@ -25,11 +25,13 @@ export default function LocalShops({ user }) {
   }, [user?.id]);
 
   const make = forCar ? makes[0] || null : null;
+  const latest = useRef(0);
   function refresh() {
     setError("");
+    const n = ++latest.current; // an older answer arriving late is dropped
     return loadLocalShops({ lat: here?.lat, lng: here?.lng, make, category })
-      .then(setShops)
-      .catch((e) => setError(e.message));
+      .then((list) => n === latest.current && setShops(list))
+      .catch((e) => n === latest.current && setError(e.message));
   }
   useEffect(() => {
     refresh();
@@ -80,7 +82,16 @@ export default function LocalShops({ user }) {
       {shops === null && !error && <div style={emptyText}>Loading shops…</div>}
       {shops?.length === 0 && (
         <div style={emptyText}>
-          {make ? `No shops for ${make} yet${category ? " in that category" : ""}.` : "No shops here yet."} {make && <button onClick={() => setForCar(false)} style={linkButton}>See every shop</button>}
+          {make ? `No shops for ${make} yet${category ? " in that category" : ""}.` : category ? "No shops of this kind yet." : "No shops listed yet."}{" "}
+          {make || category ? (
+            <button onClick={() => (setForCar(false), setCategory(""))} style={linkButton}>
+              See every shop
+            </button>
+          ) : (
+            <button onClick={() => open("open:my-shop")} style={linkButton}>
+              Run a shop? List it
+            </button>
+          )}
         </div>
       )}
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -98,13 +109,14 @@ export function ShopRow({ shop: s }) {
     <button onClick={() => open(`biz:${s.id}`)} style={row}>
       {s.logo_url ? <img src={s.logo_url} alt="" style={logo} /> : <span aria-hidden="true" style={{ ...logo, display: "grid", placeItems: "center", fontSize: 24 }}>{c.icon}</span>}
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: "block", fontSize: 16, fontWeight: 900, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          {s.name} {s.verified && <span title="Checked by TUNR" style={{ color: "#0080F0" }}>✓</span>}
+        <span style={{ display: "flex", gap: 5, fontSize: 16, fontWeight: 900, minWidth: 0 }}>
+          <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.name}</span>
+          {s.verified && <span title="Checked by TUNR" style={{ color: "#0080F0", flexShrink: 0 }}>✓</span>}
         </span>
         <span style={{ display: "block", fontSize: 12, color: "var(--n-888888)", fontFamily: "'Barlow', sans-serif" }}>
           {[c.label, s.city, milesText(s.miles)].filter(Boolean).join(" · ")}
         </span>
-        <span style={{ display: "block", fontSize: 13, color: "#FACC15", fontWeight: 800, marginTop: 2 }}>🎁 {s.deal_title}</span>
+        <span style={{ display: "block", fontSize: 13, color: "var(--a-fbbf24)", fontWeight: 800, marginTop: 2 }}>🎁 {s.deal_title}</span>
       </span>
       <span aria-hidden="true" style={{ fontSize: 20, color: "var(--n-666666)" }}>›</span>
     </button>

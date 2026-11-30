@@ -98,13 +98,16 @@ export function createMembershipCheckout({ secretKey, fetchImpl = fetch, userId,
 }
 
 // Local shops (143): a monthly listing for an approved shop page.
-export function createShopListingCheckout({ secretKey, fetchImpl = fetch, userId, shopId, shopName, amountCents, customer, email, successUrl, cancelUrl }) {
+export function createShopListingCheckout({ secretKey, fetchImpl = fetch, now = Date.now, userId, shopId, shopName, amountCents, customer, email, successUrl, cancelUrl }) {
   const metadata = { kind: "local_shop", user_id: userId, shop_id: shopId };
   return stripePost(secretKey, fetchImpl, "checkout/sessions", {
     mode: "subscription",
     success_url: successUrl,
     cancel_url: cancelUrl,
     client_reference_id: shopId,
+    // Closes after ~30 minutes (Stripe's shortest), so a page sent back for
+    // changes can't be paid from an old tab.
+    expires_at: Math.floor(now() / 1000) + 31 * 60,
     customer: customer || undefined,
     customer_email: customer ? undefined : email || undefined,
     metadata,
@@ -117,6 +120,18 @@ export function createShopListingCheckout({ secretKey, fetchImpl = fetch, userId
 export function shopBillingFromSubscription(sub, eventType) {
   const m = membershipFromSubscription(sub, eventType);
   return { p_shop: sub?.metadata?.shop_id || null, p_status: m.p_status, p_until: m.p_until, p_cancel_at: m.p_cancel_at, p_customer: m.p_customer, p_subscription: m.p_subscription };
+}
+
+// Cancel a subscription now (a shop listing whose shop is gone).
+export async function cancelSubscription({ secretKey, fetchImpl = fetch, subscription }) {
+  const r = await fetchImpl(`https://api.stripe.com/v1/subscriptions/${encodeURIComponent(subscription)}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${secretKey}` },
+  });
+  const data = await r.json().catch(() => ({}));
+  // Already cancelled or gone: nothing left to charge.
+  if (!r.ok && data?.error?.code !== "resource_missing" && !/already (been )?cancel/i.test(data?.error?.message || "")) throw new Error(data?.error?.message || `stripe ${r.status}`);
+  return data;
 }
 
 // Does this customer already have a subscription that's running (or
