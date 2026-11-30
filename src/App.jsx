@@ -67,6 +67,7 @@ import Leaderboard from "./components/Leaderboard.jsx";
 import ShopPage from "./components/ShopPage.jsx";
 import MyShop from "./components/MyShop.jsx";
 import MyTickets from "./components/MyTickets.jsx";
+import MeetRecap from "./components/MeetRecap.jsx";
 import TicketGate from "./components/TicketGate.jsx";
 import { refreshPayouts } from "./lib/tickets.js";
 import { markSeen } from "./lib/comeback.js";
@@ -271,6 +272,8 @@ export default function App() {
   const [myShopOpen, setMyShopOpen] = useState(false);
   // Tickets (145): your tickets, and the gate opened by scanning a ticket's QR (?ticket=CODE).
   const [ticketsOpen, setTicketsOpen] = useState(false);
+  // A meet recap (147): { event, day } from "recap:<event>:<day>".
+  const [recap, setRecap] = useState(null);
   const [gateCode, setGateCode] = useState(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("ticket")) || "");
   useEffect(() => {
     const open = () => setSpotsOpen(true);
@@ -842,6 +845,8 @@ export default function App() {
       setPersonView(id);
     } else if (type === "biz") {
       setShopPageId(id);
+    } else if (type === "recap") {
+      setRecap({ event: id, day: String(link).split(":")[2] || null });
     } else if (type === "open") {
       // Screens that aren't tabs (from the Discover banner and alerts).
       if (id === "photo-spots") setSpotsOpen(true);
@@ -1909,6 +1914,7 @@ export default function App() {
           }}
         />
       )}
+      {recap && <MeetRecap eventId={recap.event} day={recap.day} onClose={() => setRecap(null)} onToast={showToast} />}
       {ticketsOpen && <MyTickets onClose={() => setTicketsOpen(false)} />}
       {gateCode && user && <TicketGate initialCode={gateCode} onClose={() => setGateCode("")} />}
       {myShopOpen && (

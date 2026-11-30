@@ -95,6 +95,22 @@ export function cardContent(kind, data, { origin = "", now = Date.now() } = {}) 
       footer,
     };
   }
+  if (kind === "recap") {
+    // A meet's recap (147): how many came and what, never who.
+    const r = data;
+    return {
+      kicker: r.was_there ? "I WAS THERE" : "MEET RECAP",
+      title: r.title,
+      sub: [r.when, `${r.checkins} cars checked in`].filter(Boolean).join(" · "),
+      lines: [r.makes ? `🚗 ${r.makes}` : "", r.standing || ""].filter(Boolean),
+      chips: ["Recap on TUNR"],
+      image: r.image || null,
+      route: null,
+      link: `${origin}/?open=meet:${r.event_id}`,
+      accent: "#FACC15",
+      footer,
+    };
+  }
   throw new Error(`Unknown share card: ${kind}`);
 }
 

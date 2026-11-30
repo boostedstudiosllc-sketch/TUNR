@@ -512,6 +512,15 @@ export default function MeetDetail({
           {canEdit && (event.cancelledAt || !isPast(event, new Date())) && <CancelMeetButton event={event} onChanged={onJoined} onToast={onToast} />}
           {promoting && <PromoteSheet event={event} onClose={() => setPromoting(false)} />}
           {sharing && <ShareSheet kind="meet" title="Share meet" data={{ ...event, when: `${displayDate(event)} · ${displayTime(event)}`, goingCount: event.going }} onClose={() => setSharing(false)} onToast={onToast} />}
+          {user && (event.recurrence || isPast(event, new Date())) && (
+            <button
+              className="action-btn"
+              onClick={() => window.dispatchEvent(new CustomEvent("tunr:open", { detail: { link: `recap:${event.id}` } }))}
+              style={{ width: "100%", marginTop: 10, padding: "11px 0", background: "var(--n-141414)", border: "1px solid var(--n-2a2a2a)", borderRadius: 10, color: "var(--n-f0f0f0)", fontSize: 13, fontWeight: 800, letterSpacing: 1.5, cursor: "pointer", fontFamily: "'Barlow Condensed', sans-serif" }}
+            >
+              📸 {event.recurrence ? "LAST MEET'S RECAP" : "SEE THE RECAP"}
+            </button>
+          )}
           <MeetTickets event={event} user={user} onNeedAccount={onNeedAccount} onToast={onToast} />
           <BoostCard event={event} user={user} onToast={onToast} />
           <MeetAwardsCard event={event} user={user} canEdit={canEdit} onNeedAccount={onNeedAccount} onToast={onToast} />
