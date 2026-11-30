@@ -86,3 +86,18 @@ export function sortLinkups(list, distanceOf) {
     return new Date(a.startsAt) - new Date(b.startsAt);
   });
 }
+
+// Linkups for the map: public, with a pin, not over, and on now or starting
+// within `hours` (or overlapping the map's time window, when one is picked:
+// { start, end } as Dates). Private linkups never show.
+export function linkupsForMap(list, { now = new Date(), hours = 24, window = null } = {}) {
+  const t = now.getTime();
+  return (list || []).filter((l) => {
+    if (l.visibility !== "public" || l.locked || l.cancelled || l.lat == null || l.lng == null) return false;
+    const start = Date.parse(l.startsAt);
+    const end = Date.parse(l.endsAt);
+    if (!(end > t)) return false;
+    if (window?.start && window?.end) return start < window.end.getTime() && end > window.start.getTime();
+    return start <= t + hours * 3600e3;
+  });
+}

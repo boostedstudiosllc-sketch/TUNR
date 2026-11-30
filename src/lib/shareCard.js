@@ -1,3 +1,5 @@
+import { frame } from "./driveRules.js";
+
 // Share cards: a branded picture of a meet, a car or a part for sale, made
 // on the phone (canvas), for the Share sheet (ShareSheet.jsx): Save, Copy
 // Image, Copy Link, Share to… cardContent() is plain data, so it's
@@ -58,6 +60,41 @@ export function cardContent(kind, data, { origin = "", now = Date.now() } = {}) 
       footer,
     };
   }
+  if (kind === "drive") {
+    // A drive: the route (ends trimmed by the caller, so it never shows where
+    // someone lives), miles and time. Never speed.
+    const d = data;
+    return {
+      kicker: "MY DRIVE",
+      title: d.title || d.when || "A drive",
+      // Miles only: with the time too, anyone could work out the speed.
+      sub: d.miles || "",
+      lines: [d.car ? `🚗 ${d.car}` : "", d.title && d.when ? d.when : ""].filter(Boolean),
+      chips: ["Recorded on TUNR"],
+      image: null,
+      route: Array.isArray(d.route) && d.route.length > 1 ? d.route : null,
+      link: `${origin}/`,
+      accent: "#3CABFD",
+      footer,
+    };
+  }
+  if (kind === "drives") {
+    const t = data;
+    return {
+      kicker: "MY DRIVING",
+      title: `${t.miles} miles`,
+      sub: [t.hours ? `${t.hours} hours behind the wheel` : "", t.drives ? `${t.drives} drives` : ""].filter(Boolean).join(" · "),
+      lines: (t.facts || []).slice(0, 3),
+      chips: (t.cars || []).slice(0, 3),
+      image: null,
+      route: null,
+      // No routes on the totals card: the ends of many routes would ring home.
+      routes: null,
+      link: `${origin}/`,
+      accent: "#3CABFD",
+      footer,
+    };
+  }
   throw new Error(`Unknown share card: ${kind}`);
 }
 
@@ -113,7 +150,31 @@ export async function drawCard(card) {
   // Photo (or a colour wash), darker at the bottom.
   const img = await loadImage(card.image);
   const photoH = 640;
-  if (img) {
+  const lines = card.routes || (card.route ? [card.route] : null);
+  if (lines && lines.length) {
+    // Route(s) drawn where the photo would be.
+    const g = ctx.createRadialGradient(W / 2, photoH * 0.45, 40, W / 2, photoH * 0.45, W * 0.8);
+    g.addColorStop(0, "#132033");
+    g.addColorStop(1, "#0D0F14");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, photoH);
+    const f = frame(lines, W, photoH, 110);
+    if (f) {
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      for (const r of lines) {
+        ctx.strokeStyle = lines.length > 1 ? "rgba(60,171,253,0.5)" : card.accent;
+        ctx.lineWidth = lines.length > 1 ? 6 : 14;
+        ctx.beginPath();
+        r.forEach((p, i) => {
+          const [x, y] = f.project(p);
+          if (i) ctx.lineTo(x, y);
+          else ctx.moveTo(x, y);
+        });
+        ctx.stroke();
+      }
+    }
+  } else if (img) {
     const s = Math.max(W / img.width, photoH / img.height);
     const w = img.width * s;
     const h = img.height * s;

@@ -17,7 +17,7 @@ import {
   displayDate,
   displayTime,
 } from "./lib/dates.js";
-import { withDistances } from "./lib/geo.js";
+import { withDistances, cityLine } from "./lib/geo.js";
 import {
   loadEvents,
   loadRsvps,
@@ -38,6 +38,7 @@ import {
   loadConnections,
   toggleFollow,
   track,
+  loadProfile,
 } from "./lib/store.js";
 import MeetCard from "./components/MeetCard.jsx";
 import MeetDetail from "./components/MeetDetail.jsx";
@@ -73,6 +74,8 @@ import ConfirmEmailBanner from "./components/ConfirmEmail.jsx";
 import SetPasswordSheet from "./components/SetPassword.jsx";
 import { AccountContext, confirmMyEmail } from "./lib/account.js";
 import { loadPhotoSpots } from "./lib/community.js";
+import { loadLinkups } from "./lib/linkups.js";
+import { linkupsForMap } from "./lib/linkupTime.js";
 import { CARD_PARAM, rememberPendingCard, hasPendingCard } from "./lib/points.js";
 import { INVITE_PARAM, rememberPendingInvite, takePendingInvite, claimInvite } from "./lib/invites.js";
 import InviteSheet from "./components/InviteSheet.jsx";
@@ -165,6 +168,10 @@ export default function App() {
   const [inviting, setInviting] = useState(null);
   // The map's photo-spot layer (forum posts tagged 📸 with a pin).
   const [showSpots, setShowSpots] = useState(false);
+  // Public linkups on the map (on by default: a last-minute one nearby is
+  // the point), loaded when the map opens and every minute while it's open.
+  const [showLinkups, setShowLinkups] = useState(true);
+  const [mapLinkups, setMapLinkups] = useState([]);
   const [spots, setSpots] = useState([]);
   // Whether this account's email is confirmed (null while unknown).
   const [account, setAccount] = useState(null);
@@ -236,6 +243,21 @@ export default function App() {
   const [memberOpen, setMemberOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
   const [boostOpen, setBoostOpen] = useState(false);
+  // Your city for the top bar (your profile's; "GEORGIA" signed out).
+  const [myCity, setMyCity] = useState(null);
+  useEffect(() => {
+    if (!user?.id) return setMyCity(null);
+    let alive = true;
+    loadProfile(user.id)
+      .then((p) => alive && setMyCity(p?.city || null))
+      .catch((e) => console.warn("top bar city:", e.message)); // quiet: the top bar just says GEORGIA
+    const onSaved = (e) => setMyCity(e.detail?.city || null);
+    window.addEventListener("tunr:profile", onSaved);
+    return () => {
+      alive = false;
+      window.removeEventListener("tunr:profile", onSaved);
+    };
+  }, [user?.id]);
   const [helpOpen, setHelpOpen] = useState(false);
   useEffect(() => {
     const open = () => setSpotsOpen(true);
@@ -644,6 +666,22 @@ export default function App() {
       .filter(Boolean)
       .sort((a, b) => a.windowStart - b.windowStart);
   }, [visible, mapWindow]);
+
+  // Public linkups for the map: on now or within a day, or in the chosen window.
+  useEffect(() => {
+    if (tab !== "map" || !user?.id || !showLinkups || !online) return undefined;
+    const load = () =>
+      loadLinkups()
+        .then(setMapLinkups)
+        .catch((e) => showToast(errorText("Couldn't load linkups for the map.", e), true));
+    load();
+    const t = setInterval(() => document.visibilityState === "visible" && load(), 60000);
+    return () => clearInterval(t);
+  }, [tab, user?.id, showLinkups, online]);
+  const linkupsOnMap = useMemo(
+    () => linkupsForMap(mapLinkups, { now, window: mapWindow ? { start: mapWindow.from, end: mapWindow.to } : null }),
+    [mapLinkups, now, mapWindow]
+  );
 
   const todayCount = useMemo(
     () => events.filter((e) => !isPast(e, now) && isToday(e, now)).length,
@@ -1065,8 +1103,8 @@ export default function App() {
           <div style={{ fontSize: 38, fontWeight: 900, letterSpacing: -1, lineHeight: 1 }}>
             TUN<span style={{ color: "#0080F0" }}>R</span>
           </div>
-          <div style={{ fontSize: 11, color: "var(--n-555555)", letterSpacing: 2, marginTop: 1 }}>
-            ATLANTA, GA
+          <div style={{ fontSize: 11, color: "var(--n-555555)", letterSpacing: 2, marginTop: 1, maxWidth: 110, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            {cityLine(myCity)}
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -1467,11 +1505,18 @@ export default function App() {
               Browse all ›
             </button>
           </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "var(--n-aaaaaa)", marginBottom: 8, cursor: "pointer" }}>
+            <input type="checkbox" checked={showLinkups} onChange={(e) => setShowLinkups(e.target.checked)} style={{ accentColor: "#FACC15" }} />
+            ⚡ Show linkups{showLinkups && user ? ` (${linkupsOnMap.length} on now or soon)` : ""}
+            {!user && <span style={{ marginLeft: "auto", fontSize: 11.5, color: "var(--n-777777)" }}>Sign in to see them</span>}
+          </label>
           <MapView
             events={mapEvents}
             onSelect={setSelected}
             spots={showSpots ? spots : []}
             onSelectSpot={(spot) => openLink(`post:${spot.id}`)}
+            linkups={showLinkups ? linkupsOnMap : []}
+            onSelectLinkup={(l) => openLink(`linkup:${l.id}`)}
           />
           <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ fontSize: 11, color: "var(--n-555555)", letterSpacing: 2, fontWeight: 700 }}>

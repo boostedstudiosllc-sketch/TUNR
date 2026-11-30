@@ -43,6 +43,8 @@ export function convoyMembers(state, myId, nowMs) {
       id: m.user_id,
       name: m.username || "driver",
       car: m.car || "",
+      carColor: m.car_color || null,
+      carBody: m.car_body || null,
       avatar: m.avatar_url || null,
       leader: m.user_id === state.leader_id,
       me: m.user_id === myId,

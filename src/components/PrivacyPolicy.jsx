@@ -185,6 +185,10 @@ export default function PrivacyPolicy({ onClose }) {
           <strong>Error reports:</strong> when something fails, the technical reason, the screen
           it happened on and your browser type go to a log only our admins can see, so we can fix
           it. Passwords, codes, card numbers and email addresses are removed first.{" "}
+          <strong>Drives</strong> you record: the route's shape (not the time at each point, so not
+          your speed), when it started and ended, and the car. Only you can see routes; the miles
+          leaderboard shows only your username and total miles. Shared pictures leave out where a
+          drive started and ended. Delete a drive any time.{" "}
           <strong>Your car's VIN</strong> (optional) is visible only to you, and is sent to the US
           government's NHTSA database to decode it.
         </div>

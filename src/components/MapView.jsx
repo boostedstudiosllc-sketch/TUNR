@@ -4,7 +4,7 @@ import { VIBES } from "../data/events.js";
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
 
-export default function MapView({ events, onSelect, spots = [], onSelectSpot }) {
+export default function MapView({ events, onSelect, spots = [], onSelectSpot, linkups = [], onSelectLinkup }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const markersRef = useRef([]);
@@ -101,7 +101,25 @@ export default function MapView({ events, onSelect, spots = [], onSelectSpot }) 
       el.addEventListener("click", () => onSelectSpot && onSelectSpot(spot));
       markersRef.current.push(new window.mapboxgl.Marker(el).setLngLat([spot.lng, spot.lat]).addTo(map));
     });
-  }, [events, onSelect, spots, onSelectSpot]);
+
+    // Public linkups on now or soon: a yellow bolt (pulsing when live).
+    linkups.forEach((l) => {
+      const live = Date.parse(l.startsAt) <= Date.now();
+      const el = document.createElement("div");
+      el.title = `${l.kind} linkup${l.area ? ` · ${l.area}` : ""}`;
+      el.setAttribute("aria-label", el.title);
+      el.style.cssText = `
+        width: 30px; height: 30px; border-radius: 50%;
+        background: #FACC15; border: 2px solid var(--n-0a0a0a); color: var(--n-111111);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 15px; cursor: pointer;
+        box-shadow: 0 0 0 ${live ? 6 : 3}px rgba(250,204,21,${live ? 0.35 : 0.2});
+      `;
+      el.textContent = "⚡";
+      el.addEventListener("click", () => onSelectLinkup && onSelectLinkup(l));
+      markersRef.current.push(new window.mapboxgl.Marker(el).setLngLat([l.lng, l.lat]).addTo(map));
+    });
+  }, [events, onSelect, spots, onSelectSpot, linkups, onSelectLinkup]);
 
   if (!MAPBOX_TOKEN) {
     return (

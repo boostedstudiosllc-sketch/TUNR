@@ -119,6 +119,8 @@ export default function EditProfile({ user, profile, onClose, onSaved, onToast, 
     setError("");
     try {
       await saveProfile(next, user?.id || null);
+      // The top bar shows your city.
+      window.dispatchEvent(new CustomEvent("tunr:profile", { detail: { city: next.city } }));
       onSaved(next);
       // The photo that was replaced or removed, and any tried and dropped.
       const stale = [...uploads, profile.avatarUrl].filter((u) => u && u !== next.avatarUrl);

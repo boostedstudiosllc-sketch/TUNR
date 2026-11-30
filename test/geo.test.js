@@ -86,3 +86,12 @@ test("Waze: address first, then the pin, else nothing", async () => {
   assert.equal(wazeUrl({ location: "TBA", lat: null, lng: null }), null);
   assert.equal(wazeUrl(null), null);
 });
+
+test("the top bar shows your own city, or Georgia", async () => {
+  const { cityLine } = await import("../src/lib/geo.js");
+  assert.equal(cityLine("Savannah, GA"), "SAVANNAH, GA");
+  assert.equal(cityLine("  athens,  ga "), "ATHENS, GA");
+  assert.equal(cityLine(""), "GEORGIA");
+  assert.equal(cityLine(null), "GEORGIA");
+  assert.ok(cityLine("x".repeat(80)).length <= 28);
+});

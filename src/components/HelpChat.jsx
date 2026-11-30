@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { askHelp } from "../lib/helpChat.js";
-import { HELP_NOTE } from "../lib/helpRules.js";
+import { askHelp, rateAnswer } from "../lib/helpChat.js";
+import { HELP_NOTE, topicOf } from "../lib/helpRules.js";
 import { HELP_SUGGESTIONS } from "../data/helpGuide.js";
 import Sheet, { sheetTitle, muted, field, bigButton } from "./Sheet.jsx";
 
@@ -26,12 +26,19 @@ export default function HelpChat({ onClose, onContact }) {
     try {
       // The greeting isn't part of the conversation the AI sees.
       const { answer } = await askHelp(next.slice(1));
-      setMessages((m) => [...m, { role: "assistant", text: answer }]);
+      // The topic is worked out here; it's all a 👍/👎 sends.
+      setMessages((m) => [...m, { role: "assistant", text: answer, topic: topicOf(question), rated: null }]);
     } catch (e) {
       setError(e.message);
     } finally {
       setBusy(false);
     }
+  }
+
+  function rate(i, up) {
+    const m = messages[i];
+    setMessages((list) => list.map((x, j) => (j === i ? { ...x, rated: up ? "up" : "down" } : x)));
+    rateAnswer(m.topic, up).catch((e) => setError(e.message));
   }
 
   const bubble = (mine) => ({
@@ -57,8 +64,27 @@ export default function HelpChat({ onClose, onContact }) {
       <div style={{ ...muted, fontSize: 12 }}>{HELP_NOTE}</div>
       <div aria-live="polite" style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12, maxHeight: "48vh", overflowY: "auto", paddingBottom: 4 }}>
         {messages.map((m, i) => (
-          <div key={i} style={bubble(m.role === "user")}>
-            {m.text}
+          <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: m.role === "user" ? "flex-end" : "flex-start" }}>
+            <div style={bubble(m.role === "user")}>{m.text}</div>
+            {m.topic && (
+              <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 4, fontSize: 12, color: "var(--n-888888)", fontFamily: "'Barlow', sans-serif" }}>
+                {m.rated ? (
+                  <span>{m.rated === "up" ? "Thanks!" : "Thanks. We'll work on answers like this."}</span>
+                ) : (
+                  <>
+                    <span>Helpful?</span>
+                    {[
+                      ["up", "👍", true],
+                      ["down", "👎", false],
+                    ].map(([k, icon, up]) => (
+                      <button key={k} aria-label={up ? "Helpful" : "Not helpful"} onClick={() => rate(i, up)} style={{ background: "var(--n-161616)", border: "1px solid var(--n-2a2a2a)", borderRadius: 999, padding: "2px 9px", cursor: "pointer", fontSize: 13 }}>
+                        {icon}
+                      </button>
+                    ))}
+                  </>
+                )}
+              </div>
+            )}
           </div>
         ))}
         {busy && <div style={{ ...bubble(false), color: "var(--n-888888)" }}>Thinking…</div>}

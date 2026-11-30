@@ -16,6 +16,7 @@ import Wrapped from "./Wrapped.jsx";
 import { wrappedYearToOffer } from "../lib/wrappedSlides.js";
 import { PostCard, Segments, Logo } from "./CommunityBits.jsx";
 import { failWith } from "../lib/toast.js";
+import Drives from "./Drives.jsx";
 
 const legalButton = {
   flex: 1,
@@ -32,6 +33,7 @@ const legalButton = {
 
 const TABS = [
   { id: "garage", icon: "🚗", label: "GARAGE" },
+  { id: "drives", icon: "🛣️", label: "DRIVES" },
   { id: "meets", icon: "📅", label: "MEETS" },
   { id: "posts", icon: "💬", label: "POSTS" },
   { id: "clubs", icon: "🏁", label: "CLUBS" },
@@ -454,6 +456,7 @@ function SignedIn({
 
       <div role="tabpanel" style={{ padding: "14px 16px 8px", minHeight: 280 }}>
         {tab === "garage" && <Garage user={user} onToast={onToast} />}
+        {tab === "drives" && <Drives user={user} onToast={onToast} />}
         {tab === "meets" && (
           <MeetsPanel events={events} rsvps={rsvps} filter={meetFilter} onFilter={setMeetFilter} onOpenMeet={onOpenMeet} />
         )}

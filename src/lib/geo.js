@@ -77,3 +77,10 @@ export function wazeUrl(place) {
   if (place.lat != null && place.lng != null && Number.isFinite(lat) && Number.isFinite(lng)) return `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`;
   return null;
 }
+
+// The top bar's place line: your profile's city ("SAVANNAH, GA"), or
+// GEORGIA when there isn't one.
+export function cityLine(city) {
+  const c = String(city || "").replace(/\s+/g, " ").trim();
+  return c ? c.toUpperCase().slice(0, 28) : "GEORGIA";
+}

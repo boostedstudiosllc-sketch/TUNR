@@ -11,6 +11,7 @@ import { MAX_VOICE } from "../lib/voiceMath.js";
 import { makeSpot, loadSpot, saveSpot, clearSpot, CHANGED_EVENT, OPEN_EVENT as OPEN_PARKING } from "../lib/parking.js";
 import InviteSheetGame from "./InviteSheetGame.jsx";
 import { showError } from "../lib/toast.js";
+import { carIconSvg } from "../lib/carIcon.js";
 import { errorReason } from "../lib/errors.js";
 
 // A convoy, live (115_convoys.sql): everyone in it on a map, moving. Each
@@ -493,13 +494,15 @@ function MapboxConvoy({ gl, members }) {
   );
 }
 
-// A car on the map: a dot in the member's colour with an arrow for their
-// heading, and their name under it.
+// A car on the map: the member's own car (its colour and body from their
+// garage), turned to where they're heading, in a ring of their role colour
+// (leader yellow, you blue), with their name under it.
 function carDot(m) {
   const c = colorOf(m);
-  const arrow = m.live && m.pos.heading != null ? `<div style="position:absolute;left:50%;top:-9px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:9px solid ${c};transform:translateX(-50%) rotate(${m.pos.heading}deg);transform-origin:50% 22px"></div>` : "";
+  const turn = m.live && m.pos.heading != null ? m.pos.heading : 0;
   const name = String(m.name).replace(/[<>&"]/g, "");
-  return `<div style="position:relative;display:flex;flex-direction:column;align-items:center;opacity:${m.live ? 1 : 0.5}">${arrow}<div style="width:26px;height:26px;border-radius:50%;background:${c};border:3px solid #0B0D10;box-shadow:0 0 0 2px ${c}66;display:flex;align-items:center;justify-content:center;color:#0B0D10;font:900 12px 'Barlow Condensed',sans-serif">${m.leader ? "👑" : name[0]?.toUpperCase() || "?"}</div><div style="margin-top:2px;padding:1px 6px;border-radius:6px;background:rgba(11,13,16,0.85);color:#fff;font:800 11px 'Barlow Condensed',sans-serif;white-space:nowrap">@${name}</div></div>`;
+  const car = carIconSvg({ color: m.carColor, body: m.carBody, size: 30 });
+  return `<div style="position:relative;display:flex;flex-direction:column;align-items:center;opacity:${m.live ? 1 : 0.5}"><div style="width:38px;height:38px;border-radius:50%;background:rgba(11,13,16,0.75);border:2px solid ${c};display:flex;align-items:center;justify-content:center"><div style="transform:rotate(${turn}deg);display:flex">${car}</div></div><div style="margin-top:2px;padding:1px 6px;border-radius:6px;background:rgba(11,13,16,0.85);color:#fff;font:800 11px 'Barlow Condensed',sans-serif;white-space:nowrap">${m.leader ? "👑 " : ""}@${name}</div></div>`;
 }
 
 // No map key: everyone placed around you (or the leader) with distance rings.
@@ -532,10 +535,8 @@ function Radar({ members }) {
         )}
         {dots.map(({ x, y, m }) => (
           <g key={m.id} opacity={m.live ? 1 : 0.45}>
-            {m.live && m.pos.heading != null && (
-              <polygon points={`${x},${y - 15} ${x - 5},${y - 7} ${x + 5},${y - 7}`} fill={colorOf(m)} transform={`rotate(${m.pos.heading} ${x} ${y})`} />
-            )}
-            <circle cx={x} cy={y} r="8" fill={colorOf(m)} stroke="#0B0D10" strokeWidth="2" />
+            <circle cx={x} cy={y} r="13" fill="rgba(11,13,16,0.75)" stroke={colorOf(m)} strokeWidth="2" />
+            <image href={`data:image/svg+xml;utf8,${encodeURIComponent(carIconSvg({ color: m.carColor, body: m.carBody, size: 20 }))}`} x={x - 6} y={y - 10} width="12" height="20" transform={`rotate(${m.live && m.pos.heading != null ? m.pos.heading : 0} ${x} ${y})`} />
             <text x={x} y={y + 21} fill="#fff" fontSize="11.5" fontWeight="800" textAnchor="middle" fontFamily="Barlow Condensed">
               @{m.name}
             </text>

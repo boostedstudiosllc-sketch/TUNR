@@ -999,6 +999,12 @@ export async function googleEnabled() {
 }
 
 export async function signOut() {
+  // A drive being recorded on this phone stays with its account.
+  try {
+    localStorage.removeItem("tunr.drive.recording.v1");
+  } catch (e) {
+    console.warn("Couldn't clear the drive in progress:", e.message); // quiet: it only comes back for the same account anyway
+  }
   if (supabase) await supabase.auth.signOut();
 }
 

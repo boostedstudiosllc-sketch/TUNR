@@ -16,7 +16,7 @@ TUNR is a free app for Georgia's car scene, made by Boosted Studios LLC. It work
 
 THE TABS (bottom of the screen)
 - Discover: upcoming car meets, car shows and cruise-ins. Filters (All, Following, Today, This Weekend, vibes like JDM, Euro, Exotic, Domestic, Truck), search, sort (soonest, most going, nearest), a month calendar view, and the banner slides at the top.
-- Map: meets on a map, filtered by time (on now, next 2 hours, tonight, or a custom range), with optional photo-spot pins.
+- Map: meets on a map, filtered by time (on now, next 2 hours, tonight, or a custom range), with ⚡ public linkups on now or soon (on by default) and optional photo-spot pins.
 - Community: Linkups, Forums, Clubs and Parts (the parts marketplace).
 - My Meets: meets you RSVP'd to.
 - Perks: points, rewards, partner discounts, the Arcade (games), TUNR Tuesdays, scratch cards and the merch shop.
@@ -57,6 +57,14 @@ PARTS MARKETPLACE (Community → Parts)
 - Message the seller from the listing. Payment, shipping, pickup and returns are agreed between buyer and seller, not TUNR. Meet in a public place in daylight. Never send money to someone you haven't verified.
 - Alerts: "Parts for my car" (Settings → Alerts) tells you when a part for a car in your garage is listed, and when you add a car that parts are already listed for.
 - Not allowed: stolen parts, parts with VINs removed, emissions-defeat devices, airbags, recalled items, anything illegal to sell.
+
+DRIVES (Profile → Drives)
+- Tap RECORD A DRIVE before you head out, pick your car, then START RECORDING. Keep TUNR open on screen: phones stop sharing location with web apps when they're closed. Tap STOP & SAVE when you're done. Don't touch your phone while driving.
+- See every drive: the route on a map, miles, time and car, plus ▶ REPLAY (your car runs the route on the map), SHARE (a picture that leaves out where you started and stopped), RENAME and DELETE.
+- Your totals: miles, hours, miles per car, your longest drive, fun comparisons, and a map of every drive.
+- Miles leaderboard: this month and all time, ranked by miles recorded. Turn off "Show me on leaderboards" in Settings to hide.
+- Only you can see your routes. TUNR never records or shows speed.
+- In a convoy, everyone shows on the map as their own car (its colour from the garage).
 
 GARAGE
 - Profile → Garage → + ADD CAR: year, make, model, photos, build sheet (trim, engine, power, mods, features like adaptive headlights). Adding the trim and features makes the parts fit check more accurate.

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SYSTEM, cleanConversation, tidyAnswer, MAX_QUESTION } from "../api/_lib/help.js";
 import { createHandler } from "../api/_routes/help.js";
-import { helpError } from "../src/lib/helpRules.js";
+import { helpError, topicOf, HELP_TOPICS } from "../src/lib/helpRules.js";
 import { HELP_GUIDE, HELP_SUGGESTIONS } from "../src/data/helpGuide.js";
 
 test("the assistant only answers about TUNR, from the guide, and never gives fit or legal verdicts", () => {
@@ -131,4 +131,21 @@ test("route: an AI that hangs is cut off and the member is told it's busy", asyn
   } finally {
     AbortSignal.timeout = realTimeout;
   }
+});
+
+test("Help ratings count a topic worked out on the phone, never the words", async () => {
+  assert.equal(topicOf("How do I cancel TUNR+?"), "membership");
+  assert.equal(topicOf("does this headlight fit my car"), "parts");
+  assert.equal(topicOf("how do I post a meet"), "hosting");
+  assert.equal(topicOf("I lost my streak"), "streak");
+  assert.equal(topicOf("how do I record a drive"), "drives");
+  assert.equal(topicOf("what's a linkup"), "linkups");
+  assert.equal(topicOf("how do points work"), "points");
+  assert.equal(topicOf("forgot my password"), "account");
+  assert.equal(topicOf("meets near me this weekend"), "meets");
+  assert.equal(topicOf("what's the capital of France"), "other");
+  // The database accepts exactly these (140_help_ratings.sql).
+  const { readFileSync } = await import("node:fs");
+  const sql = readFileSync(new URL("../supabase/migrations/140_help_ratings.sql", import.meta.url), "utf8");
+  for (const t of HELP_TOPICS) assert.ok(sql.includes(`'${t}'`), `the database knows the topic ${t}`);
 });

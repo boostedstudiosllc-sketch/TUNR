@@ -40,6 +40,7 @@ import BoostAdmin from "./BoostAdmin.jsx";
 import AppErrorsAdmin from "./AppErrorsAdmin.jsx";
 import ComebackAdmin from "./ComebackAdmin.jsx";
 import HelpChat from "./HelpChat.jsx";
+import HelpRatingsAdmin from "./HelpRatingsAdmin.jsx";
 import FoundMeetsAdmin from "./FoundMeetsAdmin.jsx";
 import { failWith } from "../lib/toast.js";
 
@@ -51,6 +52,7 @@ const PAGES = {
   boostAdmin: "Boost Day",
   appErrors: "App errors",
   comebackAdmin: "Comeback nudges",
+  helpRatings: "Help answers",
   foundMeets: "Found meets",
   email: "Email",
   password: "Password",
@@ -434,6 +436,7 @@ export default function SettingsScreen({
                 <Row icon="🛍️" label="Merch shop" sub="Open it, products, orders to ship" onClick={() => open("shopAdmin")} />
                 <Row icon="🔥" label="Boost Day" sub="This week's pick, change the day, bonus points" onClick={() => open("boostAdmin")} />
                 <Row icon="🎁" label="Comeback nudges" sub="Bring quiet members back: points per step, what's working" onClick={() => open("comebackAdmin")} />
+                <Row icon="❓" label="Help answers" sub="Which Help topics members rate 👎, to improve the guide" onClick={() => open("helpRatings")} />
                 <Row icon="🧯" label="App errors" sub="What went wrong for members, with the technical reason" onClick={() => open("appErrors")} />
                 <Row icon="🎁" label="Rewards" sub="What points can buy" onClick={() => open("rewardsAdmin")} />
                 <Row icon="📦" label="Sticker orders" sub="Mailed QR stickers: price, payment link, orders" onClick={() => open("stickerOrders")} />
@@ -547,6 +550,8 @@ function SubPage({ page, user, profile, account, onToast, onCohostChange, onFoll
       return <AppErrorsAdmin onToast={onToast} />;
     case "comebackAdmin":
       return <ComebackAdmin onToast={onToast} />;
+    case "helpRatings":
+      return <HelpRatingsAdmin />;
     case "shopAdmin":
       return <ShopAdmin user={user} onToast={onToast} />;
     case "claims":
