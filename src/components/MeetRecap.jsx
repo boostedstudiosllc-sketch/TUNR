@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Sheet, { sheetTitle, muted, bigButton, quietButton } from "./Sheet.jsx";
 import LoadError from "./LoadError.jsx";
 import ShareSheet from "./ShareSheet.jsx";
+import RateMeet from "./MeetRating.jsx";
 import { loadRecap } from "../lib/recaps.js";
 import { makesLine, standingLine, recapDay, recapShareData } from "../lib/recapRules.js";
 
@@ -46,6 +47,7 @@ export default function MeetRecap({ eventId, day = null, onClose, onToast }) {
             <Stat n={r.photos.length} label="photos" />
           </div>
           {r.makes.length > 0 && <div style={{ ...muted, marginTop: 10, color: "var(--n-cccccc)" }}>🚗 {makesLine(r.makes, 4)}</div>}
+          {r.you_were_there && <RateMeet eventId={r.event_id} onToast={onToast} />}
           {r.season && <div style={{ ...box, color: "var(--a-fbbf24)", fontWeight: 700 }}>🏆 {standingLine(r.season)}</div>}
 
           {r.photos.length > 0 && (

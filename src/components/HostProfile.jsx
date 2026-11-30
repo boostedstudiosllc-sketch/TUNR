@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { HostRep } from "./MeetRating.jsx";
 import { loadHostFollowerCount, track } from "../lib/store.js";
 import { isPast, sortKey } from "../lib/dates.js";
 import MeetCard from "./MeetCard.jsx";
@@ -140,6 +141,7 @@ export default function HostProfile({
                 )}
               </div>
               <div style={{ fontSize: 12, color: "var(--a-3cabfd)", marginTop: 2 }}>@{host}</div>
+              <HostRep host={host} style={{ display: "block", marginTop: 2 }} />
             </div>
           </div>
 

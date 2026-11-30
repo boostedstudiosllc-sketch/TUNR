@@ -23,6 +23,8 @@ import PromoteSheet from "./PromoteSheet.jsx";
 import ShareSheet from "./ShareSheet.jsx";
 import MeetAwardsCard from "./MeetAwards.jsx";
 import MeetTickets from "./MeetTickets.jsx";
+import RateMeet, { HostRep } from "./MeetRating.jsx";
+import LotAlerts from "./LotAlerts.jsx";
 import { BoostCard } from "./Boost.jsx";
 import { CancelledBanner, CancelMeetButton } from "./MeetCancel.jsx";
 
@@ -203,6 +205,7 @@ export default function MeetDetail({
               }}
             >
               Hosted by @{event.host} {event.verified && "✓"}
+              <HostRep host={event.host} style={{ display: "block", marginTop: 2 }} />
             </div>
             {cohosts.length > 0 && (
               <div style={{ fontSize: 12.5, color: "var(--n-999999)", width: "100%", marginTop: -4 }}>
@@ -512,6 +515,8 @@ export default function MeetDetail({
           {canEdit && (event.cancelledAt || !isPast(event, new Date())) && <CancelMeetButton event={event} onChanged={onJoined} onToast={onToast} />}
           {promoting && <PromoteSheet event={event} onClose={() => setPromoting(false)} />}
           {sharing && <ShareSheet kind="meet" title="Share meet" data={{ ...event, when: `${displayDate(event)} · ${displayTime(event)}`, goingCount: event.going }} onClose={() => setSharing(false)} onToast={onToast} />}
+          <LotAlerts event={event} isHost={canEdit} live={!event.cancelledAt && !isPast(event, new Date())} onToast={onToast} />
+          {user && <RateMeet eventId={event.id} onToast={onToast} />}
           {user && (event.recurrence || isPast(event, new Date())) && (
             <button
               className="action-btn"

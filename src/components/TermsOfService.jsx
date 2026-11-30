@@ -144,6 +144,10 @@ export default function TermsOfService({ onAccept, onClose, onDecline = null, re
           If you post a meet you are the sole organizer and fully responsible for that event. TUNR
           accepts no liability for anything that occurs at a listed event. You must have permission
           to use the listed venue and will not encourage dangerous driving of any kind.
+          Lot alerts you send are your own messages: use them only for real updates about your meet.
+          They never replace following police or property owners' instructions, and TUNR isn't
+          responsible for what's in them or whether they arrive. Members who checked in can rate your
+          meet; ratings are members' opinions, shown as an overall score.
         </div>
 
         <div style={heading}>3. EVENT LISTINGS & ACCURACY</div>
