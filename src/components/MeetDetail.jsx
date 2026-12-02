@@ -7,6 +7,7 @@ import { CarSilhouette } from "./MeetCard.jsx";
 import Comments from "./Comments.jsx";
 import ReportMeet from "./ReportMeet.jsx";
 import ListingRequest from "./ListingRequest.jsx";
+import { ClaimMeetCard } from "./ClaimMeet.jsx";
 import PrivateAccess from "./PrivateAccess.jsx";
 import Attendees from "./Attendees.jsx";
 import MeetPhotos from "./MeetPhotos.jsx";
@@ -613,6 +614,7 @@ export default function MeetDetail({
             />
           )}
 
+          {event.imported && !locked && <ClaimMeetCard event={event} user={user} onNeedAccount={onNeedAccount} onToast={onToast} onClaimed={onJoined} />}
           {event.imported && !locked && <ListingRequest event={event} />}
 
           <ReportMeet eventId={event.id} user={user} onNeedAccount={onNeedAccount} />

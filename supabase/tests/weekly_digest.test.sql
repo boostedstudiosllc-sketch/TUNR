@@ -26,6 +26,8 @@ insert into public.vehicles (owner_id, year, make, model, is_primary) values (te
 -- A meet in Atlanta this Saturday; a new shop for Subarus.
 insert into public.events (title, start_at, end_at, location, lat, lng)
 values ('Saturday Lot', ((public.atl_today() + 2) + time '19:00') at time zone 'America/New_York', ((public.atl_today() + 2) + time '22:00') at time zone 'America/New_York', 'Lot', 33.76, -84.39);
+-- Only this meet counts (sample meets from older migrations can land on any weekend).
+update public.events set hidden = true where title <> 'Saturday Lot';
 insert into public.local_shops (owner_id, name, category, address, city, lat, lng, makes, deal_title, status, verified_at, comp_until)
 values (tests.id('shopowner'), 'Boxer Works', 'tuning', '1 Main St', 'Atlanta, GA', 33.75, -84.39, '{Subaru}', '10% off', 'approved', now() - interval '1 day', now() + interval '30 days'),
        (tests.id('hondashop'), 'VTEC Barn', 'tuning', '2 Main St', 'Atlanta, GA', 33.75, -84.39, '{Honda}', '10% off', 'approved', now() - interval '1 day', now() + interval '30 days');

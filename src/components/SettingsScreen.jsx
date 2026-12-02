@@ -44,6 +44,7 @@ import HelpRatingsAdmin from "./HelpRatingsAdmin.jsx";
 import SeasonsAdmin from "./SeasonsAdmin.jsx";
 import LocalShopsAdmin from "./LocalShopsAdmin.jsx";
 import TicketsAdmin from "./TicketsAdmin.jsx";
+import MeetClaimsAdmin from "./MeetClaimsAdmin.jsx";
 import FoundMeetsAdmin from "./FoundMeetsAdmin.jsx";
 import { failWith } from "../lib/toast.js";
 
@@ -59,6 +60,7 @@ const PAGES = {
   seasons: "Seasons",
   localShops: "Local shops",
   ticketsAdmin: "Tickets",
+  meetClaims: "Meet claims",
   foundMeets: "Found meets",
   email: "Email",
   password: "Password",
@@ -434,6 +436,7 @@ export default function SettingsScreen({
                 <Row icon="🧹" label="Moderation queue" onClick={() => open("moderation")} />
                 <Row icon="📋" label="Listing requests" onClick={() => open("listings")} />
                 <Row icon="✅" label="Host verification queue" onClick={() => open("verifyQueue")} />
+                <Row icon="🏁" label="Meet claims" sub="Hosts claiming meets TUNR listed: check the code in their Instagram bio" onClick={() => open("meetClaims")} />
                 <Row icon="📨" label="Host invites" onClick={() => open("hostInvites")} />
                 <Row icon="📈" label="Sign-up stats" onClick={() => open("signups")} />
                 <Row icon="🖼️" label="Home banner" sub="The swipeable slides at the top of Discover" onClick={() => open("homeSlides")} />
@@ -563,6 +566,8 @@ function SubPage({ page, user, profile, account, onToast, onCohostChange, onFoll
       return <HelpRatingsAdmin />;
     case "seasons":
       return <SeasonsAdmin onToast={onToast} />;
+    case "meetClaims":
+      return <MeetClaimsAdmin onToast={onToast} />;
     case "ticketsAdmin":
       return <TicketsAdmin onToast={onToast} />;
     case "localShops":

@@ -14,8 +14,9 @@ import { claimHandle } from "../lib/claims.js";
 const KINDS = [
   { id: "remove", label: "Take it down", ask: "Anything we should know? (optional)" },
   { id: "correct", label: "Fix the details", ask: "What's wrong, and what should it say?" },
-  { id: "claim", label: "It's mine — let me run it", ask: "Which Instagram runs this meet? e.g. @yourcrew" },
 ];
+// Claiming moved to the verified claim (ClaimMeet.jsx, 153): a code in the
+// meet's Instagram bio. Old "claim" requests still show in the admin list.
 
 // On listings TUNR posted rather than an organizer (event.imported). The
 // organizer may not have an account, so no sign-in is needed — just a way
@@ -61,7 +62,7 @@ export default function ListingRequest({ event }) {
   if (!open) {
     return (
       <button onClick={() => setOpen(true)} style={linkButton}>
-        Is this your meet? Remove, fix or claim this listing
+        Something wrong with this listing? Ask us to take it down or fix it
       </button>
     );
   }
