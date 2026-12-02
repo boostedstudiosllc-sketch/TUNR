@@ -98,7 +98,7 @@ function ClaimMeetSheet({ event, onClose, onToast, onClaimed }) {
 
       {stage === "instant" && (
         <>
-          <div style={{ ...muted, marginTop: 10 }}>You're a verified host for this meet's name, so you can claim it straight away.</div>
+          <div style={{ ...muted, marginTop: 10 }}>You're the verified host for the Instagram this meet is listed under, so you can claim it straight away.</div>
           <button disabled={busy} onClick={claim} style={bigButton}>
             {busy ? "CLAIMING…" : "CLAIM IT"}
           </button>
@@ -144,7 +144,7 @@ function ClaimMeetSheet({ event, onClose, onToast, onClaimed }) {
       )}
 
       {stage === "yours" && <div style={{ ...muted, marginTop: 10, color: "var(--a-86efac)" }}>✅ This meet is yours. Close this and use EDIT on the meet.</div>}
-      {(stage === "owned" || stage === "reserved") && <div style={{ ...muted, marginTop: 10 }}>{claimError(state.reason)}</div>}
+      {(stage === "owned" || stage === "reserved" || stage === "closed") && <div style={{ ...muted, marginTop: 10 }}>{claimError(state.reason)}</div>}
     </Sheet>
   );
 }

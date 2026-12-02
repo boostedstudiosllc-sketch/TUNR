@@ -18,6 +18,8 @@ test("the claim sheet shows the right step", () => {
   assert.equal(claimStage({ claimable: false, reason: "owned", claim: { status: "approved" } }), "yours");
   assert.equal(claimStage({ claimable: false, reason: "owned" }), "owned");
   assert.equal(claimStage({ claimable: false, reason: "host_reserved" }), "reserved");
+  assert.equal(claimStage({ claimable: false, reason: "has_tickets" }), "closed");
+  assert.equal(claimStage({ claimable: false, reason: "past" }), "closed");
 });
 
 test("steps and errors say what to do", () => {
@@ -27,4 +29,5 @@ test("steps and errors say what to do", () => {
   assert.match(claimError("host_reserved"), /verified host/);
   assert.match(claimError("owned"), /report the meet/);
   assert.equal(claimError("weird"), "Couldn't claim the meet. (weird)");
+  for (const code of ["cancelled", "past", "has_tickets"]) assert.doesNotMatch(claimError(code), /\(/, `${code} has its own words`);
 });

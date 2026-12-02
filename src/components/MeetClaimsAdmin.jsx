@@ -61,7 +61,7 @@ export default function MeetClaimsAdmin({ onToast }) {
           </button>
           <div style={{ ...muted, fontSize: 12.5 }}>
             Listed as {c.event_host || "no host"} · {c.recurrence ? "recurring" : new Date(c.start_at).toLocaleDateString("en-US", { timeZone: "America/New_York" })}
-            {c.source_url && (
+            {/^https?:\/\//i.test(c.source_url || "") && (
               <>
                 {" · "}
                 <a href={c.source_url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--a-3cabfd)" }}>

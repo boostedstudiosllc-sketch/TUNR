@@ -7,6 +7,9 @@ const ERRORS = {
   not_found: "This meet isn't listed any more.",
   owned: "This meet already has a host on TUNR. If it's yours and someone else posted it, report the meet.",
   host_reserved: "This meet is listed under a verified host's name, so only that host can claim it.",
+  cancelled: "This meet is cancelled, so it can't be claimed.",
+  past: "This meet is over, so there's nothing to claim.",
+  has_tickets: "This meet has ticket sales from a previous host, so TUNR handles it. Report the meet if it's yours.",
   bad_instagram: "Enter the Instagram handle that posts this meet, like @locals_and_legends.",
   bad_note: "Keep the note under 300 characters.",
   rate_limited: "You have 5 claims waiting already. Wait for those to be checked.",
@@ -28,6 +31,7 @@ export function claimStage(state) {
   if (c?.status === "pending") return "pending";
   if (state.reason === "owned") return c?.status === "approved" ? "yours" : "owned";
   if (state.reason === "host_reserved") return "reserved";
+  if (state.claimable === false) return "closed";
   if (state.instant) return "instant";
   if (c?.status === "rejected") return "rejected";
   return "start";

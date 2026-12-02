@@ -43,6 +43,8 @@ select tests.eq((select r->>'status' from added), 'ok', 'an admin adds it');
 select tests.eq((select source from public.events where id = (select (r->>'event_id')::uuid from added)), 'web', 'it becomes a meet marked as found online');
 select tests.eq((select host from public.events where id = (select (r->>'event_id')::uuid from added)), 'macon.meets', 'credited to the host');
 select tests.eq(((select start_at from public.events where id = (select (r->>'event_id')::uuid from added)) at time zone 'America/New_York')::time, '20:00'::time, 'at the right local time');
+select tests.ok((select created_by is null from public.events where id = (select (r->>'event_id')::uuid from added)), 'owned by nobody, so its real host can claim it (155)');
+select tests.eq((public.my_meet_claim((select (r->>'event_id')::uuid from added)))->>'claimable', 'true', 'and it shows as claimable');
 select tests.eq((public.admin_add_found_meet((select id from public.found_meets where title = 'Macon Night Meet'), 32.86, -83.69))->>'status', 'not_found', 'and can''t add it twice');
 select public.admin_dismiss_found_meet((select id from public.found_meets where title = 'Peachtree Cars & Coffee'));
 select tests.eq((select status from public.found_meets where title = 'Peachtree Cars & Coffee'), 'dismissed', 'or dismisses it');
