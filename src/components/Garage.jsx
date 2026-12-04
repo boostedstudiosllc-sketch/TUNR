@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { GARAGE_PREFILL } from "../lib/carSpotterRules.js";
 import BuildSheetForm, { sheetOf } from "./BuildSheetForm.jsx";
 import { modelsFor } from "../data/carModels.js";
 import { cleanVin, vinProblem, decodedLine } from "../lib/vin.js";
@@ -51,6 +52,8 @@ const EMPTY = { id: null, year: "", make: "", model: "", buildNotes: "", photoUr
 // the one attached when you RSVP.
 export default function Garage({ user, onToast }) {
   const [vehicles, setVehicles] = useState([]);
+  // The cars and makes have loaded (so a car from the spotter can be added).
+  const [loaded, setLoaded] = useState(false);
   // Why the garage didn't load (shown instead of "add your first car").
   const [loadError, setLoadError] = useState("");
   const [makes, setMakes] = useState([]);
@@ -85,6 +88,7 @@ export default function Garage({ user, onToast }) {
         setVehicles(v);
         setMakes(m);
         setLoadError("");
+        setLoaded(true);
       })
       .catch((e) => !cancelled && setLoadError(e.message));
     return () => {
@@ -110,7 +114,8 @@ export default function Garage({ user, onToast }) {
 
   // A second car unlocks with one invited friend (the database enforces it;
   // this just says so up front instead of after filling in the form).
-  async function startAdding() {
+  // prefill: from the car spotter ("Add to my garage"): { make, model, year }.
+  async function startAdding(prefill = null) {
     if (vehicles.length === 1) {
       try {
         const inv = await loadMyInvites();
@@ -122,8 +127,26 @@ export default function Garage({ user, onToast }) {
         onToast(e.message); // the database still checks the limit when saving
       }
     }
-    setEditing({ ...EMPTY });
+    setEditing({ ...EMPTY, ...(prefill ? { make: prefill.make || "", model: prefill.model || "", year: prefill.year ? String(prefill.year) : "" } : {}) });
   }
+  // The car spotter hands a car over (CarSpotter.jsx): now if the garage is
+  // open, or when it next opens.
+  const takePrefill = () => {
+    let p = null;
+    try {
+      p = JSON.parse(sessionStorage.getItem(GARAGE_PREFILL) || "null");
+      sessionStorage.removeItem(GARAGE_PREFILL);
+    } catch (e) {
+      p = null; // quiet: no storage (private mode); the spotter's details are still on screen
+    }
+    if (p?.make) startAdding(p);
+  };
+  useEffect(() => {
+    if (!loaded) return undefined;
+    takePrefill();
+    window.addEventListener("tunr:garage-add", takePrefill);
+    return () => window.removeEventListener("tunr:garage-add", takePrefill);
+  }, [loaded]);
 
   async function save() {
     if (busy) return;
@@ -222,7 +245,7 @@ export default function Garage({ user, onToast }) {
         {!editing && (
           <button
             className="action-btn"
-            onClick={startAdding}
+            onClick={() => startAdding()}
             style={{
               padding: "6px 12px",
               background: "rgba(0, 128, 240,0.12)",
@@ -239,6 +262,20 @@ export default function Garage({ user, onToast }) {
           </button>
         )}
       </div>
+      {!editing && (
+        <button
+          className="action-btn"
+          onClick={() => window.dispatchEvent(new CustomEvent("tunr:open", { detail: { link: "open:car-spotter" } }))}
+          style={{ width: "100%", marginTop: 10, padding: "11px 14px", display: "flex", alignItems: "center", gap: 10, background: "var(--n-141414)", border: "1px solid var(--n-2a2a2a)", borderRadius: 10, color: "var(--n-f0f0f0)", cursor: "pointer", fontFamily: "'Barlow Condensed', sans-serif", textAlign: "left" }}
+        >
+          <span aria-hidden="true" style={{ fontSize: 22 }}>📷</span>
+          <span style={{ flex: 1 }}>
+            <span style={{ display: "block", fontSize: 15, fontWeight: 900 }}>WHAT CAR IS THAT?</span>
+            <span style={{ display: "block", fontSize: 12, color: "var(--n-888888)", fontFamily: "'Barlow', sans-serif" }}>Snap any car and TUNR tells you what it is.</span>
+          </span>
+          <span aria-hidden="true" style={{ color: "var(--n-666666)" }}>›</span>
+        </button>
+      )}
 
       {showroom && (
         <GarageShowroom

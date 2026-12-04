@@ -7,7 +7,7 @@ import { FLYER_SCHEMA, SYSTEM_PROMPT, buildUserText } from "./flyer.js";
 // "gemini-flash-latest" follows Google's current Flash model; the pinned
 // names are fallbacks if an alias isn't available to the key.
 export const DEFAULT_MODEL = "gemini-flash-latest";
-const FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+export const FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 
 // JSON Schema (with anyOf [x, null]) -> Gemini responseSchema (nullable).

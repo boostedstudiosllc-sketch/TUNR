@@ -68,6 +68,7 @@ import ShopPage from "./components/ShopPage.jsx";
 import MyShop from "./components/MyShop.jsx";
 import MyTickets from "./components/MyTickets.jsx";
 import MeetRecap from "./components/MeetRecap.jsx";
+import CarSpotter from "./components/CarSpotter.jsx";
 import TicketGate from "./components/TicketGate.jsx";
 import { refreshPayouts } from "./lib/tickets.js";
 import { markSeen } from "./lib/comeback.js";
@@ -276,6 +277,8 @@ export default function App() {
   const [ticketsOpen, setTicketsOpen] = useState(false);
   // A meet recap (147): { event, day } from "recap:<event>:<day>".
   const [recap, setRecap] = useState(null);
+  // The car spotter (157): "What car is that?"
+  const [spotterOpen, setSpotterOpen] = useState(false);
   // Kept on this tab until it's checked, so a host who scans while signed out
   // can sign in and land straight back on the gate (152).
   const [gateCode, setGateCode] = useState(() => {
@@ -887,6 +890,7 @@ export default function App() {
       else if (id === "seasons") setSeasonsOpen(true);
       else if (id === "my-shop") (setShopPageId(null), setMyShopOpen(true));
       else if (id === "tickets") setTicketsOpen(true);
+      else if (id === "car-spotter") setSpotterOpen(true);
       else if (id === "shops") (setSelected(null), setTab("perks"));
       else if (id === "comeback")
         markSeen()
@@ -1937,6 +1941,18 @@ export default function App() {
           onClose={() => setShopPageId(null)}
           onNeedAccount={() => {
             setShopPageId(null);
+            setTab("profile");
+            showToast("Create a free account first");
+          }}
+        />
+      )}
+      {spotterOpen && (
+        <CarSpotter
+          user={user}
+          onClose={() => setSpotterOpen(false)}
+          onToast={showToast}
+          onNeedAccount={() => {
+            setSpotterOpen(false);
             setTab("profile");
             showToast("Create a free account first");
           }}

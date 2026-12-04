@@ -250,6 +250,11 @@ export default function PrivacyPolicy({ onClose }) {
           if you turn them on — their push services receive the alert (encrypted) and deliver it.
           <br />
           <br />
+          <strong>Car spotter:</strong> photos you check with "What car is that?" are sent to Google's
+          Gemini to identify the car and aren't stored by TUNR; we keep only that a check happened (for the
+          daily limit). It's told to ignore number plates and people.
+          <br />
+          <br />
           <strong>Tickets:</strong> if you get a ticket, the meet's hosts see your username, what you bought and
           when it was scanned at the gate. Hosts who sell paid tickets give their identity and bank
           details to Stripe (not to TUNR) to get paid; TUNR keeps only their Stripe account id and whether
