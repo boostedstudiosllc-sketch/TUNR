@@ -132,7 +132,7 @@ export default function CarSpotter({ user, onClose, onNeedAccount, onToast }) {
         </button>
       )}
       <div style={{ ...muted, fontSize: 11.5, marginTop: 10 }}>
-        Photos go to Google's Gemini to be checked and aren't saved by TUNR. It can be wrong, especially with look-alikes and modified cars. Don't use it while driving.
+        Photos go to Google's Gemini to be checked. TUNR doesn't save them; Google may keep them under its own terms. Try not to include people or number plates. It can be wrong, especially with look-alikes and modified cars. Don't use it while driving.
       </div>
     </Sheet>
   );

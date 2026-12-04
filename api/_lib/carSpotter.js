@@ -41,7 +41,15 @@ const SYSTEM = `You identify cars from photos for TUNR, a car-meet app. Car enth
 - If the photos don't show a vehicle, or it's too blurry, dark or cropped to tell, set is_car false (or confidence low) and ask for the view that would work.`;
 
 const clampYear = (y) => (Number.isInteger(y) && y >= 1886 && y <= new Date().getFullYear() + 2 ? y : null);
-const text = (s, n) => (typeof s === "string" && s.trim() ? s.trim().replace(/\s+/g, " ").slice(0, n) : null);
+// Plates and VINs never reach the screen, even when the photo itself tells
+// the model to read them out: a field that mentions one, or holds a 17-character
+// VIN, is dropped whole.
+const PRIVATE = /\b(plates?|licen[cs]e|registration|reg(istration)?\.? ?(no|number)|vins?)\b|\b(?=[A-HJ-NPR-Z0-9]*\d)[A-HJ-NPR-Z0-9]{17}\b/i;
+const text = (s, n) => {
+  if (typeof s !== "string" || !s.trim()) return null;
+  const t = s.trim().replace(/\s+/g, " ");
+  return PRIVATE.test(t) ? null : t.slice(0, n);
+};
 
 // Whatever the model said, made safe and consistent for the app.
 export function normalizeCarId(p) {
@@ -64,7 +72,7 @@ export function normalizeCarId(p) {
     clues: text(p?.clues, 200),
     modified: isCar ? text(p.modified, 160) : null,
     alternatives: (Array.isArray(p?.alternatives) ? p.alternatives : [])
-      .filter((a) => text(a?.make, 40) && text(a?.model, 60))
+      .filter((a) => text(a?.make, 40) && text(a?.model, 60) && (!a.years || text(a.years, 30)))
       .slice(0, 3)
       .map((a) => ({ make: text(a.make, 40), model: text(a.model, 60), years: text(a.years, 30) || "" })),
     // Confident, or no better photo exists: don't ask for one.

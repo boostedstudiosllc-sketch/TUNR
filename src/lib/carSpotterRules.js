@@ -53,9 +53,26 @@ const ERRORS = {
   unreadable: "Couldn't make out a car in that photo. Try a clearer one in better light.",
   busy: "The car spotter is busy right now. Try again in a minute.",
   not_configured: "The car spotter isn't switched on yet.",
+  bad_key: "The car spotter is switched off for now. (TUNR's server is having trouble) Try again later.",
+  no_model: "The car spotter is switched off for now. (TUNR's server is having trouble) Try again later.",
+  ai_failed: "Couldn't check that car. (the answer didn't come through) Try again.",
+  log_failed: "Couldn't check that car. (TUNR's server is having trouble) Try again in a minute.",
+  status_413: "Those photos are too big to check together. Tap START OVER and try again.",
 };
 export const spotError = (code, what = "Couldn't check that car.") => ERRORS[code] || `${what} (${String(code || "unknown").replace(/_/g, " ")})`;
 
 export const MAX_PHOTOS = 3;
+// Each photo, after the phone shrinks it: three have to fit in one request
+// (Vercel takes 4.5 MB, and base64 adds a third). api/_routes/identify-car.js agrees.
+export const MAX_PHOTO_BYTES = 1024 * 1024;
+
+// The spotter's make as it's spelled in the garage's list ("subaru" →
+// "Subaru", "Chevy" → "Chevrolet"), or "" to pick it by hand.
+const MAKE_ALIASES = { chevy: "chevrolet", vw: "volkswagen", mercedes: "mercedesbenz", benz: "mercedesbenz", rollsroyce: "rollsroyce" };
+const makeKey = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+export function matchMake(name, makes = []) {
+  const key = MAKE_ALIASES[makeKey(name)] || makeKey(name);
+  return (key && makes.find((m) => makeKey(m) === key)) || "";
+}
 // Where "Add to my garage" leaves the car for Garage.jsx to pick up.
 export const GARAGE_PREFILL = "tunr.garage.prefill";

@@ -11,21 +11,64 @@
 
 import { identifyCarWithGemini, normalizeCarId } from "../_lib/carSpotter.js";
 import { DEFAULT_MODEL } from "../_lib/gemini.js";
+import { MAX_PHOTO_BYTES } from "../../src/lib/carSpotterRules.js";
 
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_BYTES = 1.5 * 1024 * 1024; // each photo, after the phone shrinks it
+const MAX_SIDE = 4096; // pixels; the phone sends about 1,280
 
-// The photos in a request, checked: [{ mime, data }] or null.
+// What the bytes really are and how big the picture is: { mime, width, height } or null.
+// Gemini bills by picture size, so a tiny file can't claim to be 30,000 px wide.
+export function imageInfo(buf) {
+  if (buf.length >= 24 && buf.readUInt32BE(0) === 0x89504e47 && buf.toString("latin1", 12, 16) === "IHDR")
+    return { mime: "image/png", width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  if (buf.length >= 30 && buf.toString("latin1", 0, 4) === "RIFF" && buf.toString("latin1", 8, 12) === "WEBP") {
+    const kind = buf.toString("latin1", 12, 16);
+    if (kind === "VP8 ") return { mime: "image/webp", width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+    if (kind === "VP8L" && buf[20] === 0x2f) {
+      const [a, b, c, d] = [buf[21], buf[22], buf[23], buf[24]];
+      return { mime: "image/webp", width: 1 + (((b & 0x3f) << 8) | a), height: 1 + (((d & 0x0f) << 10) | (c << 2) | ((b & 0xc0) >> 6)) };
+    }
+    if (kind === "VP8X") return { mime: "image/webp", width: 1 + buf.readUIntLE(24, 3), height: 1 + buf.readUIntLE(27, 3) };
+    return null;
+  }
+  if (buf.length >= 4 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    // Walk the markers to the frame header (SOF0-15, not DHT/JPG/DAC).
+    let i = 2;
+    while (i + 9 < buf.length) {
+      if (buf[i] !== 0xff) return null;
+      const m = buf[i + 1];
+      if (m === 0xff) {
+        i += 1;
+        continue;
+      }
+      if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) {
+        i += 2;
+        continue;
+      }
+      if (m === 0xd9 || m === 0xda) return null; // image data before any size
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc)
+        return { mime: "image/jpeg", width: buf.readUInt16BE(i + 7), height: buf.readUInt16BE(i + 5) };
+      i += 2 + buf.readUInt16BE(i + 2);
+    }
+  }
+  return null;
+}
+
+// The photos in a request, checked: [{ mime, data }] or null. The type comes
+// from the bytes (a label can lie); anything that isn't a JPEG, PNG or WebP of
+// a sane size is turned away before it's counted or sent to Gemini.
 export function readImages(body) {
   const list = Array.isArray(body?.images) ? body.images : null;
   if (!list || list.length < 1 || list.length > 3) return null;
   const out = [];
   for (const i of list) {
-    const mime = typeof i?.mime === "string" ? i.mime.toLowerCase() : "";
+    const label = typeof i?.mime === "string" ? i.mime.toLowerCase() : "";
     const data = typeof i?.data === "string" ? i.data : "";
-    if (!TYPES.includes(mime) || !data || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return null;
-    if (Math.floor((data.length * 3) / 4) > MAX_BYTES) return null;
-    out.push({ mime, data });
+    if (!TYPES.includes(label) || !data || data.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return null;
+    if (Math.floor((data.length * 3) / 4) > MAX_PHOTO_BYTES) return null;
+    const info = imageInfo(Buffer.from(data, "base64"));
+    if (!info || !info.width || !info.height || info.width > MAX_SIDE || info.height > MAX_SIDE) return null;
+    out.push({ mime: info.mime, data });
   }
   return out;
 }
@@ -52,7 +95,7 @@ export function createHandler({ env = process.env, fetchImpl = fetch } = {}) {
       method: "POST",
       headers: { apikey: anonKey, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ p_images: images.length }),
-    });
+    }).catch((e) => ({ ok: false, status: 0, json: async () => ({ message: String(e?.message || e) }) }));
     const s = await start.json().catch(() => null);
     if (start.status === 401) return res.status(401).json({ error: "not_signed_in" });
     if (!start.ok) return res.status(502).json({ error: "log_failed", detail: s?.message || `status ${start.status}` });

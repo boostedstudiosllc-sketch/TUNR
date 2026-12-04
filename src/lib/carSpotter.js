@@ -3,7 +3,7 @@
 import { supabase } from "./supabase.js";
 import { errorReason, withReason } from "./errors.js";
 import { compressImage } from "./image.js";
-import { spotError } from "./carSpotterRules.js";
+import { spotError, MAX_PHOTO_BYTES } from "./carSpotterRules.js";
 
 // A photo as { mime, data } (base64), about 1,280 px on its longest side.
 export async function photoPart(file) {
@@ -19,8 +19,11 @@ export async function photoPart(file) {
   } catch (e) {
     throw new Error(withReason("Couldn't shrink that photo.", e));
   }
-  if (small.size > 1.4 * 1024 * 1024) throw new Error("That photo is too big to check. Try a screenshot of it, or another photo.");
-  const mime = ["image/jpeg", "image/png", "image/webp"].includes(small.type) ? small.type : "image/jpeg";
+  if (small.size > MAX_PHOTO_BYTES) throw new Error("That photo is too big to check. Try a screenshot of it, or another photo.");
+  // A photo the phone couldn't shrink (HEIC on some browsers, GIF) is kept as
+  // it was; the check only reads JPEG, PNG and WebP.
+  if (!["image/jpeg", "image/png", "image/webp"].includes(small.type)) throw new Error("TUNR can't read that kind of photo. Try a JPEG or PNG, or a screenshot of it.");
+  const mime = small.type;
   const data = await new Promise((resolve, reject) => {
     const r = new FileReader();
     r.onload = () => resolve(String(r.result).split(",")[1] || "");
@@ -46,6 +49,11 @@ export async function identifyCar(parts) {
   } catch (e) {
     throw new Error(`Couldn't reach TUNR. (${errorReason(e)})`);
   }
-  if (!r.ok || !res.car) throw new Error(spotError(res?.error || `status_${r.status}`));
+  if (!r.ok || !res.car) {
+    const message = spotError(res?.error || `status_${r.status}`);
+    // The technical side (Gemini's or the database's words) goes to the admins' app error log.
+    if (r.status >= 500 || !res?.error) errorReason(`car spotter: ${res?.error || "no answer"}, status ${r.status}${res?.detail ? ` (${res.detail})` : ""}`, message);
+    throw new Error(message);
+  }
   return res.car;
 }

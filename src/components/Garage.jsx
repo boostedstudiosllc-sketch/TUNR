@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { GARAGE_PREFILL } from "../lib/carSpotterRules.js";
+import { GARAGE_PREFILL, matchMake } from "../lib/carSpotterRules.js";
 import BuildSheetForm, { sheetOf } from "./BuildSheetForm.jsx";
 import { modelsFor } from "../data/carModels.js";
 import { cleanVin, vinProblem, decodedLine } from "../lib/vin.js";
@@ -127,7 +127,11 @@ export default function Garage({ user, onToast }) {
         onToast(e.message); // the database still checks the limit when saving
       }
     }
-    setEditing({ ...EMPTY, ...(prefill ? { make: prefill.make || "", model: prefill.model || "", year: prefill.year ? String(prefill.year) : "" } : {}) });
+    // The spotter's make has to be one on the list (the database checks it on
+    // save too); otherwise the member picks it, and the model, by hand.
+    const make = prefill ? matchMake(prefill.make, makes) : "";
+    const year = Number(prefill?.year);
+    setEditing({ ...EMPTY, ...(make ? { make, model: String(prefill.model || "").slice(0, 60), year: Number.isInteger(year) && year >= 1900 && year <= 2100 ? String(year) : "" } : {}) });
   }
   // The car spotter hands a car over (CarSpotter.jsx): now if the garage is
   // open, or when it next opens.
