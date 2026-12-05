@@ -1,7 +1,7 @@
 # TUNR: Developer Handoff
 
 Owner: **Boosted Studios Production LLC**. Contact address published in the app: `boostedstudiosllc@gmail.com` (see `src/lib/contact.js`).
-Written October 2026 from the code on branch `claude/tunr-car-meet-app-f9dqlh`. Where this document and the code disagree, the code is right.
+Written October 2026 and kept up to date through December 5, 2026, from the code on branch `claude/tunr-car-meet-app-f9dqlh` (latest migration: `157_car_spotter.sql`). Where this document and the code disagree, the code is right.
 
 ---
 
@@ -176,7 +176,8 @@ Names only. Values live in the dashboards, never in the repo. `.env.example` lis
 | `SUPABASE_SERVICE_ROLE_KEY` | Vercel only, **never** with a `VITE_` prefix | `api/_lib/push.js` (push, confirm-email, daily, reminders) | Bypasses RLS. Used for push delivery, the Auth admin API (setting email template values, deleting unconfirmed accounts) and sending magic links. `SUPABASE_SECRET_KEY` and `SUPABASE_URL` are also accepted as fallback names. |
 | `CRON_SECRET` | Vercel (optional) | `api/_routes/daily.js`, `api/_routes/reminders.js` | When set, only requests with `Authorization: Bearer <CRON_SECRET>` can run them. Vercel Cron sends that header automatically. |
 | `CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_API_TOKEN` | Vercel (optional) | `api/_routes/turn.js` | A Cloudflare Realtime TURN key (free tier) for convoy voice chat. The route mints short-lived relay credentials for members of a running convoy, so voice connects on cellular networks that block direct links. Without them, voice uses STUN only and works on most, not all, networks. |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Vercel | `api/_routes/promote.js`, `api/_routes/stripe-webhook.js` | Card payments for promoted meets and TUNR+. The secret key (`sk_test_…` while testing, `sk_live_…` for real) opens Stripe Checkout; the webhook secret (`whsec_…`, from the Stripe webhook pointing at `https://<site>/api/stripe-webhook`, events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`) proves a payment message came from Stripe. TUNR+'s MANAGE BILLING also needs Stripe's customer portal saved once (Stripe → Settings → Billing → Customer portal). Without the keys, PROMOTE and JOIN TUNR+ say card payments aren't on yet, and admins promote meets and give memberships for free. |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Vercel | `api/_routes/promote.js`, `membership.js`, `shop.js`, `local-shop.js`, `tickets.js`, `stripe-webhook.js` | Card payments (promoted meets, TUNR+, merch, Local shops, tickets) and the signed webhook that confirms them. Without them those routes answer `payments_not_set_up`. |
+| `STRIPE_CONNECT_WEBHOOK_SECRET` | Vercel (optional) | `api/_routes/stripe-webhook.js` | Only if hosts' Stripe Connect events (`account.updated`) are sent to a second webhook endpoint with its own secret. Tickets need Connect switched on in Stripe (Express accounts). |
 | `SITE_URL` | Vercel (optional) | `api/_routes/promote.js` | Where Stripe sends people back after paying (default: the request's host). |
 | `SUPABASE_DB_URL` | GitHub → Settings → Secrets → Actions | `.github/workflows/migrate.yml` → `scripts/migrate.sh` | The Postgres connection string (Supabase **Session pooler** URI with the DB password) used to apply migrations. |
 
@@ -437,11 +438,18 @@ Main drivers: how smooth auth deep linking goes (the most fiddly part), whether 
 - **Custom alert sound when the app is closed:** required for the native app; see section 8, checklist H.
 - **Open the shop:** set `SHOP_OPEN = true` in `src/lib/points.js` when merch launches. For automatic purchase points with no manual checking, an **Etsy** shop (Etsy collects sales tax) can be read daily through the Etsy Open API v3 (receipts include the buyer email) to award points by matching TUNR account emails; or connect Square webhooks if the owner sells on Square.
 - **Instagram import, switched on:** built (see the inventory row), waiting on the owner adding `INSTAGRAM_ACCESS_TOKEN` (plus `FACEBOOK_APP_ID` / `FACEBOOK_APP_SECRET` for the Facebook-linked token) in Vercel. Hosts' accounts are added to `instagram_sources` by an admin; they must be public Business or Creator accounts for Business Discovery to read them. Possible next step: a host self-serve sign-up (enter your @, prove it's yours with a code in your bio, which Business Discovery can read).
-- **Linkups on the map:** the Map tab shows meets and forum photo spots, not linkups.
 - **Club members-only linkups:** linkups are public or private, with no club scoping.
 - **Own domain, and Resend for email:** the site runs on a `vercel.app` address, and email goes through Gmail SMTP (about 500 a day). A domain with Resend (or similar) and SPF/DKIM improves delivery, and it's needed for clean universal links.
 - **Supabase Pro for backups:** the free plan has no downloadable daily backups. Pro (paid monthly; check current pricing) adds them. Do this before launch.
-- **Membership billing:** `is_member` and the members-only perk logic exist, but there's no payments integration (see 3.1.1 above).
+
+**Decisions waiting on the owner (as of Dec 5, 2026)**
+- **Hold host payouts until after the meet** (tickets, 145/146): today Stripe pays hosts about 2 days after each sale. If a host cancels after being paid, or a buyer disputes, the refund pulls the host's Stripe balance negative and TUNR covers it. Recommended: payouts on a manual schedule, paid out after each meet ends.
+- **Stopping fake-GPS ratings** (150/151): require the host's check-in code to rate, or a minimum account age.
+- **Host verification names** (024): verifying links the host name to the TUNR username at redeem time; recommended to use the verified Instagram handle as the host name (or have an admin confirm it).
+- **Car spotter total daily cap** (157): per-account limits exist (12/hour, 40/day); there's no cap across all members.
+- **Gemini stays on the free tier** (owner's call, Dec 5): the default model is `gemini-2.5-flash` (free tier); "busy" answers and Google's free-tier data use are the trade-offs. Add billing with a budget alert to change that.
+- **Stripe setup:** keys and webhook in Vercel; Connect (Express) for tickets; the customer portal saved once (for BILLING buttons). Local shops price ($39/month default) to confirm.
+- **Lawyer review** of the Terms (sections 2, 14, 16, 19, 21, 23, 27): tickets, shop listings, claims, lot alerts and the AI features were added in Nov–Dec 2026.
 
 **Technical debt and hardening found while writing this**
 - No staging environment: migrations apply straight to production on push.
@@ -449,7 +457,7 @@ Main drivers: how smooth auth deep linking goes (the most fiddly part), whether 
 - There are no public `/privacy` and `/terms` URLs (needed for the store listings).
 - `README.md` is out of date (see section 6). The header comment in `030_flyers.sql` still says "Claude" reads flyers. It's Gemini now (`api/_lib/gemini.js`).
 - Mapbox GL and the fonts load from CDNs at runtime.
-- The app is Atlanta-centric: times are shown in `America/New_York`, the header says "ATLANTA, GA", and geocoding is biased toward Atlanta. Expanding to other regions needs a pass over `src/lib/dates.js`, `App.jsx` and `geocode.js`.
+- The app is Atlanta-centric: times are shown in `America/New_York`, geocoding is biased toward Atlanta. Expanding to other regions needs a pass over `src/lib/dates.js`, `App.jsx` and `geocode.js`.
 
 ## 10. Feature notes
 
@@ -589,6 +597,10 @@ Rewards are mailed, never picked up at meets. `rewards.ships` (and `sizes`, e.g.
 **Promoted meets:** a host (or co-host) taps **🚀 PROMOTE THIS MEET** on their meet page (`PromoteSheet.jsx`) and picks **Featured** (pinned at the top of Discover with a ⭐ PROMOTED label; default $15, 7 days) or **Spotlight** (Featured + a ⭐ PROMOTED slide in the Discover banner + one alert to members nearby; default $29). Either ends when the meet does. Flow: `request_promotion()` (as the host; the price comes from `promo_packages`, never the phone) → `api/_routes/promote.js` opens Stripe Checkout for that amount → Stripe calls `api/_routes/stripe-webhook.js` (signature checked with `STRIPE_WEBHOOK_SECRET`, `api/_lib/stripe.js`; no Stripe library) → `activate_promotion()` with the service key (refuses underpaid, ignores repeats) → `start_promotion()` sets the dates and sends the Spotlight alert (members whose alert area covers the meet, within 50 mi, max 500, not the host, not blocked, and only if `alert_settings.promoted` is on; members switch it off in Alerts → "Promoted meets near me"). Everyone sees live promotions through `promoted_meets()` (no prices or buyers); hosts and admins see their payments. Discover pins up to 3 promoted meets above the chosen sort (`pinPromoted`, `src/lib/promoRules.js`) and the banner adds Spotlight slides (`buildSlides`). **Admin** (Settings → Admin → **Promoted meets**, `PromotionsAdmin.jsx`): prices and days per package, promote any upcoming meet for free (`admin_grant_promotion`, for cash or comps), see what's running and what's been paid, stop one (refund in Stripe yourself). Labelled PROMOTED because paid placement must be disclosed. Safety rules (from the security audit): a private meet's alert leaves out the address; a meet hidden or over when the payment lands never goes live (admins get a "💸 Refund a promotion" alert; the admin list shows it as "refund in Stripe" with a STOP button); a second checkout for the same meet and package reuses the waiting one; a meet gets one nearby alert ever; anyone blocked by (or blocking) the owner, buyer or an accepted co-host is skipped. Tests: `supabase/tests/promotions.test.sql`, `test/promote.test.js`.
 
 **TUNR+ streak restore:** a member (`profiles.is_member`) who misses a day can bring their Daily Pit Stop streak back once every 30 days (admins change it: `points_settings.member_restore_days`, 122), for a streak lost in the last 7 days. `restore_pit_stop()` fills the missed days (no points) so today's claim continues it; `pit_stop_status()` now also returns `lost_streak`, `member`, `can_restore`, `restore_at`. The Pit Stop card shows "💔 Your 12-day streak ended" with **RESTORE** for members and a TUNR+ note for everyone else (`restoreOffer` in `pitStopRules.js`). Tests in `supabase/tests/pit_stop.test.sql`.
+
+### TUNR Rush: no freeze on pickups (Dec 2026)
+
+Players lost runs to a stutter when grabbing a ⏱ or boost badge at the last second. Cause: each boost badge carried a `PointLight`, and adding or removing a light makes three.js recompile every material's shader; per-object textures added smaller stalls, and the fixed-step loop then caught up up to 0.25 s with no input. Now pickups and barrels share textures, materials and geometry (`pickupKit` in `src/lib/rush3d.js`) and glow with an additive halo, every object type (and the boost flames) is compiled with `renderer.compile` before the race, and `TunrRush.jsx` catches up at most 0.1 s after a slow frame. The engine and the server's replay are unchanged. Tests in `test/rush.test.js`. Watch for the same light-per-object pattern in the other 3D games.
 
 ### Car spotter: "What car is that?" (157)
 
