@@ -1,7 +1,7 @@
 # TUNR: Developer Handoff
 
 Owner: **Boosted Studios Production LLC**. Contact address published in the app: `boostedstudiosllc@gmail.com` (see `src/lib/contact.js`).
-Written October 2026 and kept up to date through December 5, 2026, from the code on branch `claude/tunr-car-meet-app-f9dqlh` (latest migration: `157_car_spotter.sql`). Where this document and the code disagree, the code is right.
+Written October 2026; **last full review December 5, 2026** against the code on branch `claude/tunr-car-meet-app-f9dqlh` (latest migration `157_car_spotter.sql`, 687 unit tests, 1,200 database checks). Each feature note names the migration that built it, which dates it (lower numbers are older; 120s = Nov 2026, 140s–150s = Dec 2026). Prices in section 11 were checked on Dec 5, 2026 and change often. Where this document and the code disagree, the code is right.
 
 ---
 
@@ -16,13 +16,17 @@ Written October 2026 and kept up to date through December 5, 2026, from the code
 
 ---
 
+7. **What it costs to run:** about $0 a month today on free plans, but two paid plans are due now (Vercel Pro, because the free plan doesn't allow a business that takes payments, and Supabase Pro for backups): about **$45–50 a month**. Roughly **$75–110 a month at 1,000 active members** and **$400–600 at 10,000**, mostly maps. Details in section 11.
+8. **When something breaks:** section 12 is the runbook (what to check and what to do), and section 9 lists the decisions waiting on you, each with a deadline.
+
 ## Start here (for the next developer)
 
 1. Read section 2 (architecture) and the **Security model** in section 5. The one idea to keep: the anon key is public, so every rule lives in the database (RLS, triggers, `security definer` functions), never only in the UI.
 2. Run the two test suites (section 6): `npm test` for app logic, `npm run test:db` (or `npm run test:db:local`, which starts a local Postgres for you) for database rules. Both must pass before you push. If you work with Claude Code, the **test gate** does this for you: see "Tests move with the code" in section 6.
 3. Changing the database = a new numbered file in `supabase/migrations/` plus a test in `supabase/tests/`. Pushing applies it to production (after the policy tests pass).
 4. Follow `CLAUDE.md`: errors that say what went wrong, theme colours (`npm run theme`), plain summaries for the owner.
-5. Each feature has a row in the inventory (section 1) or a note in section 10 naming its files and tables. Each migration and most `src/lib` modules open with a comment saying what they're for.
+5. When something breaks in production, start with the runbook (section 12). Costs and the paid plans are in section 11.
+6. Each feature has a row in the inventory (section 1) or a note in section 10 naming its files and tables. Each migration and most `src/lib` modules open with a comment saying what they're for.
 
 ## Contents
 
@@ -36,6 +40,8 @@ Written October 2026 and kept up to date through December 5, 2026, from the code
 8. [Turning TUNR into an iOS/Android app](#8-turning-tunr-into-an-iosandroid-app)
 9. [Known gaps and backlog](#9-known-gaps-and-backlog)
 10. [Feature notes](#10-feature-notes)
+11. [Running costs](#11-running-costs)
+12. [Runbook: when something breaks](#12-runbook-when-something-breaks)
 
 ---
 
@@ -278,7 +284,7 @@ The working assumption, repeated in the migration headers: **the anon key is pub
 npm install
 cp .env.example .env.local      # fill in the three VITE_ values (or leave empty for guest mode)
 npm run dev                     # Vite dev server, front end only
-npm test                        # node --test "test/*.test.js" (198 tests today, no DB or network)
+npm test                        # node --test "test/*.test.js" (687 tests as of Dec 5, 2026; no DB or network)
 npm run test:db                 # database policy tests (needs a local Postgres, see section 5)
 npm run test:db:local           # same, starting (or creating) a local Postgres first
 npm run build                   # outputs dist/
@@ -442,14 +448,25 @@ Main drivers: how smooth auth deep linking goes (the most fiddly part), whether 
 - **Own domain, and Resend for email:** the site runs on a `vercel.app` address, and email goes through Gmail SMTP (about 500 a day). A domain with Resend (or similar) and SPF/DKIM improves delivery, and it's needed for clean universal links.
 - **Supabase Pro for backups:** the free plan has no downloadable daily backups. Pro (paid monthly; check current pricing) adds them. Do this before launch.
 
-**Decisions waiting on the owner (as of Dec 5, 2026)**
-- **Hold host payouts until after the meet** (tickets, 145/146): today Stripe pays hosts about 2 days after each sale. If a host cancels after being paid, or a buyer disputes, the refund pulls the host's Stripe balance negative and TUNR covers it. Recommended: payouts on a manual schedule, paid out after each meet ends.
-- **Stopping fake-GPS ratings** (150/151): require the host's check-in code to rate, or a minimum account age.
-- **Host verification names** (024): verifying links the host name to the TUNR username at redeem time; recommended to use the verified Instagram handle as the host name (or have an admin confirm it).
-- **Car spotter total daily cap** (157): per-account limits exist (12/hour, 40/day); there's no cap across all members.
-- **Gemini stays on the free tier** (owner's call, Dec 5): the default model is `gemini-2.5-flash` (free tier); "busy" answers and Google's free-tier data use are the trade-offs. Add billing with a budget alert to change that.
-- **Stripe setup:** keys and webhook in Vercel; Connect (Express) for tickets; the customer portal saved once (for BILLING buttons). Local shops price ($39/month default) to confirm.
-- **Lawyer review** of the Terms (sections 2, 14, 16, 19, 21, 23, 27): tickets, shop listings, claims, lot alerts and the AI features were added in Nov–Dec 2026.
+**Decisions waiting on the owner (as of Dec 5, 2026), with deadlines**
+
+| Decide by | Decision | Why that date | Recommendation |
+|---|---|---|---|
+| **Dec 12, 2026** | **Move Vercel to Pro** ($20/month per developer seat) | Vercel's terms limit the free Hobby plan to personal, non-commercial use; TUNR sells tickets, listings, memberships and merch. | Do it now. |
+| **Dec 19, 2026** | **Scratch cards: off until a lawyer clears them** | Points come partly from purchases (10 per $1) and trade for merch and discounts, so a paid scratch card may meet Georgia's three gambling elements (consideration, chance, prize); see section 9.1. | Switch them off (Admin → Points → Rates → scratch cards) and ask the lawyer below. |
+| **Dec 19, 2026** | **Car spotter total daily cap** | Per-account limits exist (12/hour, 40/day) but nothing caps all members together; free accounts are easy to make. | A cap such as 2,000 checks a day. |
+| **Dec 31, 2026** | **Supabase Pro** ($25/month) for daily backups | The free plan has no downloadable backups; TUNR now holds payments, tickets and orders. | Before any paid launch. |
+| **Before the first paid ticket (target Dec 31, 2026)** | **Hold host payouts until after the meet** | Stripe pays hosts ~2 days after each sale; a cancellation or dispute after payout leaves TUNR covering a negative balance. | Manual payout schedule, paid after each meet ends. |
+| **Before selling anything** | **Stripe setup**: keys and webhook in Vercel, Connect (Express) on, customer portal saved once; confirm the Local shops price ($39/month default) | Payments answer `payments_not_set_up` until then. | Do with the Vercel Pro switch. |
+| **Jan 15, 2027** | **Host verification names** (024) | Verified names link to the TUNR username at redeem time, not the Instagram handle; matters before inviting more hosts. | Use the verified Instagram handle as the host name. |
+| **Jan 31, 2027** | **Lawyer review** of Terms sections 2, 14, 16, 19, 21, 23, 27 and the games of chance | Tickets, shop listings, claims, lot alerts, AI features and scratch cards were added Nov–Dec 2026; the Winter 2026–27 season prize is judged Mar 3, 2027. | Book it now. |
+| **Jan 31, 2027** | **Stopping fake-GPS ratings** (150/151) | Host reputations build up over the winter season. | Require the host's check-in code to rate, or a minimum account age. |
+| **Revisit Mar 1, 2027** | **Gemini billing** (staying free was the owner's call, Dec 5) | Free tier: occasional "busy" answers and Google may use what's sent. | Add billing with a budget alert if App errors show "busy" more than a few times a week. |
+
+### 9.1 Games of chance: Apple and Georgia (checked Dec 5, 2026; not legal advice)
+
+- **Georgia.** Gambling has three elements: consideration, chance and a prize (O.C.G.A. § 16-12-20 defines a bet, a lottery and a gambling device; the state lottery is the only legal one). A promotion is a lottery when the prize depends on chance and on a purchase or payment (§ 10-1-393). TUNR's paid scratch cards cost points, pay points by chance, and points both come from purchases and buy merch and discounts, so all three elements are arguably present. The free weekly card helps but doesn't cure the paid route. Safer designs: free-to-play only; prizes that can't be redeemed for anything; or no link between purchases and the points spent. TUNR Tuesdays (free pick) and TUNR Rush (skill) are lower risk.
+- **Apple (App Review Guidelines).** Section 3.1.1: paid random rewards ("loot boxes") must show the odds before purchase, and TUNR hides them (108). Section 5.3: sweepstakes and contests must be run by the developer with official rules in the app saying Apple isn't a sponsor (5.3.1–5.3.2); in-app purchase can't buy credit for real-money gaming, and apps can't sell lottery or raffle tickets (5.3.3); real-money gaming needs licences, geo-restriction and a free app (5.3.4). If scratch prizes have real value, Apple may treat them as real-money gaming. Before the native app ships: show the odds, add official rules for TUNR Tuesdays, and settle scratch cards with the lawyer.
 
 **Technical debt and hardening found while writing this**
 - No staging environment: migrations apply straight to production on push.
@@ -747,3 +764,57 @@ Location and privacy: sharing is off until you tap SHARE MY LOCATION (first time
 Every profile (yours in Profile, others' in PersonProfile) shows "Member since October 2025" and, for the most active members, a ticket-stub tag like **🏁 PRO STOCK · ATLANTA** (`StandingBadge.jsx`). Tapping it opens the member's **time slip** (`StandingCard.jsx`, always dark): the printed slip a drag strip gives you after a pass, with driver, since, lane (city), the score and grid position (P9/214), and the class stamped in red. Classes stand for the activity tiers: **Pro Mod** top 1%, **Pro Stock** top 5%, **Super Street** top 10%, **Street** top 25% (`CLASSES` in `src/lib/standingText.js`). The owner asked for this design so it looks nothing like Beli's "Top X%" poster: no big percentage, no avatar circle; keep it that way. On your own slip, rows for your check-ins, meets hosted, meet photos, linkups and posts show too (`my_activity()`, 114, only ever your own counts, since attendance stays private), and SHARE MY SLIP makes a 1080×1350 picture (`timeSlipImage` in `src/lib/standingCard.js`). Type is Space Mono (loaded with the other Google Fonts in App.jsx).
 
 `profile_standing(user)` scores the last 12 months (`activity_scores()`: check-in 10, meet hosted 15, meet photo 3, linkup 4, forum post 2, forum comment and meet chat 1 each, those two capped at 100 a year), ranks people within their city (the part of `profiles.city` before the comma; across all of TUNR while a city has fewer than 20 active members) and gives a class from a score of 30. People hidden from leaderboards get no tag and aren't counted. It's computed on each call; when there are many thousands of members, cache the scores nightly. Wording tested in `test/standing.test.js`; rules in `supabase/tests/standing.test.sql`.
+
+---
+
+## 11. Running costs
+
+**Checked December 5, 2026 against the vendors' public pricing pages; prices change, so recheck before budgeting.** "List" figures are the vendors' published prices. "Est." figures are estimates from the assumptions below, not quotes.
+
+**Assumptions.** "Active" means members who open TUNR in a month. Per active member a month: ~10 map loads, ~3 emails (confirmations, resets, receipts), ~25 alerts, ~2 car spotter checks, ~3 Help questions, ~20 MB of photo traffic. One developer seat. Card payments are per sale and listed separately.
+
+| Service (what it's for) | Today | 1,000 active | 10,000 active | Notes |
+|---|---|---|---|---|
+| **Vercel** (website, API, daily job) | $0 (Hobby) | $20 list (Pro) | ~$20–40 est. | Hobby is personal/non-commercial only, so Pro is due now regardless of size. Pro includes $20 of usage, then pay-as-you-go. |
+| **Supabase** (database, sign-in, photos) | $0 (Free) | $25 list (Pro) | ~$60–100 est. | Pro: $25 with $10 of compute credit (one Micro instance), 100,000 MAU, 8 GB disk, 100 GB storage, 250 GB egress, 7 days of backups. At 10k: a larger compute size and some egress overage. |
+| **Email** (confirmations, receipts) | $0 (Gmail SMTP, ~500/day) | $0–20 (Resend Free or Pro) | $20 list (Resend Pro) | Resend Free: 3,000/month, 100/day (a busy sign-up day can hit that). Pro: $20 for 50,000/month. A custom domain is needed for Resend (below). |
+| **Push alerts** (web push now; APNs/FCM in the native app) | $0 | $0 | $0 | Web push, Apple's APNs and Google's FCM are free. The only cost is the server time to send, already inside Vercel. A hosted push service (e.g. OneSignal) isn't needed. |
+| **Gemini** (flyers, Help, car spotter) | $0 (free tier) | $0 free / ~$5–10 est. billed | $0 free / ~$50–100 est. billed | Gemini 2.5 Flash list: $0.30 per million input tokens (text/image), output higher. A 3-photo car check ≈ 0.1–0.2¢ est. The free tier has daily caps (members see "busy"). |
+| **Mapbox** (map tab, pins, address lookups) | $0 (token not set yet) | $0 (≈10k loads, under the 50k free) | **~$250 est.** | List: 50,000 web map loads/month free, then $5 per 1,000 (cheaper at very high volume). 10k active ≈ 100k loads ≈ 50k billed. Biggest cost at scale: load the map only when the Map tab is opened (it already does) and consider static images for previews. |
+| **Cloudflare TURN** (convoy voice) | $0 | $0 est. | ~$0–10 est. | Free tier; only relays calls that can't connect directly. |
+| **GitHub** (code, CI, migrations) | $0 | $0–10 est. | $0–10 est. | Free private repos include a monthly allowance of Actions minutes; frequent pushes (each runs tests and the migration check) can exceed it. |
+| **Domain** (needed for Resend and store listings) | none yet | ~$1–2/month est. | ~$1–2/month est. | About $12–20 a year. |
+| **App stores** (once the native app exists) | none | $8.25/month list (Apple $99/year) + Google $25 once | same | |
+| **Fixed total** | **$0** (but Vercel Pro and Supabase Pro are due: **~$45–50**) | **~$75–110 / month** | **~$400–600 / month** | Mapbox is about half of the 10k figure. |
+
+**Per-sale costs (Stripe, list).** US cards: 2.9% + 30¢ per payment. Connect (tickets, platform sets pricing): $2 per host account that receives money in a month, plus 0.25% + 25¢ per payout. Example: a $25 ticket costs the buyer $26.74 (TUNR's $0.99 + 3% fee is $1.74); Stripe's card fee on $26.74 is ~$1.08, so TUNR keeps ~$0.66 before Connect's payout fee. On a $5 ticket TUNR keeps ~$0.79 − ~$0.47 ≈ $0.32. Free tickets cost nothing. Refunds of cancelled meets return TUNR's fee but not Stripe's (TUNR absorbs ~3% + 30¢ per refunded order).
+
+**Where to watch the bill.** Vercel → Usage; Supabase → Organization → Usage (Pro keeps a spend cap on by default: leave it on until you mean to grow); Mapbox → Statistics; Google AI Studio / Cloud → Billing (set a budget alert if billing is ever turned on); Stripe → Balance → fees.
+
+---
+
+## 12. Runbook: when something breaks
+
+**Checked against the code on December 5, 2026.** Format: what you see → where to look → what to do. Admin screens are in the app under Settings → Admin. Never paste secret keys into chats or tickets.
+
+**Before anything: the three dashboards** are Vercel (deployments, function logs, cron), Supabase (database, auth, logs, SQL editor) and GitHub Actions (tests, migrations, found-meet loads). Settings → Admin → **App errors** shows what went wrong for members, with the technical reason.
+
+| What you see | Where to look | What to do |
+|---|---|---|
+| Site down, blank page or broken after a deploy | Vercel → Deployments (build log, function logs) | **Instant Rollback** to the last good deployment in Vercel, then fix forward on GitHub. A database change can't be rolled back this way (next row). |
+| A migration broke something | GitHub → Actions → the `migrate` job; Supabase → SQL editor (`select * from public.schema_migrations order by version desc`) | Migrations are forward-only: never edit an applied file. Write the next numbered migration that undoes or fixes it, with a test, and push. Pushing runs the policy tests first, then applies it. |
+| No recaps, digests, ticket refunds, reminders or season winners in the morning | Vercel → Cron (`/api/daily` runs 13:00 UTC, ~8 am Atlanta); the JSON it returns lists `…Error` keys | Re-run it: `curl -H "Authorization: Bearer $CRON_SECRET" https://<site>/api/daily`. Each step is separate, so one failure doesn't stop the rest; most are safe to repeat (alerts are de-duplicated). |
+| Alerts not arriving on phones | App errors; Supabase → `notifications` (the `push` and `sent_at` columns); member's Settings → Alerts | Check the member allowed notifications on that device; the daily job and `/api/push` deliver. iPhone web push needs the app added to the Home Screen. |
+| A payment went through but nothing happened (ticket, listing, membership, order) | Stripe → Developers → Webhooks → the endpoint's failed events | Fix the cause (usually `STRIPE_WEBHOOK_SECRET` or a deploy), then **Resend** the event in Stripe. Handlers ignore repeats, so resending is safe. |
+| Ticket refunds stuck | Supabase: `ticket_orders` where `status = 'paid'` and `refund_due` is set, `refund_tries` | The daily job retries; a Stripe error shows in its output. A refund Stripe keeps refusing (e.g. the host's balance is empty) needs a manual refund in Stripe, then mark the order refunded. |
+| A card dispute or chargeback | Stripe → Disputes | Respond with the order and ticket scan history (admins see `host_ticket_sales`). For tickets, the platform is liable even though the money went to the host. |
+| "Busy" from flyers, Help or the car spotter | App errors (Gemini messages) | Free-tier caps: wait, or add billing (section 11). A bad or revoked key shows in App errors as a key problem (members see the feature as switched off): replace `GEMINI_API_KEY` in Vercel and redeploy. |
+| Confirmation or password emails not arriving | Supabase → Authentication → Logs; Gmail sending limits | Gmail SMTP allows ~500 a day. Move to Resend with a custom domain (SPF/DKIM) before launch. |
+| Instagram meets stopped importing | Settings → Admin → Instagram import; GitHub → Actions → `instagram` | The token expires; renew `INSTAGRAM_ACCESS_TOKEN` in Vercel (section 3). |
+| Found meets didn't load | GitHub → Actions → `found-meets` | The file check prints the bad entry; fix `data/found-meets/latest.json` and push again. Corrections to queued meets: `correct_found_meet()` (database owner, SQL editor). |
+| Fake check-ins or rating abuse | Settings → Admin → Seasons (🚩 check-ins that didn't add up) | Void the check-ins (that also removes their ratings); hide a fake meet. There's no account ban tool yet (backlog): remove admin rights or delete the account in Supabase. |
+| A member asks for their data to be deleted | Their Settings → delete account (013 handles the cascade) | If they can't sign in, delete the user in Supabase → Authentication. Payment records stay in Stripe as the law requires. |
+| A secret may have leaked | — | Rotate it: Supabase (roll the service key), Stripe (roll keys and the webhook secret), Gemini, `CRON_SECRET`, Cloudflare, Instagram. Update Vercel, redeploy, then check Stripe and Supabase logs for misuse. |
+| Need to restore data | Supabase → Database → Backups | Pro keeps 7 days of daily backups (the free plan has none). Point-in-time recovery is a paid add-on. Restore to a new project first if you only need a few rows. |
+| Need to make someone an admin | Supabase → SQL editor | `update public.profiles set is_admin = true where username = '<name>';` Admin changes are logged (Settings → Admin → Admin log). |
+
