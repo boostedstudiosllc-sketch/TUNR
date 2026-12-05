@@ -33,4 +33,7 @@ jobs:
           batch="$(git log -1 --format=%cs)-$(git rev-parse --short HEAD)"
           psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -At -v items="$(cat data/found-meets/latest.json)" -v batch="$batch" <<'SQL'
           select public.import_found_meets((:'items'::jsonb) -> 'meets', :'batch');
+          select count(*) filter (where public.correct_found_meet(c ->> 'title', c ->> 'starts_local', c -> 'fields') > 0) as corrections_applied,
+                 count(*) as corrections_sent
+            from jsonb_array_elements(coalesce((:'items'::jsonb) -> 'corrections', '[]'::jsonb)) c;
           SQL

@@ -25,6 +25,29 @@ export function checkFoundMeets(data) {
     if (m.kind && !KINDS.includes(m.kind)) problems.push(`${at}: kind must be one of ${KINDS.join(", ")}.`);
     if (m.instagram && !/^@?[A-Za-z0-9._]{1,30}$/.test(m.instagram)) problems.push(`${at}: instagram must be a handle like @ga.meets.`);
   });
+  // Optional fixes to meets already waiting in the queue, applied after the
+  // load with correct_found_meet() (156): { title, starts_local, fields }.
+  if (data.corrections !== undefined) {
+    if (!Array.isArray(data.corrections)) problems.push('"corrections" must be a list.');
+    else {
+      if (data.corrections.length > 100) problems.push("More than 100 corrections in one file.");
+      data.corrections.forEach((c, i) => {
+        const at = `Correction ${i + 1} (${c?.title || "no title"})`;
+        if (typeof c?.title !== "string" || c.title.trim().length < 3) problems.push(`${at}: needs the queued meet's title.`);
+        if (!LOCAL.test(c?.starts_local || "")) problems.push(`${at}: starts_local must look like 2026-12-05T18:00.`);
+        const f = c?.fields;
+        const keys = f && typeof f === "object" && !Array.isArray(f) ? Object.keys(f) : null;
+        if (!keys || !keys.length) problems.push(`${at}: needs "fields" (location, city, ends_local, note or dismiss).`);
+        else {
+          const bad = keys.filter((k) => !["location", "city", "ends_local", "note", "dismiss"].includes(k));
+          if (bad.length) problems.push(`${at}: unknown field ${bad.join(", ")}.`);
+          if (f.ends_local && !LOCAL.test(f.ends_local)) problems.push(`${at}: ends_local must look like 2026-12-05T21:00.`);
+          if (f.dismiss !== undefined && typeof f.dismiss !== "boolean") problems.push(`${at}: dismiss must be true or false.`);
+          for (const k of ["location", "city", "note"]) if (f[k] !== undefined && (typeof f[k] !== "string" || f[k].length > 400)) problems.push(`${at}: ${k} must be text under 400 characters.`);
+        }
+      });
+    }
+  }
   return problems;
 }
 
@@ -42,5 +65,5 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop()
     console.error(problems.join("\n"));
     process.exit(1);
   }
-  console.log(`${file}: ${data.meets.length} meets, all fine.`);
+  console.log(`${file}: ${data.meets.length} meets${data.corrections?.length ? ` and ${data.corrections.length} corrections` : ""}, all fine.`);
 }
