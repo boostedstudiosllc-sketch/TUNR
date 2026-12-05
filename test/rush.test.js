@@ -215,3 +215,26 @@ test("the server replays the run and pays on its own distance, not the phone's",
   // Finishing twice is refused.
   assert.equal((await call({ run: RUN, moves: played.log })).body.error, "already");
 });
+
+test("a ⏱ grabbed in the very last moment keeps the run going (no time-out on the same step)", async () => {
+  const { newGame, step, STEP, seededRand, DEFAULT_RULES } = await import("../src/lib/rushEngine.js");
+  const g = newGame(seededRand(7), { ...DEFAULT_RULES, traffic: 0 });
+  g.objects = [];
+  g.timeLeft = STEP / 2; // runs out on this step
+  g.objects.push({ at: g.dist + 0.5, z: 0.02, lane: Math.round(g.laneX), kind: "clock" });
+  const ev = step(g, STEP);
+  assert.ok(ev.includes("pickup"), "the ⏱ is picked up");
+  assert.equal(g.over, false, "and the run carries on");
+  assert.ok(g.timeLeft > 0);
+});
+
+test("the 3D view never adds a light per pickup (that froze the game when one appeared or was grabbed)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../src/lib/rush3d.js", import.meta.url), "utf8");
+  const pickups = src.slice(src.indexOf("function pickupKit"), src.indexOf("function buildCactus"));
+  assert.ok(pickups.length > 0);
+  assert.doesNotMatch(pickups, /PointLight|SpotLight|DirectionalLight/, "no lights on pickups");
+  assert.match(src, /renderer\.compile\(scene, camera\)/, "shaders are prepared before the race");
+  const loop = readFileSync(new URL("../src/components/TunrRush.jsx", import.meta.url), "utf8");
+  assert.match(loop, /acc \+= Math\.min\(0\.1,/, "a slow frame catches up at most 0.1 s");
+});

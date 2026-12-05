@@ -1192,14 +1192,20 @@ function buildCone() {
   return g;
 }
 
+// One barrel look for every barrel (a texture each meant an upload, and a
+// stutter, every time one came into view).
+let barrelKit = null;
 function buildBarrel() {
-  const tex = canvasTexture(64, 128, (ctx, w, h) => {
-    ctx.fillStyle = "#ff6a00";
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "#f5f5f5";
-    for (const y of [0.22, 0.52]) ctx.fillRect(0, h * y, w, h * 0.14);
-  });
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.45, 1.05, 24), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }));
+  if (!barrelKit) {
+    const tex = canvasTexture(64, 128, (ctx, w, h) => {
+      ctx.fillStyle = "#ff6a00";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#f5f5f5";
+      for (const y of [0.22, 0.52]) ctx.fillRect(0, h * y, w, h * 0.14);
+    });
+    barrelKit = { geo: new THREE.CylinderGeometry(0.42, 0.45, 1.05, 24), mat: new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }) };
+  }
+  const m = new THREE.Mesh(barrelKit.geo, barrelKit.mat);
   m.position.y = 0.53;
   m.castShadow = true;
   const g = new THREE.Group();
@@ -1207,48 +1213,86 @@ function buildBarrel() {
   return g;
 }
 
-function buildPickup(kind, art) {
-  const g = new THREE.Group();
-  if (kind === "boost") {
-    let face = new THREE.MeshBasicMaterial({ color: 0x1d4ed8 });
-    if (art.boost) {
-      const tex = new THREE.Texture(art.boost);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      if (art.boost.complete) tex.needsUpdate = true;
-      else art.boost.addEventListener("load", () => (tex.needsUpdate = true));
-      face = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
-    }
-    const edge = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, emissive: 0x38bdf8, emissiveIntensity: 1.5, metalness: 0.6, roughness: 0.2 });
-    const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.12, 40).rotateX(Math.PI / 2), [edge, face, face]);
-    coin.position.y = 1.3;
-    g.add(coin);
-    const glow = new THREE.PointLight(0x38bdf8, 6, 7, 2);
-    glow.position.y = 1.3;
-    g.add(glow);
-    g.userData.spin = coin;
-  } else {
-    const tex = canvasTexture(128, 128, (ctx, w, h) => {
-      ctx.fillStyle = "#fde047";
-      ctx.beginPath();
-      ctx.arc(w / 2, h / 2, w / 2 - 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#111";
-      ctx.lineWidth = 7;
-      ctx.beginPath();
-      ctx.arc(w / 2, h / 2, w / 2 - 20, 0, Math.PI * 2);
-      ctx.moveTo(w / 2, h / 2);
-      ctx.lineTo(w / 2, 34);
-      ctx.moveTo(w / 2, h / 2);
-      ctx.lineTo(w / 2 + 24, h / 2 + 10);
-      ctx.stroke();
+// Pickups (⏱ and the Boosted badge) share their textures, materials and
+// shapes, and glow with an additive halo rather than a light of their own:
+// adding or removing a light makes three.js rebuild every material's shader,
+// which froze the game for a moment whenever a badge appeared or was grabbed
+// (and the catch-up after the freeze could put you into traffic).
+const pickupParts = new WeakMap(); // art → { boost, clock }
+function pickupKit(art) {
+  let kit = pickupParts.get(art);
+  if (kit) return kit;
+  const halo = (rgb) =>
+    new THREE.MeshBasicMaterial({
+      map: canvasTexture(64, 64, (ctx, w) => {
+        const grad = ctx.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+        grad.addColorStop(0, `rgba(${rgb},0.9)`);
+        grad.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, w);
+      }),
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
     });
-    const face = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
-    const edge = new THREE.MeshStandardMaterial({ color: 0xca8a04, emissive: 0xfacc15, emissiveIntensity: 0.6, metalness: 0.8, roughness: 0.25 });
-    const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.1, 32).rotateX(Math.PI / 2), [edge, face, face]);
-    coin.position.y = 1.1;
-    g.add(coin);
-    g.userData.spin = coin;
+  let boostFace = new THREE.MeshBasicMaterial({ color: 0x1d4ed8 });
+  if (art?.boost) {
+    const tex = new THREE.Texture(art.boost);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    if (art.boost.complete) tex.needsUpdate = true;
+    else art.boost.addEventListener("load", () => (tex.needsUpdate = true));
+    boostFace = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
   }
+  const clockTex = canvasTexture(128, 128, (ctx, w, h) => {
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, w / 2 - 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#111";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, w / 2 - 20, 0, Math.PI * 2);
+    ctx.moveTo(w / 2, h / 2);
+    ctx.lineTo(w / 2, 34);
+    ctx.moveTo(w / 2, h / 2);
+    ctx.lineTo(w / 2 + 24, h / 2 + 10);
+    ctx.stroke();
+  });
+  kit = {
+    boost: {
+      geo: new THREE.CylinderGeometry(0.75, 0.75, 0.12, 40).rotateX(Math.PI / 2),
+      mats: [new THREE.MeshStandardMaterial({ color: 0x1d4ed8, emissive: 0x38bdf8, emissiveIntensity: 1.8, metalness: 0.6, roughness: 0.2 }), boostFace, boostFace],
+      halo: halo("56,189,248"),
+      haloSize: 3.4,
+      y: 1.3,
+    },
+    clock: {
+      geo: new THREE.CylinderGeometry(0.55, 0.55, 0.1, 32).rotateX(Math.PI / 2),
+      mats: [new THREE.MeshStandardMaterial({ color: 0xca8a04, emissive: 0xfacc15, emissiveIntensity: 0.6, metalness: 0.8, roughness: 0.25 }), new THREE.MeshBasicMaterial({ map: clockTex, transparent: true }), null],
+      halo: halo("250,204,21"),
+      haloSize: 2,
+      y: 1.1,
+    },
+    haloGeo: new THREE.PlaneGeometry(1, 1),
+  };
+  kit.clock.mats[2] = kit.clock.mats[1];
+  pickupParts.set(art, kit);
+  return kit;
+}
+
+function buildPickup(kind, art) {
+  const kit = pickupKit(art || {});
+  const k = kind === "boost" ? kit.boost : kit.clock;
+  const g = new THREE.Group();
+  const coin = new THREE.Mesh(k.geo, k.mats);
+  coin.position.y = k.y;
+  g.add(coin);
+  const halo = new THREE.Mesh(kit.haloGeo, k.halo);
+  halo.scale.setScalar(k.haloSize);
+  halo.position.set(0, k.y, -0.08);
+  halo.renderOrder = -1;
+  g.add(halo);
+  g.userData.spin = coin;
   return g;
 }
 
@@ -1899,6 +1943,26 @@ export function createRush3D(glCanvas, hudCanvas, W, H, me, art = {}, opts = {})
     scene.add(m);
     meshes.set(o, m);
     return m;
+  }
+
+  // Before the race: show one of everything (and the boost flames) once and
+  // compile their shaders now, so nothing has to be built mid-race.
+  {
+    const samples = [buildCar({ color: "#888888", body: "sedan" }), buildCone(), buildBarrel(), buildPickup("clock", art), buildPickup("boost", art)];
+    samples.forEach((m, i) => {
+      m.position.set(0, -50, -10 - i * 3);
+      scene.add(m);
+    });
+    flames.forEach((f) => (f.visible = true));
+    boostLight.intensity = 1;
+    try {
+      renderer.compile(scene, camera);
+    } catch (e) {
+      // quiet: warming up is only a speed-up; the race draws the same either way
+    }
+    samples.forEach((m) => scene.remove(m));
+    flames.forEach((f) => (f.visible = false));
+    boostLight.intensity = 0;
   }
 
   const hud = hudCanvas.getContext("2d");

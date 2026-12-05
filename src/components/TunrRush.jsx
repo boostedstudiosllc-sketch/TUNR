@@ -852,7 +852,10 @@ function Game({ look, plate, rules, difficulty, forPoints, onStarted, ghostRun, 
     const frame = (now) => {
       // Fixed steps, so the server's replay matches exactly. A long pause
       // (like switching apps) doesn't fast-forward the game.
-      acc += Math.min(0.25, (now - last) / 1000);
+      // After a slow frame, catch up at most 0.1 s (6 steps), so a hiccup
+      // never moves the car further than you could react to. The clock runs
+      // on game time, so a skipped moment costs no time.
+      acc += Math.min(0.1, (now - last) / 1000);
       last = now;
       const events = [];
       while (acc >= STEP && !g.over) {
