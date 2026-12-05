@@ -4,10 +4,12 @@
 
 import { FLYER_SCHEMA, SYSTEM_PROMPT, buildUserText } from "./flyer.js";
 
-// "gemini-flash-latest" follows Google's current Flash model; the pinned
-// names are fallbacks if an alias isn't available to the key.
-export const DEFAULT_MODEL = "gemini-flash-latest";
-export const FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+// TUNR stays on Gemini's free tier (the owner's call, Dec 2026), so it asks
+// for a Flash model that has one first. "gemini-flash-latest" (Google's
+// newest Flash, which may be paid-only) is only a last resort, for when the
+// pinned ones are retired. GEMINI_MODEL in Vercel overrides the first choice.
+export const DEFAULT_MODEL = "gemini-2.5-flash";
+export const FALLBACK_MODELS = ["gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-flash-latest"];
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 
 // JSON Schema (with anyOf [x, null]) -> Gemini responseSchema (nullable).
