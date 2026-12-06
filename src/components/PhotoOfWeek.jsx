@@ -44,7 +44,7 @@ export default function PhotoOfWeek({ user, onToast, onNeedAccount }) {
           </span>
         )}
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", fontSize: 11, fontWeight: 900, letterSpacing: 1.5, color: "#FACC15" }}>📸 PHOTO OF THE WEEK</span>
+          <span style={{ display: "block", fontSize: 11, fontWeight: 900, letterSpacing: 1.5, color: "var(--a-facc15)" }}>📸 PHOTO OF THE WEEK</span>
           {winner ? (
             <>
               <span style={{ display: "block", fontSize: 16, fontWeight: 900, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>@{winner.username}</span>
