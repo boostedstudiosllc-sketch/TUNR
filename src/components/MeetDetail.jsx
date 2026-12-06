@@ -162,7 +162,7 @@ export default function MeetDetail({
               background: "linear-gradient(0deg, var(--n-0f0f0f) 0%, transparent 60%)",
             }}
           />
-          <button
+          <button aria-label="Close"
             className="close-btn"
             onClick={onClose}
             style={{
@@ -322,6 +322,7 @@ export default function MeetDetail({
                 marginTop: 12,
                 borderRadius: 8,
                 overflow: "hidden",
+                position: "relative",
                 height: 160,
                 border: "1px solid var(--n-222222)",
               }}
@@ -333,6 +334,11 @@ export default function MeetDetail({
                 style={{ display: "block", objectFit: "cover", width: "100%", height: 160 }}
                 src={`https://api.mapbox.com/styles/v1/mapbox/${activeTheme() === "light" ? "light" : "dark"}-v11/static/pin-l+FF4500(${event.lng},${event.lat})/${event.lng},${event.lat},13,0/400x160@2x?access_token=${MAPBOX_TOKEN}`}
               />
+              {/* Mapbox's terms: static maps credit Mapbox and OpenStreetMap. */}
+              <div style={{ position: "absolute", right: 0, bottom: 0, padding: "1px 6px", fontSize: 9.5, fontFamily: "'Barlow', sans-serif", background: "rgba(var(--ink),0.75)", color: "var(--n-333333)", borderTopLeftRadius: 6 }}>
+                © <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noreferrer" style={{ color: "var(--n-333333)" }}>Mapbox</a> ©{" "}
+                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" style={{ color: "var(--n-333333)" }}>OpenStreetMap</a>
+              </div>
             </div>
           )}
 

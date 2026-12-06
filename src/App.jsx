@@ -1287,7 +1287,7 @@ export default function App() {
               }}
             />
             {search && (
-              <button
+              <button aria-label="Close"
                 onClick={() => setSearch("")}
                 style={{
                   position: "absolute",
@@ -2144,7 +2144,6 @@ function EmptyState({ title, sub }) {
 function GlobalStyles() {
   return (
     <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
       * { box-sizing: border-box; margin: 0; padding: 0; }
       ::-webkit-scrollbar { width: 0; height: 0; }
       @media (max-width: 379px) { .hide-narrow { display: none; } }
@@ -2165,6 +2164,9 @@ function GlobalStyles() {
       .tab-item { transition: all 0.2s ease; cursor: pointer; background: transparent; border: none; }
       .close-btn { transition: opacity 0.2s; cursor: pointer; }
       .close-btn:hover { opacity: 0.7; }
+      /* Keyboard users can see where they are (fields set outline: none inline for taps). */
+      :focus-visible { outline: 2px solid #3cabfd !important; outline-offset: 2px; }
+      input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offset: 0; }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
       }

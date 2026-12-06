@@ -10,8 +10,8 @@
 
 const SHELL = "tunr-shell-v3";
 const ASSETS = "tunr-assets-v1";
-const FONTS = "tunr-fonts-v1";
-const KEEP = [SHELL, ASSETS, FONTS];
+// Fonts ship with the app (/assets/), so the old Google Fonts cache is cleared.
+const KEEP = [SHELL, ASSETS];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -105,23 +105,6 @@ self.addEventListener("fetch", (event) => {
       )
     );
     return;
-  }
-
-  // Google Fonts: the saved copy straight away, refreshed in the background.
-  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
-    event.respondWith(
-      caches.open(FONTS).then((cache) =>
-        cache.match(request, { ignoreVary: true }).then((hit) => {
-          const fresh = fetch(request)
-            .then((response) => {
-              if (response.ok || response.type === "opaque") cache.put(request, response.clone());
-              return response;
-            })
-            .catch(() => hit || Response.error());
-          return hit || fresh;
-        })
-      )
-    );
   }
 });
 

@@ -81,6 +81,16 @@ export function lightFor(h) {
   return hex(tint.map((d) => to + d));
 }
 
+// Dim greys used for small text (dates, hints, "done" states). As drawn they
+// fail the WCAG AA contrast minimum (4.5:1) on the dark page and on white,
+// so both themes get a readable value that's still dimmer than #888.
+export const TEXT_GREYS = {
+  "555555": { dark: "#7f7f7f", light: "#6b6b6b" },
+  "666666": { dark: "#848484", light: "#666666" },
+};
+const darkFor = (h) => TEXT_GREYS[h]?.dark || `#${h}`;
+const lightValue = (h) => TEXT_GREYS[h]?.light || lightFor(h);
+
 // Walks the AST, keeping each node's parents.
 function walk(node, parents, visit) {
   if (!node || typeof node.type !== "string") return;
@@ -165,13 +175,13 @@ const css = `/* Made by scripts/theme-colors.mjs (npm run theme). Don't edit by 
 :root {
   --ink: 255, 255, 255;
   --base: 10, 10, 10;
-${list.map((h) => `  --n-${h}: #${h};`).join("\n")}
+${list.map((h) => `  --n-${h}: ${darkFor(h)};`).join("\n")}
 ${alist.map((h) => `  --a-${h}: #${h};`).join("\n")}
 }
 :root[data-theme="light"] {
   --ink: 15, 23, 42;
   --base: 244, 244, 244;
-${list.map((h) => `  --n-${h}: ${lightFor(h)};`).join("\n")}
+${list.map((h) => `  --n-${h}: ${lightValue(h)};`).join("\n")}
 ${alist.map((h) => `  --a-${h}: ${darkTextFor(h)};`).join("\n")}
 }
 `;

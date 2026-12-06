@@ -215,7 +215,7 @@ export default function SubmitMeet({ onClose, onSubmit, user }) {
             <div style={{ fontSize: 28, fontWeight: 900 }}>POST A MEET</div>
             <div style={{ fontSize: 12, color: "var(--n-555555)", letterSpacing: 1 }}>STEP {step} OF 2</div>
           </div>
-          <button
+          <button aria-label="Close"
             className="close-btn"
             onClick={onClose}
             style={{
@@ -452,7 +452,7 @@ export default function SubmitMeet({ onClose, onSubmit, user }) {
                         border: "1px solid var(--n-2a2a2a)",
                       }}
                     />
-                    <button
+                    <button aria-label="Close"
                       className="action-btn"
                       onClick={() => setFlyerUrl("")}
                       style={{

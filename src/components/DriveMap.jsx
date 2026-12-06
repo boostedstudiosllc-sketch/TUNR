@@ -31,7 +31,7 @@ function StreetMap({ gl, routes, car, height, many }) {
   const ready = useRef(false);
 
   useEffect(() => {
-    map.current = new gl.Map({ container: box.current, style: "mapbox://styles/mapbox/dark-v11", center: [-84.39, 33.75], zoom: 10, attributionControl: false, interactive: true });
+    map.current = new gl.Map({ container: box.current, style: "mapbox://styles/mapbox/dark-v11", center: [-84.39, 33.75], zoom: 10, interactive: true, performanceMetricsCollection: false });
     map.current.on("load", () => {
       ready.current = true;
       draw();

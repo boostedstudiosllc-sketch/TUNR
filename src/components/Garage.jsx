@@ -544,7 +544,7 @@ export default function Garage({ user, onToast }) {
                     border: "1px solid var(--n-2a2a2a)",
                   }}
                 />
-                <button
+                <button aria-label="Close"
                   className="action-btn"
                   onClick={() => setEditing((d) => ({ ...d, photoUrl: "" }))}
                   style={{

@@ -80,7 +80,7 @@ export default function HostProfile({
             position: "relative",
           }}
         >
-          <button
+          <button aria-label="Close"
             className="close-btn"
             onClick={onClose}
             style={{

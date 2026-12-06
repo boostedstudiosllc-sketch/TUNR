@@ -6,7 +6,7 @@ TUNR is made by Boosted Studios LLC (boostedstudiosllc@gmail.com), based in Geor
 
 ## Find meets
 
-- [Car meets in Georgia](https://tunr-gules.vercel.app/meets): every upcoming public meet, soonest first, with date, time, place and host. Updated live.
+- [Car meets in Georgia](https://tunr-gules.vercel.app/meets): the upcoming public meets listed on TUNR, soonest first, with date, time, place and host. Updated live.
 - City pages: https://tunr-gules.vercel.app/meets/<city>, for example [Atlanta](https://tunr-gules.vercel.app/meets/atlanta).
 - Each meet has its own page at https://tunr-gules.vercel.app/m/<slug> with schema.org Event data (date, place, cancelled or on).
 - [Sitemap](https://tunr-gules.vercel.app/sitemap.xml)

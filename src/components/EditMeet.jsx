@@ -132,7 +132,7 @@ export default function EditMeet({ event, user, onClose, onSaved, onToast, onCoh
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
           <div style={{ fontSize: 24, fontWeight: 900 }}>{event.submittedByUser ? "EDIT YOUR MEET" : "EDIT MEET"}</div>
-          <button
+          <button aria-label="Close"
             className="close-btn"
             onClick={onClose}
             style={{

@@ -2,6 +2,18 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import TUNR from "./App.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
+// Fonts are served with the app, not from Google, so opening TUNR doesn't
+// send members' network addresses to Google Fonts (and they work offline).
+import "@fontsource/barlow-condensed/400.css";
+import "@fontsource/barlow-condensed/600.css";
+import "@fontsource/barlow-condensed/700.css";
+import "@fontsource/barlow-condensed/800.css";
+import "@fontsource/barlow-condensed/900.css";
+import "@fontsource/barlow/400.css";
+import "@fontsource/barlow/500.css";
+import "@fontsource/barlow/600.css";
+import "@fontsource/space-mono/400.css";
+import "@fontsource/space-mono/700.css";
 import "./theme.css";
 import "./lib/theme.js";
 

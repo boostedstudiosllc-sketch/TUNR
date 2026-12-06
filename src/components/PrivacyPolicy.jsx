@@ -37,10 +37,10 @@ export default function PrivacyPolicy({ onClose }) {
           <div>
             <div style={{ fontSize: 26, fontWeight: 900, letterSpacing: 0.5 }}>PRIVACY POLICY</div>
             <div style={{ fontSize: 11, color: "var(--n-555555)", letterSpacing: 1.5, marginTop: 2 }}>
-              LAST UPDATED NOVEMBER 2026
+              LAST UPDATED DECEMBER 2026
             </div>
           </div>
-          <button
+          <button aria-label="Close"
             className="close-btn"
             onClick={onClose}
             style={{
@@ -202,6 +202,18 @@ export default function PrivacyPolicy({ onClose }) {
           We don't sell your data, and we don't share it for advertising.
         </div>
 
+        <div style={heading}>COOKIES AND STORAGE ON YOUR DEVICE</div>
+        <div style={body}>
+          TUNR doesn't use advertising or tracking cookies, so there's nothing to opt in to. It
+          saves only what the app needs on your phone or browser: that you're signed in, your
+          settings (like light or dark mode and the tab you were on), game saves, "where I parked",
+          a custom alert sound, and a copy of the app so it opens fast and works with a weak
+          signal. Clearing your browser's data for TUNR, or deleting the app, removes it. Our
+          fonts are served by us, not Google. Mapbox keeps the map-load ID described below.
+          Stripe's checkout page and "Continue with Google" are run by those companies and may
+          set their own cookies on their own pages.
+        </div>
+
         <div style={heading}>WHAT'S PUBLIC</div>
         <div style={body}>
           Your username, your profile, the cars in your garage (and how you've styled them in your 3D
@@ -238,7 +250,9 @@ export default function PrivacyPolicy({ onClose }) {
         <div style={body}>
           <strong>Supabase</strong> stores the database, accounts and uploaded photos.{" "}
           <strong>Vercel</strong> hosts and serves the app. <strong>Mapbox</strong> renders maps —
-          when a map loads, Mapbox receives the coordinates of the area being displayed.{" "}
+          when a map loads, Mapbox receives the area being displayed and your network address, and
+          keeps a random ID on your device so it can count map loads (it bills us by them). We've
+          turned off its optional performance reports.{" "}
           <strong>Google</strong> handles sign-in if you choose "Continue with Google".{" "}
           <strong>Google</strong> also reads a flyer when you post a meet from one: the flyer image and
           any caption you paste are sent to its Gemini AI to pick out the details. On the free tier

@@ -439,7 +439,7 @@ function MapboxConvoy({ gl, members }) {
   const [follow, setFollow] = useState(false);
 
   useEffect(() => {
-    map.current = new gl.Map({ container: box.current, style: "mapbox://styles/mapbox/dark-v11", center: [-84.39, 33.75], zoom: 11, attributionControl: false });
+    map.current = new gl.Map({ container: box.current, style: "mapbox://styles/mapbox/dark-v11", center: [-84.39, 33.75], zoom: 11, performanceMetricsCollection: false });
     const all = markers.current;
     return () => {
       all.forEach((m) => m.remove());

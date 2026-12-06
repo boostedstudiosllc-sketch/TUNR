@@ -23,6 +23,8 @@ export default function MapView({ events, onSelect, spots = [], onSelectSpot, li
         style: `mapbox://styles/mapbox/${activeTheme() === "light" ? "light" : "dark"}-v11`,
         center: [-84.39, 33.85],
         zoom: 8.6,
+        // Mapbox counts map loads (needed for its billing); its extra speed reports stay off.
+        performanceMetricsCollection: false,
       });
       mapRef.current = map;
     }

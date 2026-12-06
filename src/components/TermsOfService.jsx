@@ -74,7 +74,7 @@ export default function TermsOfService({ onAccept, onClose, onDecline = null, re
             </div>
           </div>
           {readOnly && (
-            <button
+            <button aria-label="Close"
               className="close-btn"
               onClick={onClose}
               style={{
