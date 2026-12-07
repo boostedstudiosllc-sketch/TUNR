@@ -11,6 +11,14 @@ select tests.user('boss', true, true);
 insert into public.point_ledger (user_id, delta, reason, note) values (tests.id('ana'), 100, 'admin_adjust', 'test');
 
 -- ---------- scratch cards ----------
+-- 160 put them away for now; anyone asking is told they're off.
+select tests.eq((select scratch_on from public.points_settings), false, '160: scratch cards are off for now');
+select tests.login(tests.id('ana'));
+select tests.eq((public.scratch_shop())->>'on', 'false', 'the shop says they''re off, so Perks hides them');
+select tests.eq((public.buy_scratch('turbo'))->>'status', 'off', 'and nobody can play one');
+select tests.logout();
+-- The rest plays with them switched back on.
+update public.points_settings set scratch_on = true;
 select tests.login(tests.id('ana'));
 select tests.eq((select count(*) from public.scratch_cards)::int, 0, 'players can''t read the odds table');
 select tests.eq(jsonb_array_length((public.scratch_shop())->'cards'), 3, 'the shop lists three cards');

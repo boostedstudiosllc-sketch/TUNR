@@ -1331,7 +1331,7 @@ export function PurchasesAdmin({ onToast }) {
             <Field name="TUNR TUESDAYS WIN">
               <input style={field} inputMode="numeric" maxLength={2} value={rates.taco_points ?? 5} onChange={(e) => setRates((r) => ({ ...r, taco_points: e.target.value.replace(/\D/g, "") }))} />
             </Field>
-            <Field name="SCRATCH CARDS">
+            <Field name="SCRATCH CARDS (OFF HIDES THEM)">
               <button type="button" aria-pressed={rates.scratch_on !== false} onClick={() => setRates((r) => ({ ...r, scratch_on: r.scratch_on === false }))} style={{ ...field, cursor: "pointer", fontWeight: 800, color: rates.scratch_on !== false ? "#10B981" : "var(--a-f87171)" }}>
                 {rates.scratch_on !== false ? "ON" : "OFF"}
               </button>

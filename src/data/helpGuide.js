@@ -19,7 +19,7 @@ THE TABS (bottom of the screen)
 - Map: meets on a map, filtered by time (on now, next 2 hours, tonight, or a custom range), with ⚡ public linkups on now or soon (on by default) and optional photo-spot pins.
 - Community: Linkups, Forums, Clubs and Parts (the parts marketplace).
 - My Meets: meets you RSVP'd to.
-- Perks: points, rewards, partner discounts, the Arcade (games), TUNR Tuesdays, scratch cards and the merch shop.
+- Perks: points, rewards, partner discounts, the Arcade (games), TUNR Tuesdays and the merch shop.
 - Profile: your garage, meets, posts and clubs. Settings are behind the ⚙️ on your profile.
 - Top bar: ☀️/🌙 switches light and dark mode (Settings → Theme also has Auto, which follows your phone), P is "where I parked", 📋 is your checklist of points to claim, 🔔 is your alerts inbox, + POST MEET posts a meet.
 
@@ -89,7 +89,7 @@ POINTS AND REWARDS (Perks tab)
 - Seasons: Winter (Dec–Feb), Spring (Mar–May), Summer (Jun–Aug), Fall (Sep–Nov). The season leaderboard (Perks → the 🏆 season card, or the leaderboard's 🏆 SEASON tab) ranks members by meets checked in at that season. Whoever is #1 when it ends wins the prize shown there (ties for first all win). Check-ins only count when you're actually at the meet. A check-in too far from your last one to have driven there in the time (a faked location) isn't counted, and admins review those before a season's prize is paid.
 - Comeback bonus: if you've been away a while you may get an alert with bonus points to claim within 48 hours. Turn these off in Settings → Alerts → Comeback rewards.
 - Lost your Daily Pit Stop streak? The Pit Stop card offers to bring it back (for a streak that ended in the last 7 days): TUNR+ members get 1 free restore a month, and anyone can restore with points (50 points by default, once a week). The card shows which you have, when your next free one is back, and your points. While your streak is going it shows whether your free restore is ready.
-- Spend points on rewards, scratch cards, TUNR Rush scenery and stickers. One free scratch card a week.
+- Spend points on rewards, TUNR Rush scenery and stickers.
 - Points have no cash value, can't be sold or transferred, and can be changed or removed for cheating.
 
 TUNR+ MEMBERSHIP

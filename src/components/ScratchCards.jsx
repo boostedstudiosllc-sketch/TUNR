@@ -19,6 +19,19 @@ const look = (id) => LOOKS[id] || { from: "var(--n-374151)", to: "var(--n-9ca3af
 
 export default function ScratchCards({ user, onNeedAccount, onToast }) {
   const [open, setOpen] = useState(false);
+  // Hidden entirely while an admin has scratch cards OFF (Settings → Admin →
+  // Rewards; 160 turned them off for now).
+  const [on, setOn] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    loadScratchShop()
+      .then((s) => alive && setOn(s?.on !== false))
+      .catch(() => alive && setOn(true)); // quiet: the card stays, and opening it shows why it couldn't load
+    return () => {
+      alive = false;
+    };
+  }, []);
+  if (!on) return null;
   return (
     <>
       <button
