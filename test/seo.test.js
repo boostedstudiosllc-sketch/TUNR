@@ -105,3 +105,12 @@ test("injectPage swaps the tags and the readable text", () => {
   assert.ok(!html.includes("</script>\"}"), "JSON can't close its script tag");
   assert.equal(escapeHtml('"<'), "&quot;&lt;");
 });
+
+test("meet pages and /meets say who makes TUNR, and don't claim to list every meet", () => {
+  const page = meetBody(meet(), { origin, now });
+  assert.ok(page.includes("TUNR by Boosted Studios"));
+  assert.ok(page.includes(">All Georgia car meets on TUNR<"));
+  const all = meetsPage([meet()], { origin, now, city: "alpharetta" });
+  assert.ok(all.body.includes("TUNR by Boosted Studios"));
+  assert.ok(!/All car meets in Georgia/.test(all.body + page));
+});

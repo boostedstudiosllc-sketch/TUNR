@@ -149,3 +149,8 @@ test("Help ratings count a topic worked out on the phone, never the words", asyn
   const sql = readFileSync(new URL("../supabase/migrations/140_help_ratings.sql", import.meta.url), "utf8");
   for (const t of HELP_TOPICS) assert.ok(sql.includes(`'${t}'`), `the database knows the topic ${t}`);
 });
+
+test("Help knows who makes TUNR, by the company name the terms use", async () => {
+  const { LEGAL_ENTITY } = await import("../src/lib/contact.js");
+  assert.ok(SYSTEM.includes(`made by Boosted Studios (${LEGAL_ENTITY})`));
+});
