@@ -72,17 +72,20 @@ export default function Sheet({ onClose, children, zIndex = 260, label, portal =
           animation: "slideUp 0.25s ease",
           color: "var(--n-f0f0f0)",
           transform: drag ? `translateY(${drag}px)` : undefined,
+          // Pulled up, the sheet's own colour carries on below it (no band of backdrop).
+          boxShadow: "0 60px 0 0 var(--n-0f0f0f)",
           transition: drag == null ? "transform 0.28s cubic-bezier(.2,.9,.3,1.2)" : "none",
         }}
       >
-        <div style={{ position: "relative", display: "flex", justifyContent: "flex-end", marginBottom: -8 }}>
+        {/* Stays put while the sheet scrolls, so the grab bar and ✕ are always there. */}
+        <div style={{ position: "sticky", top: -6, zIndex: 1, display: "flex", justifyContent: "flex-end", marginBottom: -8 }}>
           {/* Grab bar: drag down to close. */}
           <div
             {...grab}
             aria-hidden="true"
             style={{ position: "absolute", left: "50%", top: -12, transform: "translateX(-50%)", width: 120, height: 34, display: "flex", justifyContent: "center", paddingTop: 4, touchAction: "none", cursor: "grab" }}
           >
-            <span style={{ width: 40, height: 5, borderRadius: 3, background: "var(--n-333333)" }} />
+            <span style={{ width: 40, height: 5, borderRadius: 3, background: "var(--n-444444)" }} />
           </div>
           <button onClick={onClose} aria-label="Close" style={closeButton}>
             ✕

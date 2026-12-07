@@ -2165,7 +2165,7 @@ function GlobalStyles() {
       .icon-swap { display: inline-block; animation: iconSwap 0.35s ease; }
       /* Revealed through a mask, top to bottom. */
       @keyframes maskReveal { from{clip-path:inset(0 0 100% 0);transform:translateY(6px)} to{clip-path:inset(0 0 0 0);transform:none} }
-      .reveal { animation: maskReveal 0.45s cubic-bezier(.2,.7,.2,1) both; }
+      .reveal { animation: maskReveal 0.45s cubic-bezier(.2,.7,.2,1) backwards; } /* no clip left behind */
       .meet-card { transition: transform 0.18s ease, box-shadow 0.18s ease; cursor: pointer; }
       .meet-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0, 128, 240,0.18); }
       .filter-pill { transition: all 0.2s ease; cursor: pointer; border: none; }

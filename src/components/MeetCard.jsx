@@ -23,7 +23,7 @@ export default function MeetCard({ event, rsvp, onOpen, onRsvp, onOpenHost, now,
         borderRadius: 10,
         overflow: "hidden",
         border: "1px solid var(--n-1e1e1e)",
-        animation: `fadeSlideUp 0.4s ease ${Math.min(index * 0.05, 0.4)}s both`,
+        animation: `fadeSlideUp 0.4s ease ${Math.min(index * 0.05, 0.4)}s backwards`, // backwards: once in, the card's own transform (press, hover) works
       }}
     >
       <div
