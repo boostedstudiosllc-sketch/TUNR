@@ -154,3 +154,9 @@ test("Help knows who makes TUNR, by the company name the terms use", async () =>
   const { LEGAL_ENTITY } = await import("../src/lib/contact.js");
   assert.ok(SYSTEM.includes(`made by Boosted Studios (${LEGAL_ENTITY})`));
 });
+
+test("Help doesn't send members to hidden features: scratch cards are off (160), Last Light pays no points (159)", () => {
+  assert.doesNotMatch(HELP_GUIDE, /scratch/i, "scratch cards are hidden from Perks while they're off");
+  assert.match(HELP_GUIDE, /TUNR Rush and Guess the Car \(these two earn points/);
+  assert.match(HELP_GUIDE, /Last Light[^\n]*just for fun: no points/i);
+});
