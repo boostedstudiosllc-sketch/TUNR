@@ -1,10 +1,39 @@
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 // A panel that slides up from the bottom, like the meet and profile sheets.
 // portal: draw it at the top level of the page instead of where it's opened,
 // for panels opened from the sticky header (the alerts bell), which would
 // otherwise sit under the tab bar.
+//
+// Drag the grab bar down to close it; pulled up past the top it stretches a
+// little and springs back (rubber band), so the edge feels real.
+export const CLOSE_AT = 110; // px dragged down that closes the sheet
+export const rubber = (dy) => (dy >= 0 ? dy : -28 * (1 - Math.exp(dy / 60)));
+
 export default function Sheet({ onClose, children, zIndex = 260, label, portal = false }) {
+  const [drag, setDrag] = useState(null); // px, while a finger is on the grab bar
+  const start = useRef(null);
+  const grab = {
+    onPointerDown: (e) => {
+      start.current = e.clientY;
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      setDrag(0);
+    },
+    onPointerMove: (e) => {
+      if (start.current != null) setDrag(rubber(e.clientY - start.current));
+    },
+    onPointerUp: () => {
+      const closing = start.current != null && drag > CLOSE_AT;
+      start.current = null;
+      setDrag(null);
+      if (closing) onClose?.();
+    },
+    onPointerCancel: () => {
+      start.current = null;
+      setDrag(null);
+    },
+  };
   const panel = (
     <div
       onClick={onClose}
@@ -17,6 +46,10 @@ export default function Sheet({ onClose, children, zIndex = 260, label, portal =
         left: "50%",
         transform: "translateX(-50%)",
         background: "rgba(0,0,0,0.88)",
+        // Stage the focus: the page behind fades and softens as the sheet arrives.
+        backdropFilter: "blur(3px)",
+        WebkitBackdropFilter: "blur(3px)",
+        animation: "fadeIn 0.2s ease",
         zIndex,
         display: "flex",
         alignItems: "flex-end",
@@ -38,9 +71,19 @@ export default function Sheet({ onClose, children, zIndex = 260, label, portal =
           padding: "18px 20px calc(28px + env(safe-area-inset-bottom))",
           animation: "slideUp 0.25s ease",
           color: "var(--n-f0f0f0)",
+          transform: drag ? `translateY(${drag}px)` : undefined,
+          transition: drag == null ? "transform 0.28s cubic-bezier(.2,.9,.3,1.2)" : "none",
         }}
       >
-        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: -8 }}>
+        <div style={{ position: "relative", display: "flex", justifyContent: "flex-end", marginBottom: -8 }}>
+          {/* Grab bar: drag down to close. */}
+          <div
+            {...grab}
+            aria-hidden="true"
+            style={{ position: "absolute", left: "50%", top: -12, transform: "translateX(-50%)", width: 120, height: 34, display: "flex", justifyContent: "center", paddingTop: 4, touchAction: "none", cursor: "grab" }}
+          >
+            <span style={{ width: 40, height: 5, borderRadius: 3, background: "var(--n-333333)" }} />
+          </div>
           <button onClick={onClose} aria-label="Close" style={closeButton}>
             ✕
           </button>
@@ -57,8 +100,8 @@ const closeButton = {
   border: "1px solid var(--n-2a2a2a)",
   color: "var(--n-ffffff)",
   borderRadius: "50%",
-  width: 32,
-  height: 32,
+  width: 40,
+  height: 40,
   fontSize: 15,
   cursor: "pointer",
 };

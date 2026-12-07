@@ -343,7 +343,7 @@ function End({ mode, game, stop, flash, onPractice, onHome, busy }) {
   // Why it ended: out of answers, out of misses, or parked by choice.
   const why = game.answers.length >= MAX_ANSWERS ? `${MAX_ANSWERS} answers, you're parked.` : (game.misses || 0) >= MAX_MISSES ? `${MAX_MISSES} misses, you're parked.` : "";
   return (
-    <div style={{ marginTop: 12 }}>
+    <div className="reveal" style={{ marginTop: 12 }}>
       {flash && (
         <div role="status" style={{ fontSize: 16, fontWeight: 900, color: flash.color }}>
           {flash.text}
@@ -364,8 +364,8 @@ function End({ mode, game, stop, flash, onPractice, onHome, busy }) {
         <div style={{ marginTop: 10 }}>
           <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: 1.5, color: "#FDBA74" }}>RARE ONES YOU COULD HAVE SAID</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
-            {game.end.missed.map((a) => (
-              <span key={a.key} style={{ padding: "4px 9px", borderRadius: 999, background: "rgba(255,255,255,0.06)", fontSize: 13.5, fontWeight: 700 }}>
+            {game.end.missed.map((a, i) => (
+              <span key={a.key} className="reveal" style={{ animationDelay: `${0.25 + i * 0.07}s`, padding: "4px 9px", borderRadius: 999, background: "rgba(255,255,255,0.06)", fontSize: 13.5, fontWeight: 700 }}>
                 {a.name} <span style={{ color: TIERS[a.tier]?.color, fontSize: 12 }}>{answerLine(a)}</span>
               </span>
             ))}

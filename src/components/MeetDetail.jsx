@@ -16,6 +16,7 @@ import { ShowcaseBanner } from "./MeetStyle.jsx";
 import IssueFlag from "./IssueFlag.jsx";
 import { track, loadGoingHistory } from "../lib/store.js";
 import GoingTicker from "./GoingTicker.jsx";
+import usePop from "./usePop.js";
 import MeetWeather from "./MeetWeather.jsx";
 import { directionsUrl, wazeUrl } from "../lib/geo.js";
 import { openParked } from "../lib/parking.js";
@@ -732,6 +733,7 @@ function Flyer({ url, title }) {
 
 // Stays at the bottom of the meet while you scroll: your answer, and the way there.
 function ActionBar({ rsvp, onRsvp, goingAs, onGoingAs, directions, cancelled }) {
+  const pop = usePop(rsvp);
   const options = [
     { id: "going", label: "GOING", on: "✓ GOING", color: "#0080F0", fill: true },
     { id: "interested", label: "MAYBE", on: "★ MAYBE", color: "var(--a-3cabfd)" },
@@ -790,7 +792,7 @@ function ActionBar({ rsvp, onRsvp, goingAs, onGoingAs, directions, cancelled }) 
           return (
             <button
               key={o.id}
-              className="action-btn"
+              className={`action-btn${active ? pop : ""}`}
               aria-pressed={active}
               onClick={() => onRsvp(o.id)}
               style={{

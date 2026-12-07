@@ -2156,12 +2156,25 @@ function GlobalStyles() {
       @keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(14px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
       @keyframes fadeIn { from{opacity:0} to{opacity:1} }
       @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+      /* Pulse to confirm (usePop): a quick swell and a ring when an answer sticks. */
+      @keyframes tunrPop { 0%{transform:scale(1)} 35%{transform:scale(1.06)} 100%{transform:scale(1)} }
+      @keyframes tunrRing { from{box-shadow:0 0 0 0 rgba(0,128,240,0.55)} to{box-shadow:0 0 0 12px rgba(0,128,240,0)} }
+      .pop { animation: tunrPop 0.32s cubic-bezier(.2,.8,.3,1.4), tunrRing 0.6s ease-out; }
+      /* Icons that swap (sun/moon) crossfade through a blur instead of jumping. */
+      @keyframes iconSwap { from{opacity:0;filter:blur(6px);transform:scale(.6) rotate(-40deg)} to{opacity:1;filter:blur(0);transform:none} }
+      .icon-swap { display: inline-block; animation: iconSwap 0.35s ease; }
+      /* Revealed through a mask, top to bottom. */
+      @keyframes maskReveal { from{clip-path:inset(0 0 100% 0);transform:translateY(6px)} to{clip-path:inset(0 0 0 0);transform:none} }
+      .reveal { animation: maskReveal 0.45s cubic-bezier(.2,.7,.2,1) both; }
       .meet-card { transition: transform 0.18s ease, box-shadow 0.18s ease; cursor: pointer; }
       .meet-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0, 128, 240,0.18); }
       .filter-pill { transition: all 0.2s ease; cursor: pointer; border: none; }
       .action-btn { transition: all 0.18s ease; cursor: pointer; border: none; }
       .action-btn:hover { opacity: 0.85; }
       .tab-item { transition: all 0.2s ease; cursor: pointer; background: transparent; border: none; }
+      /* A press shows the moment a finger lands, before anything loads. */
+      .action-btn:active, .filter-pill:active, .tab-item:active { transform: scale(0.96); }
+      .meet-card:active { transform: scale(0.985); }
       .close-btn { transition: opacity 0.2s; cursor: pointer; }
       .close-btn:hover { opacity: 0.7; }
       /* Keyboard users can see where they are (fields set outline: none inline for taps). */

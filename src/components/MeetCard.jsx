@@ -1,3 +1,4 @@
+import usePop from "./usePop.js";
 import { VIBES } from "../data/events.js";
 import ProfileBadge from "./Badge.jsx";
 import { displayDate, displayTime, startsInLabel, isHappeningNow } from "../lib/dates.js";
@@ -7,6 +8,8 @@ export default function MeetCard({ event, rsvp, onOpen, onRsvp, onOpenHost, now,
   const color = VIBES[event.vibe] || "#0080F0";
   const going = rsvp === "going";
   const interested = rsvp === "interested";
+  const goingPop = usePop(going);
+  const maybePop = usePop(interested);
   // Only within a day of starting; further out the date line says it better.
   const countdown = now ? startsInLabel(event, now) : null;
   const live = Boolean(now && isHappeningNow(event, now));
@@ -208,7 +211,7 @@ export default function MeetCard({ event, rsvp, onOpen, onRsvp, onOpenHost, now,
           ) : (
             <>
             <button
-              className="action-btn"
+              className={`action-btn${goingPop}`}
               onClick={(e) => {
                 e.stopPropagation();
                 onRsvp(event.id, "going");
@@ -229,7 +232,7 @@ export default function MeetCard({ event, rsvp, onOpen, onRsvp, onOpenHost, now,
               {going ? "✓ GOING" : `GOING · ${event.going}`}
             </button>
             <button
-              className="action-btn"
+              className={`action-btn${maybePop}`}
               onClick={(e) => {
                 e.stopPropagation();
                 onRsvp(event.id, "interested");
