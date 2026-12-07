@@ -68,6 +68,7 @@ export default function Welcome({ onGuest }) {
           <div style={{ fontSize: 72, fontWeight: 900, letterSpacing: -2, lineHeight: 0.9, textShadow: "0 0 40px rgba(0,128,240,0.45)" }}>
             TUN<span style={{ color: "#0080F0" }}>R</span>
           </div>
+          <div style={{ fontSize: 11, letterSpacing: 2.5, color: "#8A96A8", marginTop: 6, fontWeight: 700 }}>BY BOOSTED STUDIOS</div>
           <div style={{ fontSize: 13, letterSpacing: 5, color: "#7FBFF5", marginTop: 8, fontWeight: 800 }}>GEORGIA'S CAR SCENE</div>
           <div style={{ fontSize: 15, color: "#B9C2CF", marginTop: 10, fontFamily: "'Barlow', sans-serif", lineHeight: 1.45 }}>
             Find meets near you, link up with drivers, show off your garage, and play the arcade for points.

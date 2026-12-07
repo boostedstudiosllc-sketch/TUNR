@@ -114,7 +114,7 @@ export function meetBody(row, { origin, now = new Date() } = {}) {
   if (row.vibe) lines.push(`<p>Style: ${escapeHtml(row.vibe)}</p>`);
   if (!row.locked && row.description) lines.push(`<p>${escapeHtml(String(row.description).slice(0, 1200))}</p>`);
   const more = city ? `<a href="${origin}/meets/${citySlug(row.city)}">More car meets in ${escapeHtml(city)}</a> · ` : "";
-  return `<main ${box}><h1>${escapeHtml(row.title)}</h1>${lines.join("")}<p>RSVP, get directions and see who's going on TUNR.</p><p>${more}<a href="${origin}/meets">All Georgia car meets on TUNR</a></p></main>`;
+  return `<main ${box}><h1>${escapeHtml(row.title)}</h1>${lines.join("")}<p>RSVP, get directions and see who's going on TUNR.</p><p>${more}<a href="${origin}/meets">All Georgia car meets on TUNR</a></p><p>TUNR by Boosted Studios</p></main>`;
 }
 
 // Answers people ask AI assistants, shown on /meets and in FAQPage data.
@@ -140,7 +140,7 @@ export function meetsPage(rows, { origin, city = "", now = new Date() } = {}) {
   const cities = [...new Map(all.filter(({ row }) => citySlug(row.city)).map(({ row }) => [citySlug(row.city), cityName(row.city)])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
   const cityLinks = cities.map(([slug, name]) => `<a href="${origin}/meets/${slug}">${escapeHtml(name)}</a>`).join(" · ");
   const faq = city ? "" : `<h2>Questions</h2>${FAQ.map(([q, a]) => `<h3>${escapeHtml(q)}</h3><p>${escapeHtml(a)}</p>`).join("")}`;
-  const body = `<main ${box}><h1>Car meets in ${escapeHtml(place)}${city ? ", GA" : ""}</h1><p>${escapeHtml(description)}</p>${items ? `<ol>${items}</ol>` : "<p>No upcoming meets listed here right now.</p>"}${cityLinks ? `<h2>Car meets by city</h2><p>${cityLinks}</p>` : ""}${city ? `<p><a href="${origin}/meets">All Georgia car meets on TUNR</a></p>` : ""}${faq}<p><a href="${origin}/">Open TUNR</a> · <a href="${origin}/hosts">Post your meet free</a></p></main>`;
+  const body = `<main ${box}><h1>Car meets in ${escapeHtml(place)}${city ? ", GA" : ""}</h1><p>${escapeHtml(description)}</p>${items ? `<ol>${items}</ol>` : "<p>No upcoming meets listed here right now.</p>"}${cityLinks ? `<h2>Car meets by city</h2><p>${cityLinks}</p>` : ""}${city ? `<p><a href="${origin}/meets">All Georgia car meets on TUNR</a></p>` : ""}${faq}<p><a href="${origin}/">Open TUNR</a> · <a href="${origin}/hosts">Post your meet free</a></p><p>TUNR by Boosted Studios</p></main>`;
   const jsonLd = [
     { "@context": "https://schema.org", "@type": "ItemList", name: `Car meets in ${place}`, itemListElement: list.slice(0, 50).map(({ row }, i) => ({ "@type": "ListItem", position: i + 1, url: `${origin}/m/${encodeURIComponent(row.slug)}`, name: row.title })) },
     ...(city ? [] : [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }]),

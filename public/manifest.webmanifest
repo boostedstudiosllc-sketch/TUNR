@@ -1,7 +1,7 @@
 {
   "name": "TUNR — Find Your Meet",
   "short_name": "TUNR",
-  "description": "Find car meets near you. Discover, RSVP, and post local meets.",
+  "description": "TUNR by Boosted Studios. Find car meets near you. Discover, RSVP, and post local meets.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

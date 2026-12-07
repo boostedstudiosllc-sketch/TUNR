@@ -12,7 +12,7 @@ export const HELP_SUGGESTIONS = [
 ];
 
 export const HELP_GUIDE = `
-TUNR is a free app for Georgia's car scene, made by Boosted Studios LLC. It works in any phone browser and can be added to the home screen. Contact: boostedstudiosllc@gmail.com, or Profile → ⚙️ Settings → Contact us.
+TUNR is a free app for Georgia's car scene, made by Boosted Studios (Boosted Studios Production LLC). It works in any phone browser and can be added to the home screen. Contact: boostedstudiosllc@gmail.com, or Profile → ⚙️ Settings → Contact us.
 
 THE TABS (bottom of the screen)
 - Discover: upcoming car meets, car shows and cruise-ins. Filters (All, Following, Today, This Weekend, vibes like JDM, Euro, Exotic, Domestic, Truck), search, sort (soonest, most going, nearest), a month calendar view, and the banner slides at the top.
