@@ -109,8 +109,8 @@ COMMUNITY
 - Block or report anyone from their profile or a comment. Reports are reviewed within 24 hours.
 
 ARCADE (Perks)
-- Free games: TUNR Rush, Guess the Car and Last Light (these three earn points, once a day each), Drift King, Boosted Karts, Turbo Ball, drag racing, Park Up, Car Stack and more. Some can be played with a friend.
-- Last Light: one car question a day, the same for everyone (like "Name a car with pop-up headlights"). Type answers; rarer answers drive you further into the sunset (Everyday +3 miles, Known +8, Rare +20, Deep cut +45, Unicorn +100). Up to 5 answers; 3 wrong answers and you're parked, or tap PARK IT. Today's drive pays +1 point at 20 miles, +2 at 70, +3 at 160. Practice questions are free and unlimited. Spelling, dashes and capitals don't matter, and small typos are forgiven.
+- Free games: TUNR Rush and Guess the Car (these two earn points, once a day each), Last Light, Drift King, Boosted Karts, Turbo Ball, drag racing, Park Up, Car Stack and more. Some can be played with a friend.
+- Last Light: one car question a day, the same for everyone (like "Name a car with pop-up headlights"). Type answers; rarer answers drive you further into the sunset (Everyday +3 miles, Known +8, Rare +20, Deep cut +45, Unicorn +100). Up to 5 answers; 3 wrong answers and you're parked, or tap PARK IT. It's just for fun: no points. Practice questions are free and unlimited. Spelling, dashes and capitals don't matter, and small typos are forgiven.
 
 PRIVACY AND SAFETY
 - Your exact location is only used when you choose: checking in, convoys, "who's down", distances. Private info stays private. See Settings → Privacy Policy and Terms of Service.

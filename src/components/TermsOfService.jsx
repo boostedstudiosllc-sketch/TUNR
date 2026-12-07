@@ -327,9 +327,9 @@ export default function TermsOfService({ onAccept, onClose, onDecline = null, re
 
         <div style={heading}>13. GAMES &amp; YOUR 3D GARAGE</div>
         <div style={body}>
-          The games in the TUNR Arcade are free to play. TUNR Rush, Guess the Car and Last Light
-          earn points once a day, as described in section 10; the other games are just for fun and
-          have no prizes. Last Light's questions, which answers count and how rare each one is are
+          The games in the TUNR Arcade are free to play. TUNR Rush and Guess the Car
+          earn points once a day, as described in section 10; the other games, Last Light
+          included, are just for fun and have no prizes. Last Light's questions, which answers count and how rare each one is are
           our own picks: we can correct or change them, and a drive is scored by the list as it
           stood when you played. Don't cheat or tamper
           with a game, its scores or leaderboards: we can remove scores and points that don't come

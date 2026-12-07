@@ -15,13 +15,8 @@ export const TIERS = {
 };
 export const milesFor = (tier) => TIERS[tier]?.miles || 0;
 
-// Points for today's drive, once a day (also in 158_last_light.sql).
-export const POINTS = [
-  [160, 3],
-  [70, 2],
-  [20, 1],
-];
-export const pointsFor = (miles) => (POINTS.find(([at]) => miles >= at) || [0, 0])[1];
+// No points: Last Light is just for fun (159_last_light_no_points.sql). The
+// answer lists are in the public repo, so points would be easy to farm.
 
 // The drive: photos from golden hour to the last light (public/game/sunset).
 export const STOPS = [

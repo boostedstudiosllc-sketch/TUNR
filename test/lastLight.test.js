@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { BANK, norm, matchAnswer, questionFor, questionById, rarestMissed, asked } from "../api/_lib/lastLight.js";
 import { createHandler, atlDay } from "../api/_routes/last-light.js";
-import { TIERS, POINTS, pointsFor, milesFor, stopFor, nextStop, STOPS, photoUrl, lightError } from "../src/lib/lastLightRules.js";
+import * as rules from "../src/lib/lastLightRules.js";
+import { TIERS, milesFor, stopFor, nextStop, STOPS, photoUrl, lightError } from "../src/lib/lastLightRules.js";
 
 const q = (id) => questionById(id);
 const said = (id, text) => matchAnswer(q(id), text)?.name ?? null;
@@ -68,11 +69,8 @@ test("one question a day, the same for everyone, the whole bank before a repeat"
   assert.equal(atlDay(new Date("2026-12-07T04:30:00Z")), "2026-12-06", "Atlanta's day, not UTC's");
 });
 
-test("rarity, miles, points and the sunset stops", () => {
+test("rarity, miles and the sunset stops", () => {
   assert.deepEqual(Object.values(TIERS).map((t) => t.miles), [3, 8, 20, 45, 100]);
-  assert.deepEqual([0, 19, 20, 69, 70, 159, 160, 500].map(pointsFor), [0, 0, 1, 1, 2, 2, 3, 3]);
-  const sql = readFileSync(new URL("../supabase/migrations/158_last_light.sql", import.meta.url), "utf8");
-  for (const [at, p] of POINTS) assert.match(sql, new RegExp(`r\\.miles >= ${at} then ${p}`), "the database pays the same");
   assert.equal(stopFor(0).name, "Golden hour");
   assert.equal(stopFor(211).name, "Last light");
   assert.equal(nextStop(211), null);
@@ -186,4 +184,40 @@ test("route: practice never hands out today's question or its answers", async ()
   const pick = other.answers[0];
   assert.equal((await hit(handler, { action: "check", id: other.id, text: pick.name }, {})).json.matched.key, pick.key);
   assert.equal((await hit(handler, { action: "reveal", id: other.id, keys: [] }, {})).json.missed.length, 6);
+});
+
+// Security audit (security-auditor).
+
+// The GitHub repo is public, so the answer lists can be read by anyone. The
+// owner's call: Last Light is just for fun, so knowing them wins nothing.
+test("security: Last Light pays no points (its answers are public)", () => {
+  const latest = readFileSync(new URL("../supabase/migrations/159_last_light_no_points.sql", import.meta.url), "utf8");
+  assert.match(latest, /create or replace function public\.last_light_play\(/, "159 replaces the drive function");
+  assert.doesNotMatch(latest, /point_ledger/, "a drive never writes points");
+  const later = readdirSync(new URL("../supabase/migrations/", import.meta.url)).filter((f) => f > "159" && /^\d+_.*\.sql$/.test(f));
+  for (const f of later) {
+    const sql = readFileSync(new URL(`../supabase/migrations/${f}`, import.meta.url), "utf8");
+    assert.ok(!/last_light_play/.test(sql) || !/point_ledger/.test(sql), `${f} mustn't start paying points for Last Light again`);
+  }
+  assert.equal(rules.POINTS, undefined);
+  assert.equal(rules.pointsFor, undefined);
+  const screen = readFileSync(new URL("../src/components/LastLight.jsx", import.meta.url), "utf8");
+  assert.doesNotMatch(screen.replace(/no points/gi, ""), /points/i, "the game never promises points");
+});
+
+test("security: practice never hands out tomorrow's question either (it's today's at midnight)", async () => {
+  const handler = createHandler({ env: {}, fetchImpl: async () => assert.fail("practice needs no database"), now });
+  const tomorrow = questionFor("2026-12-08").id;
+  for (let i = 0; i < 60; i++) assert.notEqual((await hit(handler, { action: "practice" }, {})).json.question.id, tomorrow);
+  assert.equal((await hit(handler, { action: "check", id: tomorrow, text: "x" }, {})).status, 404);
+  assert.equal((await hit(handler, { action: "reveal", id: tomorrow, keys: [] }, {})).status, 404);
+});
+
+test("security: junk practice bodies are a bad request, not a crash", async () => {
+  const handler = createHandler({ env: {}, fetchImpl: async () => assert.fail("practice needs no database"), now });
+  assert.equal((await hit(handler, "null", {})).status, 400);
+  const deep = `${"[".repeat(20000)}${"]".repeat(20000)}`;
+  assert.equal((await hit(handler, `{"action":"practice","skip":${deep}}`, {})).status, 200);
+  const other = BANK.find((b) => b.id !== questionFor("2026-12-07").id && b.id !== questionFor("2026-12-08").id);
+  assert.equal((await hit(handler, `{"action":"reveal","id":"${other.id}","keys":${deep}}`, {})).status, 200);
 });

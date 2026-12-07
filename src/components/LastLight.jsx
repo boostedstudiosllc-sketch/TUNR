@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { loadToday, sendAnswer, parkDrive, practiceQuestion, checkPractice, revealPractice } from "../lib/lastLight.js";
-import { TIERS, MAX_ANSWERS, MAX_MISSES, POINTS, pointsFor, stopFor, nextStop, photoUrl, answerLine } from "../lib/lastLightRules.js";
+import { TIERS, MAX_ANSWERS, MAX_MISSES, stopFor, nextStop, photoUrl, answerLine } from "../lib/lastLightRules.js";
 
 // Last Light (arcade): one car question a day, the same for everyone. Type
 // answers; the rarer the answer, the further you drive into the sunset (the
 // photos go from golden hour to the last purple light). 5 answers or 3
-// misses and you're parked. Today's drive pays up to 3 points; practice is
-// free. Photos: Boosted Photography.
+// misses and you're parked. Just for fun: no points. Photos: Boosted
+// Photography.
 
 const REDUCED = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const PHOTOS = ["start", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"];
@@ -70,13 +70,17 @@ export default function LastLight({ user, onClose, onNeedAccount }) {
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState(null); // { text, color }
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState(""); // today's question didn't load
   const input = useRef(null);
 
-  useEffect(() => {
-    if (!user) return;
+  function reloadToday() {
+    setLoadError("");
     loadToday()
       .then(setDaily)
-      .catch((e) => setError(e.message));
+      .catch((e) => setLoadError(e.message));
+  }
+  useEffect(() => {
+    if (user) reloadToday();
   }, [user]);
 
   const game = mode === "daily" ? (daily ? { ...(daily.run || {}), question: daily.question, end: daily.end, answers: daily.run?.answers || [] } : null) : mode === "practice" ? prac : null;
@@ -133,8 +137,9 @@ export default function LastLight({ user, onClose, onNeedAccount }) {
         const misses = prac.misses + (matched ? 0 : 1);
         const p = { ...prac, answers, misses, miles: answers.reduce((s, a) => s + a.miles, 0) };
         say(matched, repeat ? "repeat" : "ok", misses);
+        // Kept first, so the answer isn't lost if the end list fails to load.
+        setPrac(p);
         if (answers.length >= MAX_ANSWERS || misses >= MAX_MISSES) await finishPractice(p);
-        else setPrac(p);
       }
       setText("");
     } catch (err) {
@@ -186,8 +191,12 @@ export default function LastLight({ user, onClose, onNeedAccount }) {
       </div>
 
       {mode !== "home" && game && (
-        <div style={{ position: "relative", textAlign: "center", marginTop: 4, textShadow: "0 2px 14px rgba(0,0,0,0.8)" }} aria-live="polite">
-          <div style={{ display: "inline-block", padding: "6px 16px", borderRadius: 12, background: "rgba(8,6,14,0.55)", border: "1px solid rgba(255,255,255,0.15)" }}>
+        <div style={{ position: "relative", textAlign: "center", marginTop: 4, textShadow: "0 2px 14px rgba(0,0,0,0.8)" }}>
+          {/* The odometer counts up frame by frame; screen readers hear only where you ended up. */}
+          <span aria-live="polite" style={srOnly}>
+            {miles} miles, {stop.name}.
+          </span>
+          <div aria-hidden="true" style={{ display: "inline-block", padding: "6px 16px", borderRadius: 12, background: "rgba(8,6,14,0.55)", border: "1px solid rgba(255,255,255,0.15)" }}>
             <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 34, fontWeight: 700, letterSpacing: 2 }}>
               {Math.round(odometer).toString().padStart(3, "0")}
               <span style={{ fontSize: 15, marginLeft: 6, color: "#FDBA74" }}>MI</span>
@@ -207,14 +216,14 @@ export default function LastLight({ user, onClose, onNeedAccount }) {
           </div>
         )}
 
-        {mode === "home" && <Home user={user} daily={daily} busy={busy} onDaily={startDaily} onPractice={startPractice} />}
+        {mode === "home" && <Home user={user} daily={daily} loadError={loadError} onRetry={reloadToday} busy={busy} onDaily={startDaily} onPractice={startPractice} />}
 
         {mode !== "home" && !game && <div style={{ ...panel, fontSize: 16, fontWeight: 800 }}>Loading today's question…</div>}
 
         {game && mode !== "home" && (
           <div style={panel}>
-            <div style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: 2, color: "#FDBA74" }}>{mode === "daily" ? "TODAY'S QUESTION" : "PRACTICE · NO POINTS"}</div>
-            <div style={{ fontSize: 26, fontWeight: 900, lineHeight: 1.05, marginTop: 2 }}>{game.question.q}</div>
+            <div style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: 2, color: "#FDBA74" }}>{mode === "daily" ? "TODAY'S QUESTION" : "PRACTICE"}</div>
+            <div style={{ fontSize: "clamp(20px, 6.5vw, 26px)", fontWeight: 900, lineHeight: 1.05, marginTop: 2 }}>{game.question.q}</div>
             <div style={{ ...small, marginTop: 4 }}>
               {game.question.hint} {game.question.count} answers count; rare ones go further.
             </div>
@@ -256,6 +265,8 @@ export default function LastLight({ user, onClose, onNeedAccount }) {
                     autoCapitalize="words"
                     spellCheck={false}
                     enterKeyHint="go"
+                    // Small screens: keep the box in view above the keyboard.
+                    onFocus={(e) => setTimeout(() => e.target.scrollIntoView?.({ block: "nearest" }), 300)}
                     aria-label="Your answer"
                     placeholder="Type an answer…"
                     style={{ flex: 1, minWidth: 0, padding: "13px 14px", borderRadius: 12, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(255,255,255,0.08)", color: "#fff", fontSize: 17, fontFamily: "'Barlow', sans-serif", outline: "none" }}
@@ -271,13 +282,13 @@ export default function LastLight({ user, onClose, onNeedAccount }) {
                 )}
                 {game.answers.length > 0 && (
                   <button onClick={park} disabled={busy} style={{ ...quiet, marginTop: 10 }}>
-                    🅿️ PARK IT {mode === "daily" && pointsFor(miles) > 0 ? `· +${pointsFor(miles)} POINTS` : ""}
+                    🅿️ PARK IT
                   </button>
                 )}
               </>
             )}
 
-            {done && <End mode={mode} game={game} stop={stop} onPractice={startPractice} onHome={() => setMode("home")} busy={busy} />}
+            {done && <End mode={mode} game={game} stop={stop} flash={flash} onPractice={startPractice} onHome={() => setMode("home")} busy={busy} />}
           </div>
         )}
         <div style={{ ...small, textAlign: "center", marginTop: 8, opacity: 0.75 }}>📸 Photos: Boosted Photography</div>
@@ -286,7 +297,7 @@ export default function LastLight({ user, onClose, onNeedAccount }) {
   );
 }
 
-function Home({ user, daily, busy, onDaily, onPractice }) {
+function Home({ user, daily, loadError, onRetry, busy, onDaily, onPractice }) {
   const run = daily?.run;
   return (
     <div style={panel}>
@@ -298,41 +309,56 @@ function Home({ user, daily, busy, onDaily, onPractice }) {
         {Object.values(TIERS).map((t) => (
           <div key={t.label} style={{ textAlign: "center", padding: "6px 2px", borderRadius: 8, background: "rgba(255,255,255,0.06)" }}>
             <div style={{ fontSize: 11, fontWeight: 800, color: t.color }}>{t.label.toUpperCase()}</div>
-            <div style={{ fontSize: 15, fontWeight: 900 }}>+{t.miles}</div>
+            <div style={{ fontSize: 15, fontWeight: 900 }}>+{t.miles} mi</div>
           </div>
         ))}
       </div>
       <div style={{ ...small, marginTop: 10 }}>
-        Up to {MAX_ANSWERS} answers; {MAX_MISSES} misses and you're parked. Today's drive pays{" "}
-        {[...POINTS].reverse().map(([at, p], i) => `${i ? ", " : ""}+${p} at ${at} mi`).join("")}, once a day.
+        Up to {MAX_ANSWERS} answers; {MAX_MISSES} misses and you're parked. Just for fun: no points.
       </div>
-      {run?.done ? (
+      {user && loadError ? (
+        <div role="alert" style={{ marginTop: 12, padding: "10px 12px", borderRadius: 12, background: "rgba(248,113,113,0.12)", border: "1px solid rgba(248,113,113,0.4)" }}>
+          <div style={{ ...small, color: "#FCA5A5" }}>{loadError}</div>
+          <button onClick={onRetry} style={{ ...quiet, marginTop: 8 }}>
+            TRY AGAIN
+          </button>
+        </div>
+      ) : run?.done ? (
         <button onClick={onDaily} style={{ ...go, width: "100%", marginTop: 12 }}>
-          TODAY: {run.miles} MI{run.points ? ` · +${run.points}` : ""} · SEE IT
+          TODAY: {run.miles} MI · SEE IT
         </button>
       ) : (
-        <button onClick={onDaily} disabled={!!user && !daily} style={{ ...go, width: "100%", marginTop: 12 }}>
-          {user ? (run ? `KEEP DRIVING · ${run.miles} MI` : "TODAY'S DRIVE") : "SIGN IN FOR TODAY'S DRIVE"}
+        <button onClick={onDaily} disabled={!!user && !daily} style={{ ...go, width: "100%", marginTop: 12, opacity: user && !daily ? 0.55 : 1, cursor: user && !daily ? "default" : "pointer" }}>
+          {!user ? "SIGN IN FOR TODAY'S DRIVE" : !daily ? "LOADING TODAY'S DRIVE…" : run ? `KEEP DRIVING · ${run.miles} MI` : "TODAY'S DRIVE"}
         </button>
       )}
       <button onClick={onPractice} disabled={busy} style={{ ...quiet, marginTop: 8 }}>
-        {busy ? "LOADING…" : "PRACTICE (NO POINTS)"}
+        {busy ? "LOADING…" : "PRACTICE"}
       </button>
     </div>
   );
 }
 
-function End({ mode, game, stop, onPractice, onHome, busy }) {
+function End({ mode, game, stop, flash, onPractice, onHome, busy }) {
+  // Why it ended: out of answers, out of misses, or parked by choice.
+  const why = game.answers.length >= MAX_ANSWERS ? `${MAX_ANSWERS} answers, you're parked.` : (game.misses || 0) >= MAX_MISSES ? `${MAX_MISSES} misses, you're parked.` : "";
   return (
     <div style={{ marginTop: 12 }}>
-      <div style={{ fontSize: 22, fontWeight: 900 }}>
+      {flash && (
+        <div role="status" style={{ fontSize: 16, fontWeight: 900, color: flash.color }}>
+          {flash.text}
+        </div>
+      )}
+      {why && <div style={{ fontSize: 14, fontWeight: 800, color: "#FDBA74", marginTop: 2 }}>{why}</div>}
+      <div style={{ fontSize: 22, fontWeight: 900, marginTop: flash || why ? 6 : 0 }}>
         🅿️ Parked at {stop.name}: {game.miles} mi
       </div>
       {mode === "daily" && (
-        <div style={{ fontSize: 16, fontWeight: 800, color: game.points ? "#FACC15" : "#CBD5E1", marginTop: 2 }}>
-          {game.points ? `+${game.points} points added.` : `No points today: ${POINTS[POINTS.length - 1][0]} miles pays.`}
-          {game.end?.players ? ` ${game.end.players} ${game.end.players === 1 ? "driver" : "drivers"} today.` : ""}
-        </div>
+        game.end?.players > 0 && (
+          <div style={{ fontSize: 16, fontWeight: 800, color: "#CBD5E1", marginTop: 2 }}>
+            {game.end.players} {game.end.players === 1 ? "driver" : "drivers"} today. The % is how many of them said the same.
+          </div>
+        )
       )}
       {game.end?.missed?.length > 0 && (
         <div style={{ marginTop: 10 }}>
@@ -359,4 +385,5 @@ function End({ mode, game, stop, onPractice, onHome, busy }) {
 const panel = { padding: "14px 16px", borderRadius: 18, background: "rgba(10,8,18,0.72)", border: "1px solid rgba(255,255,255,0.12)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", boxShadow: "0 10px 40px rgba(0,0,0,0.45)" };
 const small = { fontSize: 13, fontFamily: "'Barlow', sans-serif", color: "#CBD5E1", lineHeight: 1.45 };
 const go = { padding: "13px 18px", borderRadius: 12, border: "none", background: "linear-gradient(135deg, #F97316, #DB2777)", color: "#fff", fontSize: 17, fontWeight: 900, letterSpacing: 1, cursor: "pointer", fontFamily: "'Barlow Condensed', sans-serif" };
-const quiet = { width: "100%", padding: "11px 14px", borderRadius: 12, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(255,255,255,0.06)", color: "#F5F3FF", fontSize: 15, fontWeight: 800, letterSpacing: 1, cursor: "pointer", fontFamily: "'Barlow Condensed', sans-serif" };
+const quiet = { width: "100%", minHeight: 44, padding: "11px 14px", borderRadius: 12, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(255,255,255,0.06)", color: "#F5F3FF", fontSize: 15, fontWeight: 800, letterSpacing: 1, cursor: "pointer", fontFamily: "'Barlow Condensed', sans-serif" };
+const srOnly = { position: "absolute", width: 1, height: 1, padding: 0, margin: -1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap", border: 0 };

@@ -21,15 +21,15 @@ import { loadAllAccess } from "../lib/store.js";
 import { muted, quietButton } from "./Sheet.jsx";
 import { failWith, orNull } from "../lib/toast.js";
 
-// Every TUNR game in one place. TUNR Rush, Guess the Car and Last Light pay
-// points each day; the rest are free play.
+// Every TUNR game in one place. TUNR Rush and Guess the Car pay points each
+// day; the rest are free play.
 const GAMES = [
   { id: "rush", icon: "🏁", title: "TUNR Rush", blurb: "Your car, real traffic. Up to +3 points a day.", art: "linear-gradient(145deg, #0b3d91 0%, #0080F0 55%, #38bdf8 100%)", glow: "rgba(0,128,240,0.55)", tag: "+3" },
   { id: "drift", icon: "🏎️", title: "Drift King", blurb: "22 circuits, 4 car types. Race a friend live.", art: "linear-gradient(145deg, #450a0a 0%, #dc2626 55%, #fb923c 100%)", glow: "rgba(220,38,38,0.5)" },
   { id: "karts", icon: "🛞", title: "Boosted Karts", blurb: "Drift for turbos, nitro. Race a friend live.", art: "linear-gradient(145deg, #3b0764 0%, #9333ea 55%, #f472b6 100%)", glow: "rgba(147,51,234,0.5)" },
   { id: "ball", icon: "⚽", title: "Turbo Ball", blurb: "Car soccer. 1 v 1 a friend live.", art: "linear-gradient(145deg, #052e16 0%, #16a34a 55%, #a3e635 100%)", glow: "rgba(22,163,74,0.5)" },
   { id: "stack", icon: "🏗️", title: "Car Stack", blurb: "Drop cars from the crane. Build it tall.", art: "linear-gradient(145deg, #0c4a6e 0%, #38bdf8 50%, #fde047 100%)", glow: "rgba(56,189,248,0.5)", tag: "NEW" },
-  { id: "light", photo: "/game/sunset/icon.webp", title: "Last Light", blurb: "Name rare cars, drive into the sunset. Up to +3 points a day.", art: "linear-gradient(145deg, #4c1d95 0%, #db2777 55%, #f97316 100%)", glow: "rgba(219,39,119,0.5)", tag: "NEW" },
+  { id: "light", photo: "/game/sunset/icon.webp", title: "Last Light", blurb: "Name rare cars, drive into the sunset. A new question daily.", art: "linear-gradient(145deg, #4c1d95 0%, #db2777 55%, #f97316 100%)", glow: "rgba(219,39,119,0.5)", tag: "NEW" },
   { id: "guess", icon: "🔍", title: "Guess the Car", blurb: "Daily points, or quiz a friend live.", art: "linear-gradient(145deg, #082f49 0%, #0284c7 50%, #a5f3fc 100%)", glow: "rgba(2,132,199,0.5)", tag: "+3" },
   { id: "drag", icon: "🚦", title: "Drag Race", blurb: "Quarter mile. Race the ladder or a friend, live.", art: "linear-gradient(145deg, #0c0a09 0%, #16a34a 50%, #facc15 100%)", glow: "rgba(22,163,74,0.5)" },
   { id: "egg", icon: "🥚", title: "Egg Haul", blurb: "Hills with an egg on your roof.", art: "linear-gradient(145deg, #7c2d12 0%, #f97316 50%, #fde047 100%)", glow: "rgba(249,115,22,0.5)" },
@@ -96,7 +96,7 @@ export default function Arcade({ user, onClose, onToast, onNeedAccount, startGam
       drag: drag?.bestEt ? `${drag.beaten}/${RIVALS.length} · ${drag.bestEt.toFixed(2)}s` : "",
       rush: "Daily points",
       guess: "Daily points",
-      light: "Daily points",
+      light: "Daily question",
       stack: stackBest?.floors ? `🏗️ ${stackBest.floors} high` : "",
     })[id] || "";
 
@@ -166,8 +166,8 @@ export default function Arcade({ user, onClose, onToast, onNeedAccount, startGam
           </button>
         </div>
         <div style={{ ...muted, fontSize: 13.5, marginTop: 6 }}>
-          One game pays points each day: TUNR Rush. Everything else is just for
-          fun.
+          Two games pay points each day: TUNR Rush and Guess the Car. Everything
+          else is just for fun.
         </div>
 
         {/* Today's points game, up top. */}
@@ -254,12 +254,12 @@ function AppIcon({ game, stat, onOpen }) {
           overflow: "visible",
         }}
       >
+        {/* A photo icon sits under the gloss, like the others. */}
+        {game.photo && <img src={game.photo} alt="" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", borderRadius: "inherit" }} />}
         {/* Speed lines and a glossy top. */}
         <span aria-hidden="true" style={{ position: "absolute", inset: 0, borderRadius: "inherit", background: "repeating-linear-gradient(115deg, rgba(255,255,255,0.07) 0 3px, transparent 3px 11px)" }} />
         <span aria-hidden="true" style={{ position: "absolute", inset: "0 0 50% 0", borderRadius: "23% 23% 40% 40% / 23% 23% 18% 18%", background: "linear-gradient(180deg, rgba(255,255,255,0.32), rgba(255,255,255,0.04))" }} />
-        {game.photo ? (
-          <img src={game.photo} alt="" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", borderRadius: "inherit" }} />
-        ) : (
+        {!game.photo && (
           <span aria-hidden="true" style={{ position: "relative", fontSize: "min(44px, 12.5vw)", filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.45))" }}>
             {game.icon}
           </span>

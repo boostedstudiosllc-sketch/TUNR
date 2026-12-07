@@ -1,5 +1,5 @@
--- 158: Last Light. Only the server records drives; miles, misses, parking
--- and once-a-day points.
+-- 158/159: Last Light. Only the server records drives; miles, misses and
+-- parking. It's just for fun: no points (159).
 begin;
 
 select tests.user('driver');
@@ -34,35 +34,33 @@ insert into d select 6, public.last_light_play(tests.id('driver'), '2026-12-07',
 select tests.eq((select r ->> 'status' from d where n = 6), 'bad_request', 'tiers are 1-5');
 insert into d select 7, public.last_light_play(tests.id('driver'), '2026-12-07', 'brands', 'big', 'Big', 5, 500);
 select tests.eq((select r ->> 'status' from d where n = 7), 'bad_request', 'no answer is worth more than 100 miles');
+insert into d select 70, public.last_light_play(tests.id('driver'), '2026-12-07', 'brands', 'nul', 'Nul', null, null);
+select tests.eq((select r ->> 'status' from d where n = 70), 'bad_request', 'a right answer needs a tier and miles');
 
--- Parking pays: 123 miles is 2 points (20 → 1, 70 → 2, 160 → 3).
+-- Parking ends the drive. No points: Last Light is just for fun (159).
 insert into d select 8, public.last_light_play(tests.id('driver'), '2026-12-07', 'brands', null, null, null, null, true);
 select tests.eq((select (r -> 'run' ->> 'done')::boolean from d where n = 8), true, 'parked');
-select tests.eq((select (r -> 'run' ->> 'points')::int from d where n = 8), 2, '123 miles pays 2');
-select tests.eq((select sum(delta)::int from public.point_ledger where user_id = tests.id('driver') and reason = 'light_bonus'), 2, 'paid once');
+select tests.eq((select count(*)::int from public.point_ledger where user_id = tests.id('driver')), 0, 'a drive pays no points');
 insert into d select 9, public.last_light_play(tests.id('driver'), '2026-12-07', 'brands', 'ferrari', 'Ferrari', 1, 3);
 select tests.eq((select r ->> 'status' from d where n = 9), 'done', 'no more answers once parked');
 select tests.eq((select (r -> 'run' ->> 'miles')::int from d where n = 9), 123, 'miles stay put');
-select tests.eq((select sum(delta)::int from public.point_ledger where user_id = tests.id('driver') and reason = 'light_bonus'), 2, 'and no more points that day');
 select tests.eq((select n from public.last_light_counts where day = '2026-12-07' and key = 'toyota'), 1, 'a repeat isn''t counted twice');
 
--- Three misses park you; under 20 miles pays nothing.
+-- Three misses park you.
 insert into d select 10, public.last_light_play(tests.id('other'), '2026-12-07', 'brands', 'toyota', 'Toyota', 1, 3);
 insert into d select 11, public.last_light_play(tests.id('other'), '2026-12-07', 'brands', null, null, null, null);
 insert into d select 12, public.last_light_play(tests.id('other'), '2026-12-07', 'brands', null, null, null, null);
 insert into d select 13, public.last_light_play(tests.id('other'), '2026-12-07', 'brands', null, null, null, null);
 select tests.eq((select (r -> 'run' ->> 'done')::boolean from d where n = 13), true, 'three misses and you''re parked');
-select tests.eq((select (r -> 'run' ->> 'points')::int from d where n = 13), 0, '3 miles pays nothing');
 select tests.eq((select (r ->> 'players')::int from d where n = 13), 2, 'two drivers today');
 select tests.eq((select n from public.last_light_counts where day = '2026-12-07' and key = 'toyota'), 2, 'Toyota said by both');
 
--- Five answers park you; 160+ miles pays 3. A new day is a new drive.
+-- Five answers park you. A new day is a new drive.
 insert into d select 20 + g, public.last_light_play(tests.id('other'), '2026-12-08', 'gone', 'k' || g, 'K' || g, 5, 100) from generate_series(1, 5) g;
 select tests.eq((select (r -> 'run' ->> 'done')::boolean from d where n = 25), true, 'five answers and you''re parked');
-select tests.eq((select (r -> 'run' ->> 'points')::int from d where n = 25), 3, '500 miles pays 3');
-select tests.eq((select count(*)::int from public.point_ledger where user_id = tests.id('other') and reason = 'light_bonus'), 1, 'one payout across both days');
+select tests.eq((select count(*)::int from public.point_ledger where user_id = tests.id('other')), 0, 'even 500 miles pays no points');
 
--- Unconfirmed accounts can't drive for points.
+-- Unconfirmed accounts can't drive.
 select tests.eq((public.last_light_play(tests.id('fresh'), '2026-12-07', 'brands', 'toyota', 'Toyota', 1, 3)) ->> 'status', 'unconfirmed', 'confirm your email first');
 
 -- The day's numbers, for the end of a drive (server only).
@@ -75,6 +73,12 @@ select tests.logout();
 -- Drivers see only their own drives.
 select tests.login(tests.id('driver'));
 select tests.eq((select count(*)::int from public.last_light_runs), 1, 'my drive only');
+select tests.blocked_by_rls($$ update public.last_light_runs set miles = 999, finished_at = null where user_id = auth.uid() $$, 'and can''t add miles or reopen it');
+select tests.blocked_by_rls($$ delete from public.last_light_runs where user_id = auth.uid() $$, 'or delete it to drive again');
+select tests.fails($$ select public.last_light_shape(r) from public.last_light_runs r $$, 'permission denied', 'the shape helper is the server''s');
+select tests.logout();
+select tests.login(null);
+select tests.eq((select count(*)::int from public.last_light_runs), 0, 'signed out sees no drives');
 select tests.logout();
 
 rollback;
