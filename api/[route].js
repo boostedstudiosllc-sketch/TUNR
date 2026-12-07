@@ -15,6 +15,7 @@ const ROUTES = {
   help: () => import("./_routes/help.js"),
   hosts: () => import("./_routes/hosts.js"),
   "identify-car": () => import("./_routes/identify-car.js"),
+  "last-light": () => import("./_routes/last-light.js"),
   "instagram-sync": () => import("./_routes/instagram-sync.js"),
   join: () => import("./_routes/join.js"),
   "local-shop": () => import("./_routes/local-shop.js"),

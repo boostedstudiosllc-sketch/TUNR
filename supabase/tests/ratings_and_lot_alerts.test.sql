@@ -13,7 +13,8 @@ insert into public.events (id, title, host, created_by, start_at, end_at, locati
   ('00000000-0000-0000-0000-0000000d5001', 'Live Lot', 'lothost', tests.id('host'), now() - interval '1 hour', now() + interval '2 hours', 'Lot', 33.75, -84.39),
   ('00000000-0000-0000-0000-0000000d5002', 'Old Lot', 'lothost', tests.id('host'), now() - interval '10 days', now() - interval '10 days' + interval '3 hours', 'Lot', 33.75, -84.39);
 insert into public.meet_checkins (user_id, event_id, occurrence, distance_m) values
-  (tests.id('rider'), '00000000-0000-0000-0000-0000000d5001', public.atl_today(), 10),
+  -- The live meet's day is the day it started (just after midnight that's yesterday).
+  (tests.id('rider'), '00000000-0000-0000-0000-0000000d5001', ((now() - interval '1 hour') at time zone 'America/New_York')::date, 10),
   (tests.id('rider'), '00000000-0000-0000-0000-0000000d5002', public.atl_today() - 10, 10);
 insert into public.rsvps (user_id, event_id, status) values (tests.id('enroute'), '00000000-0000-0000-0000-0000000d5001', 'going');
 

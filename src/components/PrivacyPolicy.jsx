@@ -145,6 +145,11 @@ export default function PrivacyPolicy({ onClose }) {
           game leaderboards with your username and car, unless you turn off “Show me on leaderboards”.
           <br />
           <br />
+          <strong>Last Light:</strong> the answers you type for today's question go to our server to be
+          checked; we keep the ones that counted, your misses and miles for that day, and a count of how
+          many drivers gave each answer (shown as a percentage, never who). Practice answers aren't kept.
+          <br />
+          <br />
           <strong>Other arcade games:</strong> Park Up, Drift King, Boosted Karts and Turbo Ball save your stars, best laps,
           finishes, settings and which of your cars you picked on your device only. Nothing about those games is sent to us.
           <br />
