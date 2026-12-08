@@ -66,3 +66,26 @@ export function recoveryEmail(link, username) {
     ),
   };
 }
+
+// Heads-ups to the sign-in email (164_backup_email_fixes.sql).
+export function backupAddedEmail(backup) {
+  return {
+    subject: "A backup email was added to your TUNR account",
+    text: `${backup} was just added as the backup email on your TUNR account. It can be sent a link that signs in to your account.\n\nNot you? Sign in, go to Settings → Backup email and remove it, then change your password.`,
+    html: wrap(
+      `<p><b>${esc(backup)}</b> was just added as the backup email on your TUNR account. It can be sent a link that signs in to your account.</p>` +
+        `<p>Not you? Sign in, go to Settings → Backup email and remove it, then change your password.</p>`,
+    ),
+  };
+}
+
+export function loginChangedEmail(newEmail) {
+  return {
+    subject: "Your TUNR sign-in email changed",
+    text: `Your TUNR account now signs in with ${newEmail} (its backup email) instead of this address.\n\nNot you? Reply to this email so TUNR can help you get the account back.`,
+    html: wrap(
+      `<p>Your TUNR account now signs in with <b>${esc(newEmail)}</b> (its backup email) instead of this address.</p>` +
+        `<p>Not you? Reply to this email so TUNR can help you get the account back.</p>`,
+    ),
+  };
+}

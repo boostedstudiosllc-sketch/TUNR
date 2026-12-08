@@ -6,19 +6,24 @@
 //   { action: "remove" }        takes it off
 //   { action: "make_login" }    the backup becomes the sign-in email
 //
+// The sign-in email gets a notice when a backup is added and when it stops
+// being the sign-in email, so someone using a stolen session can't quietly
+// add their own way back in (164_backup_email_fixes.sql).
+//
 // Errors: method_not_allowed, not_signed_in, bad_action, not_confirmed,
-// bad_email, same_as_login, in_use, wait, no_code, expired, too_many_tries,
+// bad_email, same_as_login, in_use, wait, address_wait (that inbox has had
+// enough codes), busy (TUNR's daily email budget is spent), no_code, expired, too_many_tries,
 // bad_code (`left`), no_backup, email_not_configured, email_send_failed,
 // backup_failed (`detail` says why), push_not_configured.
 
 import crypto from "node:crypto";
 import { createPushService } from "../_lib/push.js";
-import { createMailer, codeEmail } from "../_lib/mailer.js";
+import { createMailer, codeEmail, backupAddedEmail, loginChangedEmail } from "../_lib/mailer.js";
 
 export const codeHash = (userId, code) => crypto.createHash("sha256").update(`${userId}:${String(code).trim()}`).digest("hex");
 export const newCode = () => String(crypto.randomInt(0, 1000000)).padStart(6, "0");
 
-const STATUS_HTTP = { ok: 200, wait: 429, bad_code: 400, too_many_tries: 429 };
+const STATUS_HTTP = { ok: 200, wait: 429, address_wait: 429, busy: 429, bad_code: 400, too_many_tries: 429 };
 
 export function createHandler({ env = process.env, fetchImpl = fetch, mailer = null, makeCode = newCode } = {}) {
   return async function handler(req, res) {
@@ -40,6 +45,13 @@ export function createHandler({ env = process.env, fetchImpl = fetch, mailer = n
 
     const body = typeof req.body === "string" ? safeJson(req.body) : req.body || {};
     const rpc = (fn, args) => service.rest(`/rest/v1/rpc/${fn}`, { method: "POST", body: JSON.stringify(args) });
+    // A heads-up to the sign-in email. The change already happened, so a
+    // failure here only goes to the server log.
+    const tellLogin = async (mail) => {
+      const send = mailer || createMailer(env);
+      if (send.error || !user.email) return;
+      await send.send({ to: user.email, ...mail }).catch((e) => console.error("backup-email notice", e)); // quiet: the change worked; the notice is extra
+    };
     const answer = (r) => {
       const status = r?.status || "backup_failed";
       if (status === "ok") return res.status(200).json(r);
@@ -64,7 +76,9 @@ export function createHandler({ env = process.env, fetchImpl = fetch, mailer = n
       if (body.action === "verify") {
         const code = String(body.code || "").replace(/\D/g, "");
         if (code.length !== 6) return res.status(400).json({ error: "bad_code", left: null });
-        return answer(await rpc("backup_email_verify", { p_user: user.id, p_code_hash: codeHash(user.id, code) }));
+        const r = await rpc("backup_email_verify", { p_user: user.id, p_code_hash: codeHash(user.id, code) });
+        if (r?.status === "ok" && r.email) await tellLogin(backupAddedEmail(r.email));
+        return answer(r);
       }
       if (body.action === "remove") {
         await rpc("backup_email_remove", { p_user: user.id });
@@ -86,6 +100,7 @@ export function createHandler({ env = process.env, fetchImpl = fetch, mailer = n
           p_link: null,
           p_dedupe: null,
         }).catch((e) => console.error("backup-email notify", e)); // quiet: the change worked; the alert is extra
+        await tellLogin(loginChangedEmail(backup));
         return res.status(200).json({ status: "ok", email: backup });
       }
       return res.status(400).json({ error: "bad_action" });

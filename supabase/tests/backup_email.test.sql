@@ -75,10 +75,12 @@ insert into auth.users (id, email, email_confirmed_at) values (gen_random_uuid()
 select tests.eq(public.backup_email_verify(tests.id('kim'), 'lh') ->> 'status', 'in_use', 'someone signed up with it meanwhile');
 
 -- ---------- limits ----------
-select tests.eq(public.backup_email_start(tests.id('kim'), 'k3@else.com', 'h') ->> 'status', 'ok', 'third code this hour');
-select tests.eq(public.backup_email_start(tests.id('kim'), 'k4@else.com', 'h') ->> 'status', 'ok', 'fourth');
-select tests.eq(public.backup_email_start(tests.id('kim'), 'k5@else.com', 'h') ->> 'status', 'ok', 'fifth');
-select tests.eq(public.backup_email_start(tests.id('kim'), 'k6@else.com', 'h') ->> 'status', 'wait', 'sixth code in an hour waits');
+-- kim has asked 3 times so far: sam's backup (in_use, which counts since 164),
+-- kim.b@ and late@.
+select tests.eq(public.backup_email_start(tests.id('kim'), 'k3@else.com', 'h') ->> 'status', 'ok', 'fourth ask this hour');
+select tests.eq(public.backup_email_start(tests.id('kim'), 'k4@else.com', 'h') ->> 'status', 'ok', 'fifth');
+select tests.eq(public.backup_email_start(tests.id('kim'), 'k5@else.com', 'h') ->> 'status', 'wait', 'sixth ask in an hour waits');
+select tests.eq(public.backup_email_start(tests.id('kim'), 'k6@else.com', 'h') ->> 'status', 'wait', 'and keeps waiting');
 select tests.ok(public.recovery_take('ip:1', 2, 60), 'first recovery send');
 select tests.ok(public.recovery_take('ip:1', 2, 60), 'second');
 select tests.ok(not public.recovery_take('ip:1', 2, 60), 'third in the window is refused');
@@ -90,5 +92,65 @@ select tests.eq((select count(*)::int from public.backup_email_owner('sam.backup
 select tests.login(tests.id('sam'));
 select tests.eq(public.my_backup_email() ->> 'email', null, 'Settings shows none');
 select tests.logout();
+
+-- ========== 164: holes found in the security check ==========
+select tests.user('ana');
+select tests.user('ben');
+select tests.user('cat');
+select tests.user('dan');
+select tests.user('eve');
+select tests.user('fay');
+select tests.user('gus');
+
+select tests.login(tests.id('ana'));
+select tests.fails($$ select public.recovery_room('x', 1, 1) $$, 'permission denied', 'members can''t check the limits');
+select tests.fails($$ select public.mail_budget_take() $$, 'permission denied', 'members can''t spend TUNR''s email budget');
+select tests.fails($$ select public.mail_budget_left() $$, 'permission denied', 'members can''t read TUNR''s email budget');
+select tests.logout();
+
+-- "in_use" tells whether an address is on TUNR (someone's sign-in or backup),
+-- so each ask counts toward the hourly limit, or it's a free lookup tool.
+select public.backup_email_start(tests.id('ana'), 'sam@test.tunr', 'h') from generate_series(1, 5);
+select tests.eq(public.backup_email_start(tests.id('ana'), 'kim@test.tunr', 'h') ->> 'status', 'wait', 'checking whether addresses are on TUNR is limited like codes');
+select tests.eq(public.backup_email_start(tests.id('ana'), 'ana@test.tunr', 'h') ->> 'status', 'same_as_login', 'your own sign-in email still gets its own answer');
+
+-- A day's limit, not just an hour's.
+insert into public.recovery_sends (key, at) select 'code:' || tests.id('ben'), now() - interval '2 hours' from generate_series(1, 10);
+select tests.eq(public.backup_email_start(tests.id('ben'), 'ben.b@else.com', 'h') ->> 'status', 'wait', 'ten codes in a day is the most');
+delete from public.recovery_sends where key = 'code:' || tests.id('ben');
+
+-- One inbox can't be flooded with codes from many accounts.
+select tests.eq(public.backup_email_start(tests.id('ben'), 'Target@Else.com', 'h') ->> 'status', 'ok', 'one inbox: first code');
+select tests.eq(public.backup_email_start(tests.id('cat'), 'target@else.com', 'h') ->> 'status', 'ok', 'second, from another account');
+select tests.eq(public.backup_email_start(tests.id('dan'), 'target@else.com ', 'h') ->> 'status', 'ok', 'third');
+select tests.eq(public.backup_email_start(tests.id('eve'), 'target@else.com', 'h') ->> 'status', 'address_wait', 'a fourth code to the same inbox in an hour waits, whoever asks');
+
+-- The address stored is the address the code goes to. The mailer reads
+-- x<a@evil.com> as a@evil.com, so odd shapes would let one inbox back up
+-- many accounts and keep text in the column that isn't an address.
+select tests.eq(public.backup_email_start(tests.id('fay'), 'x<fay@evil.com>', 'h') ->> 'status', 'bad_email', 'no display names or brackets');
+select tests.eq(public.backup_email_start(tests.id('fay'), 'fay@evil.com,x.y', 'h') ->> 'status', 'bad_email', 'no lists');
+select tests.eq(public.backup_email_start(tests.id('fay'), 'fay@evil.com;x.y', 'h') ->> 'status', 'bad_email', 'no lists with ;');
+select tests.eq(public.backup_email_start(tests.id('fay'), '"f"@evil.com', 'h') ->> 'status', 'bad_email', 'no quotes');
+select tests.eq(public.backup_email_start(tests.id('fay'), E'fay@evil.com\r\nBcc: x@y.z', 'h') ->> 'status', 'bad_email', 'no line breaks');
+select tests.eq(public.backup_email_start(tests.id('fay'), 'fаy@evil.com', 'h') ->> 'status', 'bad_email', 'no look-alike letters (Cyrillic а)');
+select tests.eq(public.backup_email_start(tests.id('fay'), 'O''Brien+tunr@Mail.co.uk', 'h') ->> 'status', 'ok', 'ordinary addresses with '' and + are fine');
+select tests.fails($$ insert into public.backup_emails (user_id, email, verified_at) values (tests.id('gus'), 'x<gus@evil.com>', now()) $$, 'check', 'the table refuses odd shapes too');
+select tests.fails($$ insert into public.backup_emails (user_id, pending_email) values (tests.id('gus'), 'x<gus@evil.com>') $$, 'check', 'pending ones too');
+
+-- Every server email comes out of one daily budget (the Gmail sender is
+-- shared with Supabase's sign-up and password emails), so nobody can use
+-- up TUNR's sending and stop those.
+select tests.ok(public.mail_budget_left() > 0, 'budget left to start with');
+insert into public.recovery_sends (key) select 'mail' from generate_series(1, public.mail_budget_left());
+select tests.eq(public.mail_budget_left(), 0, 'spent');
+select tests.eq(public.backup_email_start(tests.id('gus'), 'gus.b@else.com', 'h') ->> 'status', 'busy', 'no more codes today once it''s spent');
+select tests.ok(not public.mail_budget_take(), 'nothing else can send either');
+select tests.eq((select pending_email from public.backup_emails where user_id = tests.id('gus')), null, 'no code was stored for gus');
+
+-- Parallel requests can't all slip under a limit: checks for one key run
+-- one at a time (two connections both passed a limit of 1 before 164).
+select tests.ok(pg_get_functiondef('public.recovery_take(text, int, int)'::regprocedure) like '%pg_advisory_xact_lock%', 'limit checks take a lock per key');
+select tests.ok(pg_get_functiondef('public.recovery_room(text, int, int)'::regprocedure) like '%pg_advisory_xact_lock%', 'peeks take the same lock');
 
 rollback;

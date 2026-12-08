@@ -10,7 +10,6 @@ export function backupError(body, what = "Couldn't do that.") {
     in_use: "That email is already on another TUNR account.",
     wait: "You've asked too many times for now (5 an hour, 10 a day). Wait a bit, then try again.",
     address_wait: "That address has had enough codes for now (3 an hour, 5 a day). Wait an hour, then try again.",
-    busy: `${what} (TUNR has sent too many emails today. Try again tomorrow)`,
     no_code: "That code isn't active any more. Send a new one.",
     expired: "That code ran out (they last 15 minutes). Send a new one.",
     too_many_tries: "Too many tries. Wait a while, or send a new code.",

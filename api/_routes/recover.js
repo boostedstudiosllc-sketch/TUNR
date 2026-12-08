@@ -4,18 +4,34 @@
 // verified backup email (163_backup_email.sql), a one-time sign-in link for
 // that account is emailed to it, and the account gets an alert. The answer
 // is the same whether or not it matched, so nobody can use this to find out
-// which emails are on TUNR. Limits: 3 an hour per address, 10 per network.
+// which emails are on TUNR (164_backup_email_fixes.sql):
+//   - the same words: once an address matched, a failure (no link, the email
+//     didn't send, TUNR's email budget just ran out) still answers "ok" and
+//     goes to the admins' app error log instead;
+//   - the same time: every answer after the lookup waits until `minMs`
+//     (3 seconds) from the start, long enough for a link and an email.
+// Limits: 3 an hour per address, 10 per network, and TUNR's daily email
+// budget (checked before the lookup, so "busy" is the same for everyone).
 //
-// Errors: method_not_allowed, bad_email, too_many_tries, email_not_configured,
-// recover_failed (`detail` says why), push_not_configured.
+// Errors: method_not_allowed, bad_email, too_many_tries, busy,
+// email_not_configured, recover_failed (`detail` says why; only before the
+// lookup), push_not_configured.
 
 import { createPushService } from "../_lib/push.js";
 import { createMailer, recoveryEmail } from "../_lib/mailer.js";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
-export function createHandler({ env = process.env, fetchImpl = fetch, mailer = null } = {}) {
+const MIN_MS = 3000;
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export function createHandler({ env = process.env, fetchImpl = fetch, mailer = null, minMs = MIN_MS, sleep = pause } = {}) {
   return async function handler(req, res) {
+    const started = Date.now();
+    const settle = async () => {
+      const left = minMs - (Date.now() - started);
+      if (left > 0) await sleep(left);
+    };
     if (req.method !== "POST") {
       res.setHeader("Allow", "POST");
       return res.status(405).json({ error: "method_not_allowed" });
@@ -35,14 +51,8 @@ export function createHandler({ env = process.env, fetchImpl = fetch, mailer = n
     const rpc = (fn, args) => service.rest(`/rest/v1/rpc/${fn}`, { method: "POST", body: JSON.stringify(args) });
     const sent = { status: "ok" };
 
-    try {
-      if (!(await rpc("recovery_take", { p_key: `recover-ip:${ip}`, p_max: 10, p_minutes: 60 }))) return res.status(429).json({ error: "too_many_tries" });
-      if (!(await rpc("recovery_take", { p_key: `recover:${email}`, p_max: 3, p_minutes: 60 }))) return res.status(429).json({ error: "too_many_tries" });
-
-      const rows = await rpc("backup_email_owner", { p_email: email });
-      const owner = Array.isArray(rows) ? rows[0] : null;
-      if (!owner?.user_id || !owner.login_email) return res.status(200).json(sent);
-
+    async function sendLink(owner) {
+      if (!(await rpc("mail_budget_take", {}))) throw new Error("TUNR's daily email budget ran out");
       const made = await service.rest("/auth/v1/admin/generate_link", {
         method: "POST",
         body: JSON.stringify({ type: "magiclink", email: owner.login_email }),
@@ -59,6 +69,31 @@ export function createHandler({ env = process.env, fetchImpl = fetch, mailer = n
         p_link: null,
         p_dedupe: null,
       }).catch((e) => console.error("recover notify", e)); // quiet: the link went out; the alert is extra
+    }
+
+    try {
+      if (!(await rpc("recovery_take", { p_key: `recover-ip:${ip}`, p_max: 10, p_minutes: 60 }))) return res.status(429).json({ error: "too_many_tries" });
+      if (!(await rpc("recovery_take", { p_key: `recover:${email}`, p_max: 3, p_minutes: 60 }))) return res.status(429).json({ error: "too_many_tries" });
+
+      if (!((await rpc("mail_budget_left", {})) > 0)) return res.status(429).json({ error: "busy" });
+
+      const rows = await rpc("backup_email_owner", { p_email: email });
+      const owner = Array.isArray(rows) ? rows[0] : null;
+      if (owner?.user_id && owner.login_email) {
+        try {
+          await sendLink(owner);
+        } catch (e) {
+          // quiet: telling this caller would tell them the email is someone's backup; the admins see it instead
+          console.error("recover send", e);
+          await rpc("report_app_error", {
+            p_shown: "A sign-in link to a backup email didn't go out.",
+            p_detail: String(e?.message || e).slice(0, 300),
+            p_page: "/api/recover",
+            p_agent: null,
+          }).catch((e2) => console.error("recover log", e2)); // quiet: already in the server log above
+        }
+      }
+      await settle();
       return res.status(200).json(sent);
     } catch (e) {
       console.error("recover", e);
