@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { bigButton, quietButton, muted } from "./Sheet.jsx";
 import LoadError from "./LoadError.jsx";
 import { supabase } from "../lib/supabase.js";
-import { loadBackupEmail, startBackupEmail, verifyBackupEmail, removeBackupEmail, makeBackupLogin, recoverWithBackup } from "../lib/backupEmail.js";
+import { loadBackupEmail, startBackupEmail, verifyBackupEmail, cancelBackupChange, removeBackupEmail, makeBackupLogin, recoverWithBackup } from "../lib/backupEmail.js";
 
 // Settings → Backup email (163): a second email for getting back in if the
 // sign-in email is lost. Add it, type the code it gets, done.
@@ -95,6 +95,11 @@ export default function BackupEmail({ user, onToast }) {
               DIFFERENT EMAIL
             </button>
           </div>
+          {b.email && (
+            <button disabled={busy} onClick={() => run(cancelBackupChange, `Kept ${b.email} as your backup`)} style={{ ...quietButton, marginTop: 8, padding: "14px 12px" }}>
+              KEEP MY CURRENT BACKUP
+            </button>
+          )}
         </div>
       )}
 

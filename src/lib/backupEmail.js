@@ -21,6 +21,7 @@ export async function loadBackupEmail() {
 }
 export const startBackupEmail = (email) => call("start", { email: String(email || "").trim() }, "Couldn't send the code.");
 export const verifyBackupEmail = (code) => call("verify", { code: String(code || "").replace(/\D/g, "") }, "Couldn't check that code.");
+export const cancelBackupChange = () => call("cancel", {}, "Couldn't cancel that change.");
 export const removeBackupEmail = () => call("remove", {}, "Couldn't remove your backup email.");
 export const makeBackupLogin = () => call("make_login", {}, "Couldn't change your sign-in email.");
 

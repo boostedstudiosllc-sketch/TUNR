@@ -21,6 +21,7 @@ function fake({ user = { id: "u1", email: "me@a.com" }, start = { status: "ok", 
     if (path === "/rest/v1/rpc/backup_email_start") return json(start);
     if (path === "/rest/v1/rpc/backup_email_verify") return json(verify);
     if (path === "/rest/v1/rpc/backup_email_remove") return json(null);
+    if (path === "/rest/v1/rpc/backup_email_cancel") return json(null);
     if (path === "/rest/v1/rpc/backup_email_used") return json(null);
     if (path === "/rest/v1/rpc/backup_email_owner") return json(owner);
     if (path === "/rest/v1/rpc/recovery_take") return json(typeof take === "function" ? take(body) : take);
@@ -280,4 +281,16 @@ test("backup email errors are in plain words", () => {
   assert.match(backupError({ error: "network" }, "Couldn't send the code."), /no connection/);
   assert.match(backupError({ error: "backup_failed", detail: "permission denied for table backup_emails" }, "Couldn't send the code."), /server is having trouble/, "server failures stay generic: no details from the server");
   assert.doesNotMatch(backupError({ error: "backup_failed", detail: "permission denied for table backup_emails" }), /table/);
+});
+
+test("backup email: cancel drops only the pending change, for the signed-in member, and sends nothing", async () => {
+  const f = fake();
+  const mail = fakeMailer();
+  const r = res();
+  await backupHandler({ env, fetchImpl: f.fetchImpl, mailer: mail })(post({ action: "cancel", user_id: "someone-else" }), r);
+  assert.equal(r.statusCode, 200);
+  const call = f.calls.find((c) => c.path === "/rest/v1/rpc/backup_email_cancel");
+  assert.deepEqual(call.body, { p_user: "u1" }, "the user comes from the session, not the body");
+  assert.ok(!f.calls.some((c) => c.path === "/rest/v1/rpc/backup_email_remove"), "the confirmed backup isn't removed");
+  assert.equal(mail.sent.length, 0);
 });

@@ -3,6 +3,7 @@
 // A second email for getting back in (163_backup_email.sql).
 //   { action: "start", email }  emails a 6-digit code to it (15 minutes)
 //   { action: "verify", code }  the code from that email: now it's live
+//   { action: "cancel" }        drops a change waiting for its code (165)
 //   { action: "remove" }        takes it off
 //   { action: "make_login" }    the backup becomes the sign-in email
 //
@@ -79,6 +80,10 @@ export function createHandler({ env = process.env, fetchImpl = fetch, mailer = n
         const r = await rpc("backup_email_verify", { p_user: user.id, p_code_hash: codeHash(user.id, code) });
         if (r?.status === "ok" && r.email) await tellLogin(backupAddedEmail(r.email));
         return answer(r);
+      }
+      if (body.action === "cancel") {
+        await rpc("backup_email_cancel", { p_user: user.id });
+        return res.status(200).json({ status: "ok" });
       }
       if (body.action === "remove") {
         await rpc("backup_email_remove", { p_user: user.id });
