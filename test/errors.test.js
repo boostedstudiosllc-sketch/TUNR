@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { friendlyWriteError } from "../src/lib/errors.js";
+import { friendlyWriteError, withReason } from "../src/lib/errors.js";
 
 const FALLBACK = "Couldn't post that.";
 
@@ -107,4 +107,8 @@ test("sign-in errors say what actually happened", async () => {
 
 test("a meet photo that isn't a TUNR upload says so (151)", () => {
   assert.match(friendlyWriteError({ message: "bad_photo_url" }, "Couldn't add that photo."), /uploaded from your phone/);
+});
+
+test("a story photo that's been removed says it's gone, not 'Object not found'", () => {
+  assert.equal(withReason("Couldn't load that story.", { message: "Object not found" }), "Couldn't load that story. (it isn't there any more)");
 });

@@ -72,7 +72,7 @@ const PAGES = {
   signIns: "Sign-in history",
   alertSound: "Alert sound",
   location: "Location",
-  social: "Notes, stories & messages",
+  social: "Stories & messages",
   contact: "Contact us",
   boosted: "Boosted businesses",
   boostedAdmin: "Boosted businesses",

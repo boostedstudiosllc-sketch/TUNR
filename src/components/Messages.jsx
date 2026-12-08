@@ -15,7 +15,7 @@ import {
   watchThread,
   storyPhotoUrl,
 } from "../lib/social.js";
-import { DM_MAX, ago, messageHint, seenLine, REQUEST_LIMIT } from "../lib/socialRules.js";
+import { DM_MAX, ago, chatTime, messageHint, seenLine, REQUEST_LIMIT } from "../lib/socialRules.js";
 import { blockUser } from "../lib/store.js";
 import LoadError from "./LoadError.jsx";
 
@@ -65,7 +65,7 @@ export function MessagesButton({ user, onOpen, refresh = 0 }) {
 // someone, { thread: id }, or { requests: true }.
 export default function Messages({ user, start, onClose, onOpenPerson, onToast, onChanged }) {
   const [view, setView] = useState(start?.requests ? "requests" : "chats");
-  const [chat, setChat] = useState(start?.thread ? { thread: start.thread } : start?.to ? { to: start.to } : null);
+  const [chat, setChat] = useState(start?.thread ? { thread: start.thread } : start?.to ? { to: start.to, username: start.username, avatar: start.avatar } : null);
   const [list, setList] = useState(null);
   const [error, setError] = useState("");
   const [tick, setTick] = useState(0);
@@ -131,14 +131,17 @@ export default function Messages({ user, start, onClose, onOpenPerson, onToast, 
                 <button
                   key={t.thread_id}
                   onClick={() => setChat({ thread: t.thread_id })}
-                  style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "10px 16px", background: "none", border: "none", color: "inherit", textAlign: "left", cursor: "pointer", minHeight: 64 }}
+                  style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "10px 16px", background: "none", border: "none", color: "inherit", textAlign: "left", cursor: "pointer", minHeight: 64, fontFamily: "'Barlow', sans-serif" }}
                 >
                   <Face url={t.other_avatar} name={t.other_username} size={50} />
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: "block", fontWeight: t.unread ? 800 : 600, fontSize: 15 }}>{t.other_username || "someone"}</span>
-                    <span style={{ display: "block", fontSize: 13.5, color: t.unread ? "var(--n-f0f0f0)" : "var(--n-888888)", fontWeight: t.unread ? 700 : 400, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                      {t.pending ? "Request sent · " : t.last_from_me ? "You: " : ""}
-                      {t.last_body} · {ago(t.last_at)}
+                    <span style={{ display: "flex", gap: 4, fontSize: 13.5, color: t.unread ? "var(--n-f0f0f0)" : "var(--n-888888)", fontWeight: t.unread ? 700 : 400 }}>
+                      <span style={{ minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        {t.pending ? "Request sent · " : t.last_from_me ? "You: " : ""}
+                        {t.last_body}
+                      </span>
+                      <span style={{ flexShrink: 0 }}>· {ago(t.last_at)}</span>
                     </span>
                   </span>
                   {t.unread && <span aria-label="unread" style={{ width: 9, height: 9, borderRadius: "50%", background: "#0080F0", flexShrink: 0 }} />}
@@ -163,6 +166,7 @@ function Chat({ user, chat, onBack, onOpenPerson, onToast }) {
   const [menu, setMenu] = useState(null); // a message
   const [tick, setTick] = useState(0);
   const bottom = useRef(null);
+  const box = useRef(null);
 
   // A chat with someone: find the existing one, or get ready for the first message.
   useEffect(() => {
@@ -196,7 +200,7 @@ function Chat({ user, chat, onBack, onOpenPerson, onToast }) {
     bottom.current?.scrollIntoView({ block: "end" });
   }, [data?.messages?.length]);
 
-  const who = data?.other || (other && { id: other.id, username: null });
+  const who = data?.other || (other && { id: other.id, username: chat.username || null, avatar_url: chat.avatar || null });
   const where = other?.where;
   const blockedNote = data?.blocked ? "You can't message each other." : where === "not_accepting" ? messageHint("not_accepting") : "";
 
@@ -208,6 +212,7 @@ function Chat({ user, chat, onBack, onOpenPerson, onToast }) {
     try {
       const r = await sendDm(who.id, body);
       setText("");
+      if (box.current) box.current.style.height = "";
       if (!threadId) setThreadId(r.thread);
       else setTick((t) => t + 1);
     } catch (err) {
@@ -230,6 +235,7 @@ function Chat({ user, chat, onBack, onOpenPerson, onToast }) {
   const msgs = data?.messages || [];
   const seen = seenLine(msgs, user.id, data?.other_read_at);
   const mineCount = msgs.filter((m) => m.sender_id === user.id).length;
+  const waiting = !!data?.pending && mineCount >= REQUEST_LIMIT;
 
   return (
     <>
@@ -238,9 +244,9 @@ function Chat({ user, chat, onBack, onOpenPerson, onToast }) {
           ←
         </button>
         {who && (
-          <button onClick={() => onOpenPerson?.(who.id)} style={{ display: "flex", alignItems: "center", gap: 10, background: "none", border: "none", color: "inherit", padding: 0, cursor: "pointer", minHeight: 44, minWidth: 0 }}>
-            <Face url={data?.other?.avatar_url} name={data?.other?.username || "?"} size={34} />
-            <span style={{ fontWeight: 800, fontSize: 16, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{data?.other?.username || "New message"}</span>
+          <button onClick={() => onOpenPerson?.(who.id)} style={{ display: "flex", alignItems: "center", gap: 10, background: "none", border: "none", color: "inherit", padding: 0, cursor: "pointer", minHeight: 44, minWidth: 0, fontFamily: "'Barlow', sans-serif" }}>
+            <Face url={who.avatar_url} name={who.username || "?"} size={34} />
+            <span style={{ fontWeight: 800, fontSize: 16, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{who.username ? `@${who.username}` : "New message"}</span>
           </button>
         )}
       </div>
@@ -258,12 +264,13 @@ function Chat({ user, chat, onBack, onOpenPerson, onToast }) {
           const gap = i > 0 && Date.parse(m.created_at) - Date.parse(msgs[i - 1].created_at) > 30 * 60 * 1000;
           return (
             <div key={m.id}>
-              {(i === 0 || gap) && <div style={{ textAlign: "center", fontSize: 11.5, color: "var(--n-777777)", margin: "10px 0 6px" }}>{new Date(m.created_at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}</div>}
+              {(i === 0 || gap) && <div style={{ textAlign: "center", fontSize: 11.5, color: "var(--n-777777)", margin: "10px 0 6px" }}>{chatTime(m.created_at)}</div>}
               {m.story_id !== null && m.story_id !== undefined && <StoryReplyTag photo={m.story_photo} mine={mine} />}
               <div style={{ display: "flex", justifyContent: mine ? "flex-end" : "flex-start", marginBottom: 4 }}>
                 <button
                   onClick={() => !m.removed && setMenu(m)}
-                  aria-label={`${mine ? "You" : data?.other?.username || "They"}: ${m.body}. Options`}
+                  disabled={m.removed}
+                  aria-label={m.removed ? m.body : `${mine ? "You" : data?.other?.username || "They"}: ${m.body}. Options`}
                   style={{
                     maxWidth: "78%",
                     padding: "9px 13px",
@@ -278,7 +285,7 @@ function Chat({ user, chat, onBack, onOpenPerson, onToast }) {
                     whiteSpace: "pre-wrap",
                     overflowWrap: "anywhere",
                     fontStyle: m.removed ? "italic" : "normal",
-                    cursor: "pointer",
+                    cursor: m.removed ? "default" : "pointer",
                     fontFamily: "'Barlow', sans-serif",
                   }}
                 >
@@ -321,16 +328,23 @@ function Chat({ user, chat, onBack, onOpenPerson, onToast }) {
             )}
             <form onSubmit={send} style={{ display: "flex", gap: 8, alignItems: "flex-end" }}>
               <textarea
+                ref={box}
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                disabled={waiting}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  // Grow with the message, up to the 120px cap.
+                  e.target.style.height = "auto";
+                  e.target.style.height = `${Math.min(120, e.target.scrollHeight + 2)}px`;
+                }}
                 onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && window.matchMedia?.("(pointer: fine)").matches && send(e)}
                 maxLength={DM_MAX}
                 rows={1}
                 aria-label="Message"
-                placeholder="Message…"
+                placeholder={waiting ? "Waiting for them to accept…" : "Message…"}
                 style={{ flex: 1, minWidth: 0, resize: "none", maxHeight: 120, padding: "11px 16px", borderRadius: 22, border: "1px solid var(--n-2a2a2a)", background: "var(--n-161616)", color: "var(--n-f0f0f0)", fontSize: 16, fontFamily: "'Barlow', sans-serif", outline: "none" }}
               />
-              <button type="submit" disabled={busy || !text.trim()} style={{ minHeight: 44, padding: "0 16px", borderRadius: 22, border: "none", background: text.trim() ? "#0080F0" : "var(--n-1a1a1a)", color: text.trim() ? "#fff" : "var(--n-666666)", fontWeight: 900, fontSize: 15, letterSpacing: 0.8, cursor: "pointer", fontFamily: "'Barlow Condensed', sans-serif" }}>
+              <button type="submit" disabled={busy || waiting || !text.trim()} style={{ minHeight: 44, padding: "0 16px", borderRadius: 22, border: "none", background: text.trim() ? "#0080F0" : "var(--n-1a1a1a)", color: text.trim() ? "#fff" : "var(--n-666666)", fontWeight: 900, fontSize: 15, letterSpacing: 0.8, cursor: "pointer", fontFamily: "'Barlow Condensed', sans-serif" }}>
                 {busy ? "…" : "SEND"}
               </button>
             </form>

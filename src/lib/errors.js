@@ -116,7 +116,7 @@ const PLAIN = [
   [/violates check constraint|violates not-null|invalid input syntax|value too long|out of range|\[2(3514|3502|2P02|2001|2003)\]/i, "something in it wasn't valid"],
   [/timed? ?out|timeout|\[57014\]/i, "it took too long. Try again"],
   [/too many requests|rate limit|\b429\b/i, "too many tries. Wait a minute and try again"],
-  [/PGRST116|JSON object requested, multiple \(or no\) rows|0 rows|\b404\b/i, "it isn't there any more"],
+  [/PGRST116|JSON object requested, multiple \(or no\) rows|0 rows|\b404\b|object not found/i, "it isn't there any more"],
   [/does not exist|schema cache|could not find the (function|table)|PGRST20[0-9]|\[(42883|42P01|42703)\]/i, "TUNR is being updated. Try again in a few minutes"],
   [/\b50[0-9]\b|internal server error|bad gateway|service unavailable|restarting|upstream|XX000|\[53[0-9]{3}\]|too many connections|server error/i, "TUNR's server is having trouble. Try again in a minute"],
 ];

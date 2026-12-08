@@ -240,7 +240,7 @@ function SignedIn({
         </div>
 
         {/* Photo and counts */}
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 14 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 14 }}>
           <ProfilePhoto
             personId={user.id}
             user={user}
@@ -726,7 +726,7 @@ function Stat({ n, label, onClick }) {
       <div style={{ fontSize: 20, fontWeight: 900, lineHeight: 1.1 }}>
         {n === undefined || n === null ? "–" : Number(n).toLocaleString("en-US")}
       </div>
-      <div style={{ fontSize: 9.5, color: "var(--n-8a8a8a)", letterSpacing: 0.5, fontWeight: 700, marginTop: 2, whiteSpace: "nowrap" }}>{label}</div>
+      <div style={{ fontSize: "clamp(8.5px, 2.5vw, 9.5px)", color: "var(--n-8a8a8a)", letterSpacing: 0.2, fontWeight: 700, marginTop: 2, whiteSpace: "nowrap" }}>{label}</div>
     </button>
   );
 }

@@ -223,7 +223,7 @@ export default function PersonProfile({ personId, user, onClose, onToast, onNeed
                     ...wideButton,
                     flex: 1,
                     background: person.i_follow ? "var(--n-1a1a1a)" : "#0080F0",
-                    color: person.i_follow ? "#DDD" : "#fff",
+                    color: person.i_follow ? "var(--n-dddddd)" : "#fff",
                     border: person.i_follow ? "1px solid var(--n-333333)" : "none",
                   }}
                 >
@@ -231,7 +231,7 @@ export default function PersonProfile({ personId, user, onClose, onToast, onNeed
                 </button>
                 {social?.message !== "not_accepting" && (
                   <button
-                    onClick={() => (user ? onMessage?.(personId) : onNeedAccount())}
+                    onClick={() => (user ? onMessage?.(personId, { username: person.username, avatar: person.avatar_url }) : onNeedAccount())}
                     title={messageHint(social?.message, person.username)}
                     style={{ ...wideButton, flex: 1, background: "var(--n-1a1a1a)", color: "var(--n-dddddd)", border: "1px solid var(--n-333333)" }}
                   >

@@ -19,6 +19,7 @@ export default function StoryViewer({ people, start = 0, me, onClose, onOpenPers
   const [typing, setTyping] = useState(false);
   const [reply, setReply] = useState("");
   const [sheet, setSheet] = useState(null); // "viewers" | "menu" | "report"
+  const [sure, setSure] = useState(false); // the second tap on delete
   const [drag, setDrag] = useState(null);
   const [progress, setProgress] = useState(0);
   const down = useRef(null);
@@ -52,6 +53,7 @@ export default function StoryViewer({ people, start = 0, me, onClose, onOpenPers
     if (!story) return;
     let alive = true;
     setUrl("");
+    setError("");
     setProgress(0);
     storyPhotoUrl(story.photo_path)
       .then((u) => alive && setUrl(u))
@@ -159,6 +161,8 @@ export default function StoryViewer({ people, start = 0, me, onClose, onOpenPers
   }
 
   async function remove() {
+    if (!sure) return setSure(true);
+    setSure(false);
     try {
       await deleteStory(story);
       onToast?.("Story deleted");
@@ -191,6 +195,8 @@ export default function StoryViewer({ people, start = 0, me, onClose, onOpenPers
           transition: drag == null ? "transform 0.25s ease" : "none",
         }}
       >
+        {/* A dark band so the name and buttons show on a bright photo. */}
+        <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 130, zIndex: 1, pointerEvents: "none", background: "linear-gradient(180deg, rgba(0,0,0,0.55), transparent)" }} />
         {/* Progress bars, one per story. */}
         <div style={{ display: "flex", gap: 3, padding: "calc(8px + env(safe-area-inset-top)) 8px 0", position: "relative", zIndex: 2 }}>
           {(stories || [null]).map((s, i) => (
@@ -204,7 +210,7 @@ export default function StoryViewer({ people, start = 0, me, onClose, onOpenPers
         <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 8px 0 12px", position: "relative", zIndex: 2 }}>
           <button
             onClick={() => (onClose(), onOpenPerson?.(person.user_id))}
-            style={{ display: "flex", alignItems: "center", gap: 8, background: "none", border: "none", color: "#fff", padding: 0, cursor: "pointer", minWidth: 0, minHeight: 44 }}
+            style={{ display: "flex", alignItems: "center", gap: 8, background: "none", border: "none", color: "#fff", padding: 0, cursor: "pointer", minWidth: 0, minHeight: 44, fontFamily: "inherit" }}
           >
             {person?.avatar_url ? (
               <img src={person.avatar_url} alt="" style={{ width: 32, height: 32, borderRadius: "50%", objectFit: "cover" }} />
@@ -244,9 +250,16 @@ export default function StoryViewer({ people, start = 0, me, onClose, onOpenPers
         {error && (
           <div role="alert" style={{ position: "absolute", left: 16, right: 16, top: "40%", zIndex: 3, padding: 14, borderRadius: 12, background: "rgba(0,0,0,0.75)", textAlign: "center" }}>
             {error}
-            <button onClick={onClose} style={{ ...pill, marginTop: 10, display: "block", width: "100%" }}>
-              CLOSE
-            </button>
+            <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+              <button onClick={onClose} style={{ ...pill, flex: 1, background: "rgba(255,255,255,0.14)" }}>
+                CLOSE
+              </button>
+              {stories && (
+                <button onClick={() => go(1)} style={{ ...pill, flex: 1, background: "#0080F0" }}>
+                  NEXT ›
+                </button>
+              )}
+            </div>
           </div>
         )}
 
@@ -286,13 +299,13 @@ export default function StoryViewer({ people, start = 0, me, onClose, onOpenPers
         )}
 
         {sheet && story && (
-          <div onClick={() => setSheet(null)} style={{ position: "absolute", inset: 0, zIndex: 5, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "flex-end" }}>
+          <div onClick={() => (setSheet(null), setSure(false))} style={{ position: "absolute", inset: 0, zIndex: 5, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "flex-end" }}>
             <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxHeight: "70%", overflowY: "auto", background: "#141414", borderRadius: "16px 16px 0 0", padding: "16px 16px calc(20px + env(safe-area-inset-bottom))" }}>
               {sheet === "viewers" && <Viewers storyId={story.id} onOpenPerson={(id) => (onClose(), onOpenPerson?.(id))} />}
               {sheet === "menu" &&
                 (mine ? (
-                  <button onClick={remove} style={{ ...row, color: "#F87171" }}>
-                    🗑 Delete this story
+                  <button onClick={remove} style={{ ...row, color: "#F87171", fontWeight: sure ? 800 : 400 }}>
+                    {sure ? "🗑 Tap again to delete it for good" : "🗑 Delete this story"}
                   </button>
                 ) : (
                   <button onClick={() => setSheet("report")} style={{ ...row, color: "#F87171" }}>
@@ -300,7 +313,7 @@ export default function StoryViewer({ people, start = 0, me, onClose, onOpenPers
                   </button>
                 ))}
               {sheet === "report" && <Report storyId={story.id} onDone={(msg) => (setSheet(null), onToast?.(msg))} />}
-              <button onClick={() => setSheet(null)} style={{ ...row, color: "#bbb" }}>
+              <button onClick={() => (setSheet(null), setSure(false))} style={{ ...row, color: "#bbb" }}>
                 Cancel
               </button>
             </div>
@@ -327,7 +340,7 @@ function Viewers({ storyId, onOpenPerson }) {
       {!list.length && <div style={{ color: "#aaa", fontSize: 14 }}>Nobody yet. Only you can see this list.</div>}
       {list.map((v) => (
         <button key={v.user_id} onClick={() => onOpenPerson(v.user_id)} style={{ ...row, display: "flex", alignItems: "center", gap: 10 }}>
-          {v.avatar_url ? <img src={v.avatar_url} alt="" style={{ width: 32, height: 32, borderRadius: "50%", objectFit: "cover" }} /> : <span style={{ width: 32, height: 32, borderRadius: "50%", background: "#2a2a2a" }} />}
+          {v.avatar_url ? <img src={v.avatar_url} alt="" style={{ width: 32, height: 32, borderRadius: "50%", objectFit: "cover" }} /> : <span aria-hidden="true" style={{ width: 32, height: 32, flexShrink: 0, borderRadius: "50%", background: "linear-gradient(135deg,#0080F0,#3CABFD)", display: "grid", placeItems: "center", fontWeight: 800, color: "#fff" }}>{(v.username || "?")[0].toUpperCase()}</span>}
           <span style={{ flex: 1, textAlign: "left" }}>@{v.username || "someone"}</span>
           <span style={{ color: "#888", fontSize: 12.5 }}>{ago(v.viewed_at)}</span>
         </button>
@@ -425,7 +438,7 @@ export function StoryComposer({ user, onClose, onPosted, onToast }) {
                 placeholder="Add a caption…"
                 style={{ width: "100%", boxSizing: "border-box", padding: "12px 14px", borderRadius: 12, border: "1px solid rgba(255,255,255,0.3)", background: "rgba(255,255,255,0.08)", color: "#fff", fontSize: 16, outline: "none" }}
               />
-              <div style={{ fontSize: 12.5, color: "#aaa", margin: "6px 2px 10px" }}>Shows for 24 hours. Location and camera details are removed from the photo.</div>
+              <div style={{ fontSize: 12.5, color: "#aaa", margin: "6px 2px 10px" }}>{caption.length > CAPTION_MAX - 30 && <b style={{ color: "#fff" }}>{CAPTION_MAX - caption.length} left · </b>}Shows for 24 hours. Location and camera details are removed from the photo.</div>
               <div style={{ display: "flex", gap: 8 }}>
                 <button onClick={() => pick.current?.click()} disabled={busy} style={{ ...pill, flex: 1, background: "rgba(255,255,255,0.12)" }}>
                   CHANGE

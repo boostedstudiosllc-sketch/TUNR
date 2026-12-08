@@ -13,11 +13,14 @@ import LoadError from "./LoadError.jsx";
 const UNSEEN = "conic-gradient(from 210deg, #0080F0, #7C3AED, #EC4899, #F97316, #0080F0)";
 
 // A photo with a story ring (unseen: colour; seen: grey) and a note above.
-export function StoryRing({ size = 64, state = null, note, onNote, onClick, label, children }) {
+// `reserve`: keep the note's space even without one, so a row lines up.
+// `wide`: on a profile the note gets two lines and more room.
+export function StoryRing({ size = 64, state = null, note, onNote, noteLabel, onClick, label, reserve = false, wide = false, children }) {
   const pad = state ? 3 : 0;
+  const top = wide ? 36 : 22;
   return (
-    <div style={{ position: "relative", flexShrink: 0, paddingTop: note !== undefined ? 22 : 0 }}>
-      {note !== undefined && <NoteBubble text={note} onClick={onNote} max={Math.max(size + 30, 96)} />}
+    <div style={{ position: "relative", flexShrink: 0, paddingTop: note !== undefined || reserve ? top : 0 }}>
+      {note !== undefined && <NoteBubble text={note} onClick={onNote} label={noteLabel} max={wide ? 170 : 76} lines={wide ? 2 : 1} />}
       <button
         type="button"
         onClick={onClick}
@@ -39,14 +42,15 @@ export function StoryRing({ size = 64, state = null, note, onNote, onClick, labe
 }
 
 // The note bubble. Empty and yours: "Note…" to add one.
-export function NoteBubble({ text, onClick, max = 110 }) {
+export function NoteBubble({ text, onClick, label, max = 110, lines = 1 }) {
   if (!text && !onClick) return null;
   const Tag = onClick ? "button" : "div";
+  const clamp = lines > 1 && text;
   return (
     <Tag
       type={onClick ? "button" : undefined}
       onClick={onClick}
-      aria-label={onClick ? (text ? `Your note: ${text}. Change it` : "Add a note") : `Note: ${text}`}
+      aria-label={label || (onClick ? (text ? `Your note: ${text}. Change it` : "Add a note") : `Note: ${text}`)}
       style={{
         position: "absolute",
         top: 0,
@@ -63,9 +67,12 @@ export function NoteBubble({ text, onClick, max = 110 }) {
         lineHeight: 1.25,
         fontWeight: 600,
         fontFamily: "'Barlow', sans-serif",
-        whiteSpace: "nowrap",
+        textAlign: "center",
         overflow: "hidden",
         textOverflow: "ellipsis",
+        ...(clamp
+          ? { display: "-webkit-box", WebkitLineClamp: lines, WebkitBoxOrient: "vertical", whiteSpace: "normal", width: "max-content", overflowWrap: "anywhere" }
+          : { whiteSpace: "nowrap" }),
         boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
         cursor: onClick ? "pointer" : "default",
       }}
@@ -135,6 +142,7 @@ export function StoryTray({ user, onToast, onOpenPerson, refresh = 0 }) {
               size={62}
               state={t.stories ? (t.unseen ? "unseen" : "seen") : null}
               note={t.note || undefined}
+              reserve
               onClick={() => (t.stories ? open(t) : onOpenPerson?.(t.user_id))}
               label={t.stories ? `@${t.username}'s story${t.unseen ? ", new" : ""}` : `@${t.username}'s profile`}
             >
@@ -177,7 +185,7 @@ export function StoryTray({ user, onToast, onOpenPerson, refresh = 0 }) {
 }
 
 // Your note: up to 60 characters, gone after 24 hours.
-export function NoteEditor({ user, current, onClose, onSaved, onToast }) {
+export function NoteEditor({ user, current, onClose, onSaved, onToast, zIndex }) {
   const [text, setText] = useState(current || "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -196,7 +204,7 @@ export function NoteEditor({ user, current, onClose, onSaved, onToast }) {
     }
   }
   return (
-    <Sheet onClose={onClose} label="Your note" portal>
+    <Sheet onClose={onClose} label="Your note" portal zIndex={zIndex}>
       <div style={sheetTitle}>📝 YOUR NOTE</div>
       <div style={{ ...muted, marginTop: 4 }}>Shows above your photo for 24 hours. Who sees it: Settings → Notes, stories & messages.</div>
       <div style={{ position: "relative", marginTop: 12 }}>
@@ -251,7 +259,9 @@ export function ProfilePhoto({ personId, user, username, avatar, size = 64, onTo
         size={size}
         state={state}
         note={mine ? s?.note || "" : s?.note || undefined}
+        wide
         onNote={mine ? () => setNoting(true) : s?.note ? () => setReporting(true) : undefined}
+        noteLabel={!mine && s?.note ? `@${username}'s note: ${s.note}` : undefined}
         onClick={s?.stories ? () => setViewing(true) : mine && user ? () => setComposing(true) : undefined}
         label={s?.stories ? `@${username}'s story` : mine ? "Add to your story" : undefined}
       >
@@ -267,10 +277,10 @@ export function ProfilePhoto({ personId, user, username, avatar, size = 64, onTo
           onChanged={reload}
         />
       )}
-      {noting && <NoteEditor user={user} current={s?.note} onClose={() => setNoting(false)} onSaved={reload} onToast={onToast} />}
+      {noting && <NoteEditor user={user} current={s?.note} onClose={() => setNoting(false)} onSaved={reload} onToast={onToast} zIndex={320} />}
       {composing && <StoryComposer user={user} onClose={() => setComposing(false)} onPosted={reload} onToast={onToast} />}
       {reporting && (
-        <Sheet onClose={() => setReporting(false)} label="Their note" portal>
+        <Sheet onClose={() => setReporting(false)} label="Their note" portal zIndex={320}>
           <div style={sheetTitle}>@{username}'s NOTE</div>
           <div style={{ fontSize: 17, marginTop: 10, fontFamily: "'Barlow', sans-serif", overflowWrap: "anywhere" }}>“{s?.note}”</div>
           <button

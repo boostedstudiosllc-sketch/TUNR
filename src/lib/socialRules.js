@@ -13,7 +13,7 @@ export const REQUEST_LIMIT = 3; // messages in a request before the other person
 export const AUDIENCES = [
   { id: "everyone", label: "Everyone", sub: "Anyone on TUNR (except people you block)." },
   { id: "followers", label: "Followers", sub: "Only people who follow you." },
-  { id: "mutuals", label: "People I follow back", sub: "Only followers you follow too." },
+  { id: "mutuals", label: "People you follow back", sub: "Only followers you follow too." },
 ];
 // Where messages land (Instagram's message controls). People you follow
 // always reach your chats.
@@ -68,6 +68,19 @@ export function ago(when, now = Date.now()) {
   if (s < 86400) return `${Math.floor(s / 3600)}h`;
   if (s < 86400 * 7) return `${Math.floor(s / 86400)}d`;
   return `${Math.floor(s / (86400 * 7))}w`;
+}
+
+// The time line between messages: "Sun 12:21 PM" within the last 6 days,
+// with the date after that ("Nov 15, 12:21 PM"), and the year if it isn't this one.
+export function chatTime(when, now = Date.now()) {
+  const t = typeof when === "string" ? Date.parse(when) : +when;
+  if (!Number.isFinite(t)) return "";
+  const d = new Date(t);
+  const recent = now - t < 6 * 86400 * 1000 && now >= t - 60000;
+  const opts = recent
+    ? { weekday: "short", hour: "numeric", minute: "2-digit" }
+    : { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", ...(d.getFullYear() !== new Date(now).getFullYear() ? { year: "numeric" } : {}) };
+  return d.toLocaleString("en-US", opts);
 }
 
 // The file name a story photo is uploaded as: <user>/<random>.jpg (the

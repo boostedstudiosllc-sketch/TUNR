@@ -1028,7 +1028,7 @@ export default function App() {
 
   // The message pop-up, on every screen (the welcome, terms and landing pages too).
   const toastView = toasts.length > 0 && (
-    <div style={{ position: "fixed", bottom: 92, left: "50%", transform: "translateX(-50%)", width: "min(380px, calc(100vw - 32px))", display: "flex", flexDirection: "column", alignItems: "center", gap: 8, zIndex: 520, pointerEvents: "none" }}>
+    <div style={{ position: "fixed", bottom: 92, left: "50%", transform: "translateX(-50%)", width: "min(380px, calc(100vw - 32px))", display: "flex", flexDirection: "column", alignItems: "center", gap: 8, zIndex: 700, pointerEvents: "none" }}>
       {toasts.map((t) => (
         <div
           key={t.id}
@@ -1205,7 +1205,7 @@ export default function App() {
             {cityLine(myCity)}
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div className="top-actions" style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <ThemeToggle />
         <ParkedCar onToast={showToast} />
         <Checklist user={user} onToast={showToast} />
@@ -1214,6 +1214,7 @@ export default function App() {
         <NotificationBell user={user} onOpenLink={openLink} onToast={showToast} onOpenSettings={() => setShowAlerts(true)} />
         <button
           className="action-btn"
+          aria-label="Post a meet"
           onClick={() => {
             if (needsAccount) {
               setTab("profile");
@@ -1234,7 +1235,7 @@ export default function App() {
             whiteSpace: "nowrap",
           }}
         >
-          + POST<span className="hide-narrow"> MEET</span>
+          +<span className="hide-tiny"> POST</span><span className="hide-narrow"> MEET</span>
         </button>
         </div>
       </div>
@@ -2077,7 +2078,7 @@ export default function App() {
         <PersonProfile
           personId={personView}
           user={user}
-          onMessage={(id) => (setPersonView(null), setDms({ to: id }))}
+          onMessage={(id, who) => (setPersonView(null), setDms({ to: id, ...who }))}
           onOpenPerson={setPersonView}
           onClose={() => setPersonView(null)}
           onToast={showToast}
@@ -2170,7 +2171,9 @@ function GlobalStyles() {
     <style>{`
       * { box-sizing: border-box; margin: 0; padding: 0; }
       ::-webkit-scrollbar { width: 0; height: 0; }
-      @media (max-width: 379px) { .hide-narrow { display: none; } }
+      @media (max-width: 429px) { .hide-narrow { display: none; } }
+      @media (max-width: 379px) { .hide-tiny { display: none; } }
+      @media (max-width: 429px) { .top-actions { gap: 4px !important; } }
       /* Games: holding a button steers, it never selects text or opens the copy menu. */
       .tunr-game, .tunr-game * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
       .tunr-game input, .tunr-game textarea { -webkit-user-select: text; user-select: text; }

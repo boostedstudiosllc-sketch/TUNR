@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { NOTE_MAX, CAPTION_MAX, DM_MAX, REQUEST_LIMIT, AUDIENCES, DM_FOLLOWERS, DM_OTHERS, socialError, messageHint, ago, storyPath, stepStory, seenLine } from "../src/lib/socialRules.js";
+import { NOTE_MAX, CAPTION_MAX, DM_MAX, REQUEST_LIMIT, AUDIENCES, DM_FOLLOWERS, DM_OTHERS, socialError, messageHint, ago, storyPath, stepStory, seenLine, chatTime } from "../src/lib/socialRules.js";
 import { cleanExpiredStories } from "../api/_lib/stories.js";
 
 const sql = readFileSync(new URL("../supabase/migrations/161_notes_stories_messages.sql", import.meta.url), "utf8");
@@ -80,4 +80,13 @@ test("only the person a message was sent to can report it, and messages never go
   assert.match(sql, /with check \(user_id = auth\.uid\(\) and target_type <> 'message'\)/);
   assert.match(sql, /m\.sender_id <> auth\.uid\(\) and auth\.uid\(\) in \(t\.a, t\.b\)/);
   assert.doesNotMatch(sql, /is_admin\(\)[^;]*dm_messages/, "no admin read path to messages");
+});
+
+test("chat times: weekday for this week, the date for anything older", () => {
+  const now = Date.parse("2026-12-08T18:00:00");
+  assert.match(chatTime("2026-12-06T12:21:00", now), /^Sun,? 12:21\sPM$/);
+  assert.match(chatTime("2026-11-15T12:21:00", now), /^Nov 15,? 12:21\sPM$/);
+  assert.match(chatTime("2025-11-15T12:21:00", now), /2025/);
+  assert.doesNotMatch(chatTime("2026-11-15T12:21:00", now), /2026/, "no year for this year");
+  assert.equal(chatTime("not a date", now), "");
 });
