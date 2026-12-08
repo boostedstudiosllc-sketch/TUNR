@@ -10,6 +10,7 @@
 // and add a line below.
 
 const ROUTES = {
+  "backup-email": () => import("./_routes/backup-email.js"),
   "confirm-email": () => import("./_routes/confirm-email.js"),
   daily: () => import("./_routes/daily.js"),
   help: () => import("./_routes/help.js"),
@@ -25,6 +26,7 @@ const ROUTES = {
   promote: () => import("./_routes/promote.js"),
   push: () => import("./_routes/push.js"),
   "read-flyer": () => import("./_routes/read-flyer.js"),
+  recover: () => import("./_routes/recover.js"),
   reminders: () => import("./_routes/reminders.js"),
   "rush-finish": () => import("./_routes/rush-finish.js"),
   shop: () => import("./_routes/shop.js"),

@@ -31,6 +31,7 @@ ACCOUNTS
 - Sign up with email and password. You must be 18 or older.
 - Confirm your email by tapping the link we email you. Until you do, you can browse and RSVP, but not chat, post, or use linkups. Unconfirmed accounts are deleted after 7 days (after two emails). Didn't get it? Check spam, or use "Resend email" at the top of the app.
 - Forgot your password: on the log-in screen, tap "Forgot password".
+- Backup email: Profile → ⚙️ Settings → Backup email. Add a second email and type the 6-digit code we send it. If you ever lose your sign-in email, tap "Lost access to your email? Use your backup email" on the log-in screen and we'll send a sign-in link there. Once in, you can make the backup your sign-in email. Text-message (phone) sign-in isn't available.
 - Delete your account: Profile → ⚙️ Settings, at the bottom → DELETE MY ACCOUNT. It can't be undone.
 
 MEETS

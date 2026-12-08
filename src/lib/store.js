@@ -902,7 +902,7 @@ function signInErrorMessage(b) {
 
 // POST to one of TUNR's server functions; the reply's JSON, with `error`
 // set when it failed.
-async function callApi(path, payload, token = null) {
+export async function callApi(path, payload, token = null) {
   let res;
   try {
     res = await fetch(path, {

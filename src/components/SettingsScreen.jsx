@@ -26,6 +26,7 @@ import { openInvites } from "../lib/invites.js";
 import { MeetHistory, InviteHistory, TransactionLog, SignInHistory, AlertSound } from "./ActivityPages.jsx";
 import { FeedbackPage, FeedbackInbox } from "./Feedback.jsx";
 import SocialSettings from "./SocialSettings.jsx";
+import BackupEmail from "./BackupEmail.jsx";
 import { LocationPage, LocationPill, useLocationStatus } from "./LocationAccess.jsx";
 import { loadMyStreak, setHiddenFromLeaderboards } from "../lib/points.js";
 import BoostedPage, { BoostedAdmin } from "./BoostedStudios.jsx";
@@ -73,6 +74,7 @@ const PAGES = {
   alertSound: "Alert sound",
   location: "Location",
   social: "Stories & messages",
+  backupEmail: "Backup email",
   contact: "Contact us",
   boosted: "Boosted businesses",
   boostedAdmin: "Boosted businesses",
@@ -340,6 +342,7 @@ export default function SettingsScreen({
                 onClick={() => open("email")}
               />
               <Row icon="🔑" label="Password" sub="Change your password" onClick={() => open("password")} />
+              <Row icon="🛟" label="Backup email" sub="A second email for getting back in" onClick={() => open("backupEmail")} />
               <Row icon="⭐" label="Points & rewards" sub="Check in at meets, trade points for merch" onClick={() => open("points")} />
               <Row icon="💎" label="TUNR+ membership" sub={profile.isMember ? "You're a member · billing and perks" : "Discounts, streak restores and more"} onClick={() => follow("open:membership")} />
               <Row icon="🎁" label="Invite friends" sub="Unlock more cars, clubs and profile flair" onClick={() => openInvites()} />
@@ -539,6 +542,8 @@ function SubPage({ page, user, profile, account, onToast, onCohostChange, onFoll
       return <LocationPage onToast={onToast} />;
     case "social":
       return <SocialSettings user={user} onToast={onToast} />;
+    case "backupEmail":
+      return <BackupEmail user={user} onToast={onToast} />;
     case "boosted":
       return <BoostedPage onOpenPerks={() => onFollow("tab:perks")} user={user} onToast={onToast} onNeedAccount={() => {}} />;
     case "boostedAdmin":

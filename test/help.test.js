@@ -167,3 +167,9 @@ test("Help explains notes, stories and messages, and where their settings live",
   assert.match(HELP_GUIDE, /Messages: [^\n]*Requests until you accept/);
   assert.match(HELP_GUIDE, /Settings → Notes, stories & messages/);
 });
+
+test("Help explains the backup email and says phone sign-in isn't offered (163)", () => {
+  assert.match(HELP_GUIDE, /Settings → Backup email/);
+  assert.match(HELP_GUIDE, /Lost access to your email\? Use your backup email/);
+  assert.match(HELP_GUIDE, /phone\) sign-in isn't available/);
+});

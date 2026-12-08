@@ -70,7 +70,8 @@ export default function PrivacyPolicy({ onClose }) {
           the city on your profile. If you sign in with Google, Google shares your name and email
           address with us. We also record which link you signed up through (for example, one
           posted on TikTok or Instagram), and each time you agree to our terms: which version, when,
-          and how.
+          and how. If you add a backup email, we keep it to send you a sign-in link if you lose
+          your main email, and nothing else. You can remove it any time in Settings → Backup email.
           <br />
           <br />
           <strong>Requests about a listing:</strong> if you ask us to remove, fix or hand over a
@@ -232,7 +233,7 @@ export default function PrivacyPolicy({ onClose }) {
           garage), the meets you post, your comments,
           and your badges (Day 1 and its member number, founding host) are visible to everyone. If
           you're a verified host, the Instagram account linked to your host name is public too.
-          Your email address is never shown to other users.
+          Your email addresses (sign-in and backup) are never shown to other users.
           <br />
           <br />
           <strong>RSVPs:</strong> when you RSVP with a car, that meet's attendee list shows the

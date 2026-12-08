@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import PasswordChecklist from "./PasswordChecklist.jsx";
+import { RecoverWithBackup } from "./BackupEmail.jsx";
 import { passwordProblem } from "../lib/passwordRules.js";
 import {
   signUpWithPassword,
@@ -51,6 +52,7 @@ export default function AuthForm({ onDone, initialUsername = "", initialMode = "
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [emailProblem, setEmailProblem] = useState(null);
   const [showWhy, setShowWhy] = useState(false);
+  const [recovering, setRecovering] = useState(false); // "Lost access to your email?"
 
   useEffect(() => {
     let alive = true;
@@ -120,6 +122,8 @@ export default function AuthForm({ onDone, initialUsername = "", initialMode = "
       setBusy(false);
     }
   }
+
+  if (recovering) return <RecoverWithBackup onDone={() => setRecovering(false)} />;
 
   return (
     <div>
@@ -451,6 +455,17 @@ export default function AuthForm({ onDone, initialUsername = "", initialMode = "
           >
             ← Back to log in
           </button>
+        )}
+        {(mode === "login" || mode === "reset") && (
+          <div>
+            <button
+              type="button"
+              onClick={() => (setRecovering(true), setError(""), setNotice(""))}
+              style={{ background: "none", border: "none", color: "var(--n-666666)", fontSize: 12, cursor: "pointer", fontFamily: "'Barlow', sans-serif", minHeight: 36 }}
+            >
+              Lost access to your email? Use your backup email
+            </button>
+          </div>
         )}
       </div>
       {showTerms && <TermsOfService readOnly onClose={() => setShowTerms(false)} />}
