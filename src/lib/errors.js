@@ -121,7 +121,7 @@ const PLAIN = [
   [/\b50[0-9]\b|internal server error|bad gateway|service unavailable|restarting|upstream|XX000|\[53[0-9]{3}\]|too many connections|server error/i, "TUNR's server is having trouble. Try again in a minute"],
 ];
 // Words that only a developer would understand.
-const TECHNICAL = /\b(table|relation|column|function|schema|constraint|syntax|operator|uuid|jsonb|PGRST|SQLSTATE|postgres|supabase|TypeError|ReferenceError|SyntaxError|undefined|null value|is not a function|Cannot read prop|stack|API key|sk_(test|live)|stripe|webhook|env|VITE_|HTTP \d{3}|status \d{3})\b|PGRST\w*|\[[0-9A-Z]{5}\]/i;
+const TECHNICAL = /\b(table|relation|column|function|schema|constraint|syntax|operator|uuid|jsonb|PGRST|SQLSTATE|postgres|supabase|TypeError|ReferenceError|SyntaxError|undefined|null value|is not a function|Cannot read prop|stack|API key|sk_(test|live)|stripe|webhook|env|VITE_|HTTP \d{3}|status \d{3}|API \d{3})\b|PGRST\w*|\b[A-Z][A-Z0-9]*_[A-Z0-9_]*(KEY|SECRET|TOKEN|URL|PASS)\b|\[[0-9A-Z]{5}\]/i;
 
 // Would a member need a developer to understand this?
 export function looksTechnical(text) {

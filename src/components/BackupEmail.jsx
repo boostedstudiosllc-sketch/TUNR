@@ -41,6 +41,12 @@ export default function BackupEmail({ user, onToast }) {
   const send = (to) => run(() => startBackupEmail(to), "Code sent. Check that inbox (and spam).").then((ok) => ok && (setCode(""), setChanging(false)));
   const verify = () => run(() => verifyBackupEmail(code), "Backup email added").then((ok) => ok && setCode(""));
   const second = (what, fn) => (sure === what ? (setSure(null), fn()) : setSure(what));
+  // A second tap only counts for 4 seconds.
+  useEffect(() => {
+    if (!sure) return;
+    const t = setTimeout(() => setSure(null), 4000);
+    return () => clearTimeout(t);
+  }, [sure]);
 
   if (error) return <LoadError message={error} onRetry={() => setTick((t) => t + 1)} />;
   if (!b) return <div style={{ color: "var(--n-777777)", fontFamily: "'Barlow', sans-serif" }}>Loading…</div>;
@@ -58,7 +64,7 @@ export default function BackupEmail({ user, onToast }) {
         <div style={{ marginTop: 16, padding: 14, borderRadius: 12, background: "var(--n-141414)", border: "1px solid var(--n-262626)" }}>
           <div style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: 1.4, color: "var(--n-888888)" }}>YOUR BACKUP EMAIL</div>
           <div style={{ fontSize: 16, fontWeight: 700, marginTop: 4, overflowWrap: "anywhere" }}>
-            {b.email} <span style={{ color: "#10B981", fontSize: 13 }}>✓ confirmed</span>
+            <Addr email={b.email} /> <span style={{ color: "#10B981", fontSize: 13, whiteSpace: "nowrap" }}>✓ confirmed</span>
           </div>
         </div>
       )}
@@ -66,7 +72,8 @@ export default function BackupEmail({ user, onToast }) {
       {pending && (
         <div style={{ marginTop: 16 }}>
           <div style={{ fontSize: 14.5, lineHeight: 1.5 }}>
-            We sent a 6-digit code to <b style={{ overflowWrap: "anywhere" }}>{b.pending_email}</b>. It works for 15 minutes.
+            We sent a 6-digit code to <b><Addr email={b.pending_email} /></b>. It works for 15 minutes.
+            {b.email && <> Until you confirm it, <b><Addr email={b.email} /></b> stays your backup.</>}
           </div>
           <input
             value={code}
@@ -119,11 +126,7 @@ export default function BackupEmail({ user, onToast }) {
         </form>
       )}
 
-      {problem && (
-        <div role="alert" style={{ color: "var(--a-f87171)", fontSize: 13.5, fontWeight: 700, marginTop: 10, lineHeight: 1.4 }}>
-          {problem}
-        </div>
-      )}
+      {problem && !(b.email && !changing && !pending) && <Problem text={problem} />}
 
       {b.email && !changing && !pending && (
         <div style={{ marginTop: 12 }}>
@@ -141,13 +144,14 @@ export default function BackupEmail({ user, onToast }) {
                 }),
               )
             }
-            style={{ ...quietButton, marginTop: 8 }}
+            style={{ ...quietButton, ...(sure === "login" ? armed : null), marginTop: 8, padding: "14px 12px" }}
           >
-            {sure === "login" ? "TAP AGAIN: SIGN IN WITH THIS EMAIL FROM NOW ON" : "MAKE IT MY SIGN-IN EMAIL"}
+            {sure === "login" ? "TAP AGAIN TO SWITCH" : "MAKE IT MY SIGN-IN EMAIL"}
           </button>
-          <button disabled={busy} onClick={() => second("remove", () => run(removeBackupEmail, "Backup email removed"))} style={{ ...quietButton, marginTop: 8, color: "var(--a-f87171)" }}>
+          <button disabled={busy} onClick={() => second("remove", () => run(removeBackupEmail, "Backup email removed"))} style={{ ...quietButton, ...(sure === "remove" ? armed : null), marginTop: 8, padding: "14px 12px", color: "var(--a-f87171)" }}>
             {sure === "remove" ? "TAP AGAIN TO REMOVE IT" : "REMOVE"}
           </button>
+          {problem && <Problem text={problem} />}
           <div style={{ ...muted, fontSize: 12.5, marginTop: 10, lineHeight: 1.5 }}>
             Lost your sign-in email? Make the backup your sign-in email, then add a new backup.
           </div>
@@ -179,7 +183,7 @@ export function RecoverWithBackup({ initialEmail = "", onDone }) {
   if (sent)
     return (
       <div role="status" style={{ fontFamily: "'Barlow', sans-serif", fontSize: 14.5, lineHeight: 1.5 }}>
-        If <b style={{ overflowWrap: "anywhere" }}>{email.trim()}</b> is a confirmed backup email on a TUNR account, a sign-in link is on its way. Check that inbox and spam. It works once, within an hour.
+        If <b><Addr email={email.trim()} /></b> is a confirmed backup email on a TUNR account, a sign-in link is on its way. Check that inbox and spam. It works once, within an hour.
         <button type="button" onClick={onDone} style={{ ...quietButton, marginTop: 12 }}>
           BACK TO SIGN IN
         </button>
@@ -187,6 +191,7 @@ export function RecoverWithBackup({ initialEmail = "", onDone }) {
     );
   return (
     <form onSubmit={submit} style={{ fontFamily: "'Barlow', sans-serif" }}>
+      <div style={{ fontSize: 17, fontWeight: 900, letterSpacing: 1, fontFamily: "'Barlow Condensed', sans-serif", marginBottom: 6 }}>SIGN IN WITH YOUR BACKUP EMAIL</div>
       <div style={{ ...muted, lineHeight: 1.5 }}>Can't get into your sign-in email? Enter the backup email you added in Settings and we'll send a sign-in link there.</div>
       <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" aria-label="Backup email" placeholder="Backup email" style={{ ...field, marginTop: 10 }} />
       {problem && (
@@ -198,11 +203,35 @@ export function RecoverWithBackup({ initialEmail = "", onDone }) {
         {busy ? "SENDING…" : "SEND SIGN-IN LINK"}
       </button>
       <button type="button" onClick={onDone} style={{ ...quietButton, marginTop: 8 }}>
-        BACK
+        BACK TO LOG IN
       </button>
-      <div style={{ ...muted, fontSize: 12.5, marginTop: 10, lineHeight: 1.5 }}>No backup email? Email boostedstudiosllc@gmail.com with your username and we'll help you prove the account is yours.</div>
+      <div style={{ ...muted, fontSize: 12.5, marginTop: 10, lineHeight: 1.5 }}>No backup email? Email{" "}
+        <a href="mailto:boostedstudiosllc@gmail.com?subject=TUNR%20account%20recovery" style={{ color: "var(--a-3cabfd)", fontWeight: 700 }}>
+          boostedstudiosllc@gmail.com
+        </a>{" "}
+        with your username and we'll help you prove the account is yours.</div>
     </form>
   );
 }
 
+// An address that breaks after the @ rather than mid-word.
+function Addr({ email }) {
+  const [name, ...rest] = String(email || "").split("@");
+  return rest.length ? (
+    <span style={{ overflowWrap: "anywhere" }}>
+      {name}@<wbr />
+      {rest.join("@")}
+    </span>
+  ) : (
+    <span style={{ overflowWrap: "anywhere" }}>{email}</span>
+  );
+}
+function Problem({ text }) {
+  return (
+    <div role="alert" style={{ color: "var(--a-f87171)", fontSize: 13.5, fontWeight: 700, marginTop: 10, lineHeight: 1.4 }}>
+      {text}
+    </div>
+  );
+}
+const armed = { border: "1px solid var(--a-f87171)", color: "var(--a-f87171)", fontWeight: 900 };
 const field = { width: "100%", boxSizing: "border-box", padding: "13px 14px", borderRadius: 12, border: "1px solid var(--n-2a2a2a)", background: "var(--n-161616)", color: "var(--n-f0f0f0)", fontSize: 16, fontFamily: "'Barlow', sans-serif", outline: "none" };
