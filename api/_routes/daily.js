@@ -13,6 +13,7 @@ import { createPushService } from "../_lib/push.js";
 import { refundCancelledTickets } from "./tickets.js";
 import { createAccounts } from "../_lib/accounts.js";
 import { queueMeetReminders } from "./reminders.js";
+import { cleanExpiredStories } from "../_lib/stories.js";
 
 // Boost Day (132): on Sundays (Atlanta time) pick next week's day; every
 // day, send the morning alert if today is it (the database does it once).
@@ -101,6 +102,12 @@ export function createHandler({ env = process.env, fetchImpl = fetch, webpushImp
       out.ticketRefunds = await refundCancelledTickets(service, { env, fetchImpl });
     } catch (e) {
       out.ticketRefundsError = String(e?.message || e).slice(0, 200);
+    }
+    try {
+      // Stories (161): delete photos and stories past their 24 hours.
+      out.storiesCleared = await cleanExpiredStories(service);
+    } catch (e) {
+      out.storiesError = String(e?.message || e).slice(0, 200);
     }
     try {
       out.accounts = await createAccounts(service, { now }).runDaily();

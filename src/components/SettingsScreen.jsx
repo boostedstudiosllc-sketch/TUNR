@@ -25,6 +25,7 @@ import { SHOP_OPEN } from "../lib/points.js";
 import { openInvites } from "../lib/invites.js";
 import { MeetHistory, InviteHistory, TransactionLog, SignInHistory, AlertSound } from "./ActivityPages.jsx";
 import { FeedbackPage, FeedbackInbox } from "./Feedback.jsx";
+import SocialSettings from "./SocialSettings.jsx";
 import { LocationPage, LocationPill, useLocationStatus } from "./LocationAccess.jsx";
 import { loadMyStreak, setHiddenFromLeaderboards } from "../lib/points.js";
 import BoostedPage, { BoostedAdmin } from "./BoostedStudios.jsx";
@@ -71,6 +72,7 @@ const PAGES = {
   signIns: "Sign-in history",
   alertSound: "Alert sound",
   location: "Location",
+  social: "Notes, stories & messages",
   contact: "Contact us",
   boosted: "Boosted businesses",
   boostedAdmin: "Boosted businesses",
@@ -395,6 +397,7 @@ export default function SettingsScreen({
                 right={<LocationPill status={locStatus} />}
                 onClick={() => open("location")}
               />
+              <Row icon="💬" label="Notes, stories & messages" sub="Who sees your note and stories, who can message you" onClick={() => open("social")} />
               <Row icon="🔇" label="Restricted accounts" value={counts.restricted ? String(counts.restricted) : ""} onClick={() => open("restricted")} />
               <Row icon="🚫" label="Blocked accounts" value={counts.blocked ? String(counts.blocked) : ""} onClick={() => open("blocked")} />
               <Row
@@ -534,6 +537,8 @@ function SubPage({ page, user, profile, account, onToast, onCohostChange, onFoll
       return <AlertSound onToast={onToast} />;
     case "location":
       return <LocationPage onToast={onToast} />;
+    case "social":
+      return <SocialSettings user={user} onToast={onToast} />;
     case "boosted":
       return <BoostedPage onOpenPerks={() => onFollow("tab:perks")} user={user} onToast={onToast} onNeedAccount={() => {}} />;
     case "boostedAdmin":

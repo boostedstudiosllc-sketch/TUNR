@@ -17,6 +17,7 @@ import { wrappedYearToOffer } from "../lib/wrappedSlides.js";
 import { PostCard, Segments, Logo } from "./CommunityBits.jsx";
 import { failWith } from "../lib/toast.js";
 import Drives from "./Drives.jsx";
+import { ProfilePhoto } from "./Social.jsx";
 
 const legalButton = {
   flex: 1,
@@ -240,7 +241,15 @@ function SignedIn({
 
         {/* Photo and counts */}
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 14 }}>
-          <Avatar url={p.avatarUrl} name={p.username} size={72} ring ringColor={p.profileColor || social?.profile_color || undefined} />
+          <ProfilePhoto
+            personId={user.id}
+            user={user}
+            username={p.username}
+            size={72}
+            onToast={onToast}
+            onOpenPerson={onOpenPerson}
+            avatar={<Avatar url={p.avatarUrl} name={p.username} size={72} ring ringColor={p.profileColor || social?.profile_color || undefined} />}
+          />
           <div style={{ flex: 1, minWidth: 0, display: "flex", justifyContent: "space-between" }}>
             <Stat n={counts?.went} label="WENT TO" onClick={() => setSettings({ page: "meetHistory" })} />
             <Stat

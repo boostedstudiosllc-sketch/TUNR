@@ -16,6 +16,8 @@ import { photoPageLink } from "../lib/photographer.js";
 import { loadPersonClubs, kindLabel } from "../lib/community.js";
 import { Logo, ReportSheet } from "./CommunityBits.jsx";
 import { Avatar } from "./EditProfile.jsx";
+import { ProfilePhoto } from "./Social.jsx";
+import { messageHint } from "../lib/socialRules.js";
 import { GarageShowroom } from "./Showroom.jsx";
 import StandingBadge from "./StandingBadge.jsx";
 import { failWith } from "../lib/toast.js";
@@ -23,7 +25,7 @@ import LoadError from "./LoadError.jsx";
 
 // Someone's profile, opened from their name in a meet chat: follow them,
 // see their cars, or block or restrict them.
-export default function PersonProfile({ personId, user, onClose, onToast, onNeedAccount, onOpenHost, onChanged }) {
+export default function PersonProfile({ personId, user, onClose, onToast, onNeedAccount, onOpenHost, onChanged, onMessage, onOpenPerson }) {
   const [person, setPerson] = useState(undefined); // undefined = loading
   const [loadErr, setLoadErr] = useState("");
   const [cars, setCars] = useState([]);
@@ -36,6 +38,7 @@ export default function PersonProfile({ personId, user, onClose, onToast, onNeed
   // Their garage in 3D, open on this car.
   const [showroom, setShowroom] = useState(null);
   const [counts, setCounts] = useState(null);
+  const [social, setSocial] = useState(null); // note, stories, whether you can message them
 
   async function refresh() {
     const p = await getPerson(personId);
@@ -127,7 +130,15 @@ export default function PersonProfile({ personId, user, onClose, onToast, onNeed
         ) : (
           <>
             <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: -6 }}>
-              <Avatar url={person.avatar_url} name={person.username || "?"} size={64} ring={Boolean(person.profile_color)} ringColor={person.profile_color || undefined} />
+              <ProfilePhoto
+                personId={personId}
+                user={user}
+                username={person.username}
+                onToast={onToast}
+                onOpenPerson={onOpenPerson}
+                onSocial={setSocial}
+                avatar={<Avatar url={person.avatar_url} name={person.username || "?"} size={64} ring={Boolean(person.profile_color)} ringColor={person.profile_color || undefined} />}
+              />
               <div style={{ minWidth: 0 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <span style={{ fontSize: 22, fontWeight: 900, overflowWrap: "anywhere", color: person.profile_color || undefined }}>@{person.username}</span>
@@ -218,6 +229,15 @@ export default function PersonProfile({ personId, user, onClose, onToast, onNeed
                 >
                   {person.i_follow ? "FOLLOWING ✓" : person.follows_me ? "FOLLOW BACK" : "FOLLOW"}
                 </button>
+                {social?.message !== "not_accepting" && (
+                  <button
+                    onClick={() => (user ? onMessage?.(personId) : onNeedAccount())}
+                    title={messageHint(social?.message, person.username)}
+                    style={{ ...wideButton, flex: 1, background: "var(--n-1a1a1a)", color: "var(--n-dddddd)", border: "1px solid var(--n-333333)" }}
+                  >
+                    MESSAGE
+                  </button>
+                )}
                 <button onClick={() => (user ? setMenu((m) => !m) : onNeedAccount())} aria-label="More" style={{ ...wideButton, flex: "0 0 52px" }}>
                   ⋯
                 </button>

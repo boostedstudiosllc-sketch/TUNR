@@ -90,6 +90,13 @@ export default function PrivacyPolicy({ onClose }) {
           messages, and anything you report.
           <br />
           <br />
+          <strong>Notes, stories and messages:</strong> your note and when you posted it; your story
+          photos, captions and the meet you tagged, and who looked at each one; your direct messages,
+          who they're with, when each was read, requests you accepted or deleted, and your settings
+          for who sees your note and stories and who can message you. Before a story photo leaves
+          your phone, TUNR re-saves it, which removes its location and camera details.
+          <br />
+          <br />
           <strong>Linkups:</strong> linkups you post (the spot, its map pin, the time and your note),
           the ones you join or ask to join, how you're coming, and messages in linkup chats.
           <br />
@@ -244,6 +251,14 @@ export default function PrivacyPolicy({ onClose }) {
           but who voted isn't shown, and the forums you follow are private. A public club's member
           list is public; a private club's is visible only to its members. Clubs you're in show on
           your profile unless you turn that off. Club chat is visible only to the club's members.
+          <br />
+          <br />
+          <strong>Notes and stories</strong> are seen by everyone signed in, your followers, or only
+          followers you follow back, whichever you choose in Settings; people you block never see
+          them. Only you see who viewed your story. <strong>Direct messages</strong> are seen only by
+          the two people in the chat. TUNR's team doesn't read them; the one exception is a message
+          someone reports to us, which our team sees (that message only) to decide whether it breaks
+          the rules. A message request can be read by the person you sent it to before they decide whether to accept it.
           Your 📸 photographer badge, its link and whether TUNR has verified you are public.
           <br />
           <br />
@@ -322,6 +337,9 @@ export default function PrivacyPolicy({ onClose }) {
           Sticker orders, with their mailing address, are kept so we can help with an order and
           are removed with your account. Linkups and their chats are kept
           after they end so problems can be looked into, and are removed with your account.
+          Notes show for 24 hours. Stories show for 24 hours and their photos are deleted from our
+          storage within about a day after that. Direct messages are kept until the sender unsends
+          them or either person deletes their account; "Delete chat" hides a chat for you only.
           The record of which terms you agreed to, and when, is kept for as long as your account
           exists. Error reports are kept 30 days, comeback offers 60 days, and Help keeps only a
           daily count of questions, for a week.

@@ -61,6 +61,8 @@ import JoinPage from "./components/JoinPage.jsx";
 import CommunityTab from "./components/CommunityTab.jsx";
 import NotificationBell from "./components/NotificationBell.jsx";
 import ThemeToggle from "./components/ThemeToggle.jsx";
+import Messages, { MessagesButton } from "./components/Messages.jsx";
+import { StoryTray } from "./components/Social.jsx";
 import ComebackSheet from "./components/ComebackSheet.jsx";
 import HelpChat from "./components/HelpChat.jsx";
 import Leaderboard from "./components/Leaderboard.jsx";
@@ -161,6 +163,9 @@ export default function App() {
   const [hostView, setHostView] = useState(null);
   // A person opened from a chat message (their account id).
   const [personView, setPersonView] = useState(null);
+  // Messages (161): null, or where to open it ({}, { to }, { thread }, { requests }).
+  const [dms, setDms] = useState(null);
+  const [socialTick, setSocialTick] = useState(0);
   // Accounts you follow; their meets show under Following.
   const [followingPeople, setFollowingPeople] = useState([]);
   const [sort, setSort] = useState("soonest");
@@ -874,6 +879,10 @@ export default function App() {
       setCommunityOpen({ type, id });
     } else if (type === "person") {
       setPersonView(id);
+    } else if (type === "dm") {
+      // "dm:<chat>" from a message alert, "dm:requests" from a request alert.
+      setPersonView(null);
+      setDms(id === "requests" ? { requests: true } : { thread: id });
     } else if (type === "biz") {
       setShopPageId(id);
     } else if (type === "recap") {
@@ -1201,6 +1210,7 @@ export default function App() {
         <ParkedCar onToast={showToast} />
         <Checklist user={user} onToast={showToast} />
         <RatePrompt user={user} onToast={showToast} />
+        <MessagesButton user={user} onOpen={() => setDms({})} refresh={socialTick} />
         <NotificationBell user={user} onOpenLink={openLink} onToast={showToast} onOpenSettings={() => setShowAlerts(true)} />
         <button
           className="action-btn"
@@ -1249,6 +1259,7 @@ export default function App() {
       {tab === "discover" && (
         <div style={{ animation: "fadeIn 0.3s ease" }}>
           <HomeScreenPrompt />
+          {!search && <StoryTray user={user} onToast={showToast} onOpenPerson={setPersonView} refresh={socialTick} />}
           {!search && <HomeSlides user={user} events={withPromoted(events, promoted)} rsvps={rsvps} />}
           <TodayStrip events={todayMine} rsvps={rsvps} now={now} onOpen={setSelected} />
 
@@ -2051,10 +2062,23 @@ export default function App() {
         </button>
       )}
 
+      {dms && user && (
+        <Messages
+          user={user}
+          start={dms}
+          onClose={() => (setDms(null), setSocialTick((t) => t + 1))}
+          onOpenPerson={(id) => (setDms(null), setPersonView(id))}
+          onToast={showToast}
+          onChanged={() => setSocialTick((t) => t + 1)}
+        />
+      )}
+
       {personView && (
         <PersonProfile
           personId={personView}
           user={user}
+          onMessage={(id) => (setPersonView(null), setDms({ to: id }))}
+          onOpenPerson={setPersonView}
           onClose={() => setPersonView(null)}
           onToast={showToast}
           onNeedAccount={() => {
