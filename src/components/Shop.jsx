@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isOn } from "../lib/features.js";
 import { loadShop, loadOrders, checkout } from "../lib/shop.js";
 import { cartTotals, addToCart, leftOf, soldOut, orderStatus } from "../lib/shopRules.js";
 import { priceLabel } from "../lib/memberRules.js";
@@ -162,7 +163,7 @@ export default function Shop({ user, onClose, onNeedAccount }) {
           <div style={{ ...muted, fontSize: 11.5, marginTop: 6 }}>
             <strong>All sales are final: no returns, exchanges or refunds.</strong> Check your size first. Paid by card on Stripe's secure page, where you enter where to ship it (US only).
           </div>
-          {!me.isMember && pct > 0 && (
+          {!me.isMember && pct > 0 && isOn("membership") && (
             <button onClick={openTunrPlus} style={{ background: "none", border: "none", color: "var(--a-a855f7)", fontWeight: 800, fontSize: 13.5, padding: "6px 0 0", cursor: "pointer" }}>
               💎 Save {pct}% with TUNR+ ›
             </button>

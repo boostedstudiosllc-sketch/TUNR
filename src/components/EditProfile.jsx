@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isOn } from "../lib/features.js";
 import { saveProfile, uploadAvatar, removeAvatarFile } from "../lib/store.js";
 import { FLAIR_COLORS, loadMyInvites, openInvites } from "../lib/invites.js";
 import Sheet, { sheetTitle, muted, label, field, bigButton } from "./Sheet.jsx";
@@ -251,7 +252,7 @@ export default function EditProfile({ user, profile, onClose, onSaved, onToast, 
             🔒 Invite 5 friends to pick your profile color
           </button>
         )}
-        {!flairOpen && (
+        {!flairOpen && isOn("membership") && (
           <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("tunr:open", { detail: { link: "open:membership" } }))} style={{ ...pill, width: "100%", marginTop: 6, color: "var(--a-a855f7)", borderColor: "#A855F7", textAlign: "left", whiteSpace: "normal" }}>
             💎 Or join TUNR+ to unlock it now
           </button>

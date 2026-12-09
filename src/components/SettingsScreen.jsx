@@ -27,6 +27,7 @@ import { MeetHistory, InviteHistory, TransactionLog, SignInHistory, AlertSound }
 import { FeedbackPage, FeedbackInbox } from "./Feedback.jsx";
 import SocialSettings from "./SocialSettings.jsx";
 import BackupEmail from "./BackupEmail.jsx";
+import FeaturesAdmin from "./FeaturesAdmin.jsx";
 import { LocationPage, LocationPill, useLocationStatus } from "./LocationAccess.jsx";
 import { loadMyStreak, setHiddenFromLeaderboards } from "../lib/points.js";
 import BoostedPage, { BoostedAdmin } from "./BoostedStudios.jsx";
@@ -42,6 +43,7 @@ import BoostAdmin from "./BoostAdmin.jsx";
 import AppErrorsAdmin from "./AppErrorsAdmin.jsx";
 import ComebackAdmin from "./ComebackAdmin.jsx";
 import HelpChat from "./HelpChat.jsx";
+import { useFlags } from "../lib/features.js";
 import HelpRatingsAdmin from "./HelpRatingsAdmin.jsx";
 import SeasonsAdmin from "./SeasonsAdmin.jsx";
 import LocalShopsAdmin from "./LocalShopsAdmin.jsx";
@@ -75,6 +77,7 @@ const PAGES = {
   location: "Location",
   social: "Flicks & messages",
   backupEmail: "Backup email",
+  featuresAdmin: "Features",
   contact: "Contact us",
   boosted: "Boosted businesses",
   boostedAdmin: "Boosted businesses",
@@ -123,7 +126,11 @@ export default function SettingsScreen({
   // Same rule as the dot on the profile's gear.
   const unconfirmed = Boolean(account && account.confirmed === false);
   const [page, setPage] = useState(initialPage);
-  const [helping, setHelping] = useState(initialPage === "help");
+  // Switched-off features (Settings → Admin → Features) drop their rows.
+  const flags = useFlags();
+  const on = (k) => flags[k] !== false;
+  const [helping, setHelping] = useState(initialPage === "help" && flags.help_chat !== false);
+  const askHelp = () => (on("help_chat") ? setHelping(true) : open("contact"));
   const [rating, setRating] = useState(false);
   const [wrapped, setWrapped] = useState(null);
   const [verification, setVerification] = useState(undefined); // undefined = loading
@@ -324,7 +331,7 @@ export default function SettingsScreen({
         ) : (
           <>
             <Section title="HELP">
-              <Row icon="❓" label="Help" sub="Ask anything about the app and get an answer right away" onClick={() => setHelping(true)} />
+              <Row icon="❓" label="Help" sub={on("help_chat") ? "Ask anything about the app and get an answer right away" : "Send us a message"} onClick={askHelp} />
             </Section>
             <Section title="ACCOUNT">
               <Row
@@ -344,7 +351,7 @@ export default function SettingsScreen({
               <Row icon="🔑" label="Password" sub="Change your password" onClick={() => open("password")} />
               <Row icon="🛟" label="Backup email" sub="A second email for getting back in" onClick={() => open("backupEmail")} />
               <Row icon="⭐" label="Points & rewards" sub="Check in at meets, trade points for merch" onClick={() => open("points")} />
-              <Row icon="💎" label="TUNR+ membership" sub={profile.isMember ? "You're a member · billing and perks" : "Discounts, streak restores and more"} onClick={() => follow("open:membership")} />
+              {(on("membership") || profile.isMember) && <Row icon="💎" label="TUNR+ membership" sub={profile.isMember ? "You're a member · billing and perks" : "Discounts, streak restores and more"} onClick={() => follow("open:membership")} />}
               <Row icon="🎁" label="Invite friends" sub="Unlock more cars, clubs and profile flair" onClick={() => openInvites()} />
             </Section>
 
@@ -400,7 +407,7 @@ export default function SettingsScreen({
                 right={<LocationPill status={locStatus} />}
                 onClick={() => open("location")}
               />
-              <Row icon="💬" label="Notes, flicks & messages" sub="Who sees your note and flicks, who can message you" onClick={() => open("social")} />
+              {["flicks", "notes", "messages"].some(on) && <Row icon="💬" label="Notes, flicks & messages" sub="Who sees your note and flicks, who can message you" onClick={() => open("social")} />}
               <Row icon="🔇" label="Restricted accounts" value={counts.restricted ? String(counts.restricted) : ""} onClick={() => open("restricted")} />
               <Row icon="🚫" label="Blocked accounts" value={counts.blocked ? String(counts.blocked) : ""} onClick={() => open("blocked")} />
               <Row
@@ -430,6 +437,7 @@ export default function SettingsScreen({
 
             {profile.isAdmin && (
               <Section title="ADMIN">
+                <Row icon="🎛️" label="Features" sub="Switch whole features on and off for everyone" onClick={() => open("featuresAdmin")} />
                 <Row icon="📥" label="Inbox" sub="Contact messages and suggestions" onClick={() => open("inbox")} />
                 <Row icon="🏁" label="Boosted businesses" sub="Edit the Boosted Studios page" onClick={() => open("boostedAdmin")} />
                 <Row icon="🔎" label="Found meets" sub="Meets and shows found online, to add or dismiss" onClick={() => open("foundMeets")} />
@@ -472,11 +480,11 @@ export default function SettingsScreen({
               <Row icon="📄" label="Terms of Service" onClick={onShowTerms} />
               <Row icon="🔒" label="Privacy Policy" onClick={onShowPrivacy} />
               <Row icon="🏁" label="Other Boosted businesses" sub="Boosted Photography, Boosted Detailing" onClick={() => open("boosted")} />
-              <Row icon="❓" label="Help" sub="Ask the TUNR Help assistant" onClick={() => setHelping(true)} />
+              <Row icon="❓" label="Help" sub={on("help_chat") ? "Ask the TUNR Help assistant" : "Send us a message"} onClick={askHelp} />
               <Row icon="💬" label="Contact us" sub="Questions, problems, partnerships" onClick={() => open("contact")} />
               <Row icon="💡" label="Suggestion box" sub="Ideas to make TUNR better" onClick={() => open("suggestions")} />
               {user && <Row icon="⭐" label="Rate TUNR" sub="Tell us how we're doing" onClick={() => setRating(true)} />}
-              {user && <Row icon="🎁" label={`TUNR Wrapped ${new Date().getFullYear()}`} sub="Your year so far, in cars" onClick={() => setWrapped(new Date().getFullYear())} />}
+              {user && on("wrapped") && <Row icon="🎁" label={`TUNR Wrapped ${new Date().getFullYear()}`} sub="Your year so far, in cars" onClick={() => setWrapped(new Date().getFullYear())} />}
             </Section>
             {rating && <RatePrompt user={user} open onClose={() => setRating(false)} onToast={onToast} />}
             {wrapped && <Wrapped year={wrapped} onClose={() => setWrapped(null)} onToast={onToast} />}
@@ -570,6 +578,8 @@ function SubPage({ page, user, profile, account, onToast, onCohostChange, onFoll
       return <BoostAdmin onToast={onToast} />;
     case "appErrors":
       return <AppErrorsAdmin onToast={onToast} />;
+    case "featuresAdmin":
+      return <FeaturesAdmin onToast={onToast} />;
     case "comebackAdmin":
       return <ComebackAdmin onToast={onToast} />;
     case "helpRatings":

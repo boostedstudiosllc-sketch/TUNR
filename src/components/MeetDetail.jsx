@@ -28,6 +28,7 @@ import MeetAwardsCard from "./MeetAwards.jsx";
 import MeetTickets from "./MeetTickets.jsx";
 import RateMeet, { HostRep } from "./MeetRating.jsx";
 import LotAlerts from "./LotAlerts.jsx";
+import { useFlags } from "../lib/features.js";
 import { BoostCard } from "./Boost.jsx";
 import { CancelledBanner, CancelMeetButton } from "./MeetCancel.jsx";
 
@@ -66,6 +67,8 @@ export default function MeetDetail({
   // answer, once the RSVP has been saved.
   const [history, setHistory] = useState([]);
   const [promoting, setPromoting] = useState(false);
+  const flags = useFlags(); // switched-off features (166) hide their buttons
+  const on = (k) => flags[k] !== false;
   // Lot alerts (150) only around the meet's time: from 30 minutes before to the end.
   const lotLive = !event.cancelledAt && (isHappeningNow(event) || (() => {
     const next = nextOccurrence(event);
@@ -458,28 +461,30 @@ export default function MeetDetail({
               >
                 📅 CALENDAR
               </a>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  openParked({ id: event.id, title: event.title });
-                }}
-                style={{
-                  flex: 1,
-                  padding: "12px 0",
-                  background: "var(--n-111111)",
-                  border: "1px solid var(--n-2a2a2a)",
-                  borderRadius: 10,
-                  color: "var(--n-888888)",
-                  fontSize: 13,
-                  fontWeight: 800,
-                  letterSpacing: 1.5,
-                  fontFamily: "'Barlow Condensed',sans-serif",
-                  cursor: "pointer",
-                }}
-              >
-                🅿️ PARKED
-              </button>
+              {on("parked_car") && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openParked({ id: event.id, title: event.title });
+                  }}
+                  style={{
+                    flex: 1,
+                    padding: "12px 0",
+                    background: "var(--n-111111)",
+                    border: "1px solid var(--n-2a2a2a)",
+                    borderRadius: 10,
+                    color: "var(--n-888888)",
+                    fontSize: 13,
+                    fontWeight: 800,
+                    letterSpacing: 1.5,
+                    fontFamily: "'Barlow Condensed',sans-serif",
+                    cursor: "pointer",
+                  }}
+                >
+                  🅿️ PARKED
+                </button>
+              )}
             </div>
           )}
 
@@ -527,7 +532,7 @@ export default function MeetDetail({
               </button>
             )}
           </div>
-          {canEdit && !event.cancelledAt && !isPast(event, new Date()) && (
+          {canEdit && on("promote") && !event.cancelledAt && !isPast(event, new Date()) && (
             <button
               className="action-btn"
               onClick={() => setPromoting(true)}
@@ -550,7 +555,7 @@ export default function MeetDetail({
               📸 {event.recurrence ? "LAST MEET'S RECAP" : "SEE THE RECAP"}
             </button>
           )}
-          <MeetTickets event={event} user={user} onNeedAccount={onNeedAccount} onToast={onToast} />
+          {on("tickets") && <MeetTickets event={event} user={user} onNeedAccount={onNeedAccount} onToast={onToast} />}
           <BoostCard event={event} user={user} onToast={onToast} />
           <MeetAwardsCard event={event} user={user} canEdit={canEdit} onNeedAccount={onNeedAccount} onToast={onToast} />
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { isOn } from "../lib/features.js";
 import { claimStarterPoints, claimHostBadges, claimPoints, loadMyStreak, loadPointsSettings, loadPointsSince, loadMyPoints, loadUnclaimed, STREAK_MILESTONES, CLAIM_HINT } from "../lib/points.js";
 import { loadMyGame } from "../lib/rush.js";
 import { loadProfile } from "../lib/store.js";
@@ -180,7 +181,7 @@ async function loadTasks(user) {
     setupStep("car", "🚗", "Add your car", "Profile → Garage → + Add car.", pays.car, starter?.car),
     setupStep("alerts", "🔔", "Turn on alerts", "Profile → Alerts, on this phone.", pays.alerts, starter?.alerts),
   ];
-  if (rates.member_bonus > 0) {
+  if (rates.member_bonus > 0 && isOn("membership")) {
     tasks.push({ group: "ONE TIME", id: "member", icon: "💎", title: "Join TUNR+ (paid, optional)", paid: true, text: "Member discounts, streak restores and more, plus a one-time bonus. Everything else on TUNR stays free.", pts: `+${rates.member_bonus}`, done: Boolean(profile?.isMember), go: () => go("open:membership") });
   }
   // Each task's waiting points, so it shows CLAIM.

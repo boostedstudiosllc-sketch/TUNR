@@ -9,6 +9,7 @@ import ScratchCards from "./ScratchCards.jsx";
 import DetailingRequest from "./DetailingRequest.jsx";
 import { failWith } from "../lib/toast.js";
 import SeasonCard from "./SeasonCard.jsx";
+import { useFlags } from "../lib/features.js";
 
 const CATEGORY_LABELS = {
   detailing: "DETAILING",
@@ -30,6 +31,9 @@ export default function PerksTab({ user, onNeedAccount, onToast, launch = null, 
   const [revealed, setRevealed] = useState({});
   const [isMember, setIsMember] = useState(false);
   const [points, setPoints] = useState(null);
+  // Switched-off features (Settings → Admin → Features) leave the page.
+  const flags = useFlags();
+  const on = (k) => flags[k] !== false;
   const [showRewards, setShowRewards] = useState(false);
   const [scannedCard, setScannedCard] = useState("");
   const [playing, setPlaying] = useState(false);
@@ -113,7 +117,7 @@ export default function PerksTab({ user, onNeedAccount, onToast, launch = null, 
         }}
       >
         <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: 1 }}>PERKS</div>
-        <SeasonCard user={user} />
+        {on("seasons") && <SeasonCard user={user} />}
         <div style={{ fontSize: 13, color: "var(--n-888888)", marginTop: 4, fontFamily: "'Barlow', sans-serif" }}>
           {isMember
             ? "Your member discounts at Atlanta shops."
@@ -147,52 +151,56 @@ export default function PerksTab({ user, onNeedAccount, onToast, launch = null, 
           points={points}
           onOpen={() => (user ? setShowRewards(true) : onNeedAccount())}
         />
-        <button
-          className="action-btn"
-          onClick={() => window.dispatchEvent(new CustomEvent("tunr:open", { detail: { link: "open:shop" } }))}
-          style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, marginTop: 10, padding: "14px 16px", background: "var(--n-141414)", border: "1px solid var(--n-2a2a2a)", borderRadius: 12, color: "var(--n-f0f0f0)", textAlign: "left", cursor: "pointer", fontFamily: "'Barlow Condensed', sans-serif" }}
-        >
-          <span aria-hidden="true" style={{ fontSize: 28 }}>🛍️</span>
-          <span style={{ flex: 1 }}>
-            <span style={{ display: "block", fontSize: 17, fontWeight: 900, letterSpacing: 0.5 }}>TUNR MERCH</span>
-            <span style={{ display: "block", fontSize: 12.5, color: "var(--n-888888)", fontFamily: "'Barlow', sans-serif" }}>Hats and shirts, shipped to you. TUNR+ members save.</span>
-          </span>
-          <span aria-hidden="true" style={{ fontSize: 20, color: "var(--n-666666)" }}>›</span>
-        </button>
-        <button
-          className="action-btn"
-          onClick={() => setPlaying(true)}
-          style={{
-            width: "100%",
-            marginBottom: 14,
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            padding: "14px 16px",
-            background: "linear-gradient(135deg, var(--n-001830), var(--n-141414))",
-            border: "1px solid #003A75",
-            borderRadius: 12,
-            color: "var(--n-f0f0f0)",
-            textAlign: "left",
-            cursor: "pointer",
-            fontFamily: "'Barlow Condensed', sans-serif",
-          }}
-        >
-          <span aria-hidden="true" style={{ fontSize: 28 }}>🎮</span>
-          <span style={{ flex: 1 }}>
-            <span style={{ display: "block", fontSize: 17, fontWeight: 900, letterSpacing: 0.5 }}>
-              TUNR <span style={{ color: "#0080F0" }}>ARCADE</span>
+        {on("merch") && (
+          <button
+            className="action-btn"
+            onClick={() => window.dispatchEvent(new CustomEvent("tunr:open", { detail: { link: "open:shop" } }))}
+            style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, marginTop: 10, padding: "14px 16px", background: "var(--n-141414)", border: "1px solid var(--n-2a2a2a)", borderRadius: 12, color: "var(--n-f0f0f0)", textAlign: "left", cursor: "pointer", fontFamily: "'Barlow Condensed', sans-serif" }}
+          >
+            <span aria-hidden="true" style={{ fontSize: 28 }}>🛍️</span>
+            <span style={{ flex: 1 }}>
+              <span style={{ display: "block", fontSize: 17, fontWeight: 900, letterSpacing: 0.5 }}>TUNR MERCH</span>
+              <span style={{ display: "block", fontSize: 12.5, color: "var(--n-888888)", fontFamily: "'Barlow', sans-serif" }}>Hats and shirts, shipped to you. TUNR+ members save.</span>
             </span>
-            <span style={{ display: "block", fontSize: 12.5, color: "var(--a-7fbff5)", fontFamily: "'Barlow', sans-serif" }}>
-              TUNR Rush for up to +3 points a day, plus Park Up and more games.
+            <span aria-hidden="true" style={{ fontSize: 20, color: "var(--n-666666)" }}>›</span>
+          </button>
+        )}
+        {on("arcade") && (
+          <button
+            className="action-btn"
+            onClick={() => setPlaying(true)}
+            style={{
+              width: "100%",
+              marginBottom: 14,
+              display: "flex",
+              alignItems: "center",
+              gap: 12,
+              padding: "14px 16px",
+              background: "linear-gradient(135deg, var(--n-001830), var(--n-141414))",
+              border: "1px solid #003A75",
+              borderRadius: 12,
+              color: "var(--n-f0f0f0)",
+              textAlign: "left",
+              cursor: "pointer",
+              fontFamily: "'Barlow Condensed', sans-serif",
+            }}
+          >
+            <span aria-hidden="true" style={{ fontSize: 28 }}>🎮</span>
+            <span style={{ flex: 1 }}>
+              <span style={{ display: "block", fontSize: 17, fontWeight: 900, letterSpacing: 0.5 }}>
+                TUNR <span style={{ color: "#0080F0" }}>ARCADE</span>
+              </span>
+              <span style={{ display: "block", fontSize: 12.5, color: "var(--a-7fbff5)", fontFamily: "'Barlow', sans-serif" }}>
+                TUNR Rush for up to +3 points a day, plus Park Up and more games.
+              </span>
             </span>
-          </span>
-          <span aria-hidden="true" style={{ fontSize: 20, color: "var(--a-7fbff5)" }}>›</span>
-        </button>
-        <LocalShops user={user} />
-        <TunrTuesdays user={user} onNeedAccount={onNeedAccount} onToast={onToast} />
+            <span aria-hidden="true" style={{ fontSize: 20, color: "var(--a-7fbff5)" }}>›</span>
+          </button>
+        )}
+        {on("local_shops") && <LocalShops user={user} />}
+        {on("tunr_tuesdays") && <TunrTuesdays user={user} onNeedAccount={onNeedAccount} onToast={onToast} />}
         <ScratchCards user={user} onNeedAccount={onNeedAccount} onToast={onToast} />
-        {playing && (
+        {playing && on("arcade") && (
           <Arcade
             user={user}
             startGame={start?.game}
@@ -218,7 +226,7 @@ export default function PerksTab({ user, onNeedAccount, onToast, launch = null, 
           />
         )}
 
-        {!isMember && memberPerks > 0 && <JoinCard count={memberPerks} />}
+        {!isMember && memberPerks > 0 && on("membership") && <JoinCard count={memberPerks} />}
 
         {loading ? (
           <Empty title="Loading perks…" sub="" />

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { GARAGE_PREFILL, matchMake } from "../lib/carSpotterRules.js";
 import BuildSheetForm, { sheetOf } from "./BuildSheetForm.jsx";
+import { isOn } from "../lib/features.js";
 import { modelsFor } from "../data/carModels.js";
 import { cleanVin, vinProblem, decodedLine } from "../lib/vin.js";
 import {
@@ -266,7 +267,7 @@ export default function Garage({ user, onToast }) {
           </button>
         )}
       </div>
-      {!editing && (
+      {!editing && isOn("car_spotter") && (
         <button
           className="action-btn"
           onClick={() => window.dispatchEvent(new CustomEvent("tunr:open", { detail: { link: "open:car-spotter" } }))}

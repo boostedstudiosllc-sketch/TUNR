@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isOn } from "../lib/features.js";
 import { claimPitStop, restorePitStop } from "../lib/pitStop.js";
 import { weekDots, bonusLine, restoreOffer, protectionLine, restoredLine } from "../lib/pitStopRules.js";
 
@@ -60,7 +61,7 @@ export function PitStopCard({ status: given, onClaimed, onError }) {
               {busy ? "…" : offer.points.enough ? `⭐ RESTORE FOR ${offer.points.cost} POINTS (YOU HAVE ${offer.points.balance})` : `⭐ NEEDS ${offer.points.cost} POINTS (YOU HAVE ${offer.points.balance})`}
             </button>
           )}
-          {offer.join && (
+          {offer.join && isOn("membership") && (
             <button onClick={() => window.dispatchEvent(new CustomEvent("tunr:open", { detail: { link: "open:membership" } }))} style={{ width: "100%", marginTop: 8, padding: "10px 0", borderRadius: 10, border: "1px solid #A855F7", background: "transparent", color: "#DDD6FE", fontSize: 15, fontWeight: 900, letterSpacing: 1, cursor: "pointer", fontFamily: "inherit" }}>
               💎 TUNR+ MEMBERS GET FREE RESTORES
             </button>

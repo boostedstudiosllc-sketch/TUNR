@@ -4,6 +4,7 @@ import StoryViewer, { StoryComposer } from "./StoryViewer.jsx";
 import { loadTray, loadPersonSocial, setNote, clearNote, reportNote } from "../lib/social.js";
 import { NOTE_MAX } from "../lib/socialRules.js";
 import LoadError from "./LoadError.jsx";
+import { useFlags } from "../lib/features.js";
 
 // Instagram-style notes and stories (161): the ring round a photo when
 // there's a story, the little note bubble above it, the row of circles at
@@ -92,6 +93,10 @@ export function StoryTray({ user, onToast, onOpenPerson, refresh = 0 }) {
   const [noting, setNoting] = useState(false);
   const [mineMenu, setMineMenu] = useState(false);
   const [tick, setTick] = useState(0);
+  // Flicks and notes each have their own switch (Settings → Admin → Features).
+  const flags = useFlags();
+  const flicksOn = flags.flicks !== false;
+  const notesOn = flags.notes !== false;
 
   useEffect(() => {
     if (!user) return;
@@ -117,34 +122,34 @@ export function StoryTray({ user, onToast, onOpenPerson, refresh = 0 }) {
           <div style={{ position: "relative" }}>
             <StoryRing
               size={62}
-              state={me.stories ? "seen" : null}
-              note={me.note || ""}
-              onNote={() => setNoting(true)}
-              onClick={() => (me.stories ? setMineMenu(true) : setComposing(true))}
-              label={me.stories ? "Your flicks" : "Post a flick"}
+              state={flicksOn && me.stories ? "seen" : null}
+              note={notesOn ? me.note || "" : undefined}
+              onNote={notesOn ? () => setNoting(true) : undefined}
+              onClick={() => (!flicksOn ? setNoting(true) : me.stories ? setMineMenu(true) : setComposing(true))}
+              label={!flicksOn ? "Your note" : me.stories ? "Your flicks" : "Post a flick"}
             >
               <Face url={me.avatar_url} name={me.username || "you"} size={62} />
             </StoryRing>
-            <button
+            {flicksOn && <button
               type="button"
               onClick={() => setComposing(true)}
               aria-label="Post a flick"
               style={{ position: "absolute", right: -2, bottom: -2, width: 24, height: 24, borderRadius: "50%", background: "#0080F0", color: "#fff", border: "2px solid var(--n-0a0a0a)", fontSize: 16, fontWeight: 900, lineHeight: "18px", padding: 0, cursor: "pointer" }}
             >
               +
-            </button>
+            </button>}
           </div>
-          <span style={name}>Your flick</span>
+          <span style={name}>{flicksOn ? "Your flick" : "Your note"}</span>
         </div>
         {others.map((t) => (
           <div role="listitem" key={t.user_id} style={cell}>
             <StoryRing
               size={62}
-              state={t.stories ? (t.unseen ? "unseen" : "seen") : null}
-              note={t.note || undefined}
-              reserve
-              onClick={() => (t.stories ? open(t) : onOpenPerson?.(t.user_id))}
-              label={t.stories ? `@${t.username}'s flicks${t.unseen ? ", new" : ""}` : `@${t.username}'s profile`}
+              state={flicksOn && t.stories ? (t.unseen ? "unseen" : "seen") : null}
+              note={notesOn ? t.note || undefined : undefined}
+              reserve={notesOn}
+              onClick={() => (flicksOn && t.stories ? open(t) : onOpenPerson?.(t.user_id))}
+              label={flicksOn && t.stories ? `@${t.username}'s flicks${t.unseen ? ", new" : ""}` : `@${t.username}'s profile`}
             >
               <Face url={t.avatar_url} name={t.username} size={62} />
             </StoryRing>
@@ -152,7 +157,7 @@ export function StoryTray({ user, onToast, onOpenPerson, refresh = 0 }) {
           </div>
         ))}
         {!others.length && (
-          <div style={{ ...muted, alignSelf: "center", maxWidth: 190, fontSize: 12.5 }}>Follow people to see their flicks and notes here.</div>
+          <div style={{ ...muted, alignSelf: "center", maxWidth: 190, fontSize: 12.5 }}>Follow people to see their {!flicksOn ? "notes" : !notesOn ? "flicks" : "flicks and notes"} here.</div>
         )}
       </div>
 
@@ -243,6 +248,9 @@ export function ProfilePhoto({ personId, user, username, avatar, size = 64, onTo
   const [reporting, setReporting] = useState(false);
   const [tick, setTick] = useState(0);
   const mine = user?.id === personId;
+  const flags = useFlags();
+  const flicksOn = flags.flicks !== false;
+  const notesOn = flags.notes !== false;
 
   useEffect(() => {
     if (!user || !personId) return;
@@ -252,18 +260,18 @@ export function ProfilePhoto({ personId, user, username, avatar, size = 64, onTo
   }, [personId, user?.id, refresh, tick]);
 
   const reload = () => setTick((t) => t + 1);
-  const state = s?.stories ? (s.unseen || mine ? (mine ? "seen" : "unseen") : "seen") : null;
+  const state = flicksOn && s?.stories ? (s.unseen || mine ? (mine ? "seen" : "unseen") : "seen") : null;
   return (
     <>
       <StoryRing
         size={size}
         state={state}
-        note={mine ? s?.note || "" : s?.note || undefined}
+        note={!notesOn ? undefined : mine ? s?.note || "" : s?.note || undefined}
         wide
-        onNote={mine ? () => setNoting(true) : s?.note ? () => setReporting(true) : undefined}
-        noteLabel={!mine && s?.note ? `@${username}'s note: ${s.note}` : undefined}
-        onClick={s?.stories ? () => setViewing(true) : mine && user ? () => setComposing(true) : undefined}
-        label={s?.stories ? `@${username}'s flicks` : mine ? "Post a flick" : undefined}
+        onNote={!notesOn ? undefined : mine ? () => setNoting(true) : s?.note ? () => setReporting(true) : undefined}
+        noteLabel={notesOn && !mine && s?.note ? `@${username}'s note: ${s.note}` : undefined}
+        onClick={!flicksOn ? undefined : s?.stories ? () => setViewing(true) : mine && user ? () => setComposing(true) : undefined}
+        label={!flicksOn ? undefined : s?.stories ? `@${username}'s flicks` : mine ? "Post a flick" : undefined}
       >
         {avatar}
       </StoryRing>

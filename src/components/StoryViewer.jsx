@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { loadStories, markSeen, storyPhotoUrl, storyViewers, deleteStory, reportStory, sendDm, postStory } from "../lib/social.js";
 import { STORY_SECONDS, CAPTION_MAX, ago, stepStory } from "../lib/socialRules.js";
 import { rubber, CLOSE_AT } from "./Sheet.jsx";
+import { useFeature } from "../lib/features.js";
 
 // Stories, full screen and always dark (like the games): tap the right side
 // for the next one, the left for the one before, hold to pause, drag down to
@@ -18,6 +19,7 @@ export default function StoryViewer({ people, start = 0, me, onClose, onOpenPers
   const [held, setHeld] = useState(false);
   const [typing, setTyping] = useState(false);
   const [reply, setReply] = useState("");
+  const repliesOn = useFeature("messages"); // replies go to messages; none when that's switched off
   const [sheet, setSheet] = useState(null); // "viewers" | "menu" | "report"
   const [sure, setSure] = useState(false); // the second tap on delete
   const [drag, setDrag] = useState(null);
@@ -276,7 +278,7 @@ export default function StoryViewer({ people, start = 0, me, onClose, onOpenPers
               <button onClick={() => setSheet("viewers")} style={{ ...pill, background: "rgba(255,255,255,0.12)" }}>
                 👁 {story.views ?? 0} {story.views === 1 ? "view" : "views"}
               </button>
-            ) : (
+            ) : !repliesOn ? null : (
               <form onSubmit={sendReply} style={{ display: "flex", gap: 8 }}>
                 <input
                   value={reply}

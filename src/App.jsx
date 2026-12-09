@@ -63,6 +63,8 @@ import NotificationBell from "./components/NotificationBell.jsx";
 import ThemeToggle from "./components/ThemeToggle.jsx";
 import Messages, { MessagesButton } from "./components/Messages.jsx";
 import { StoryTray } from "./components/Social.jsx";
+import { useFlags, loadFlags, isOn } from "./lib/features.js";
+import { linkFeature, OFF_MESSAGE } from "./lib/featureRules.js";
 import ComebackSheet from "./components/ComebackSheet.jsx";
 import HelpChat from "./components/HelpChat.jsx";
 import Leaderboard from "./components/Leaderboard.jsx";
@@ -137,6 +139,20 @@ export default function App() {
   const [meetsError, setMeetsError] = useState("");
   const [meetsTry, setMeetsTry] = useState(0);
   const [tab, setTab] = useState("discover");
+  // Feature switches (166): admins turn whole features off in Settings → Admin → Features.
+  const flags = useFlags();
+  const on = (k) => flags[k] !== false;
+  useEffect(() => {
+    const load = () => loadFlags().catch((e) => console.warn(e.message)); // quiet: the last known switches (or all on) keep working
+    load();
+    const back = () => document.visibilityState === "visible" && load();
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, []);
+  const communityOn = ["linkups", "forums", "clubs", "parts"].some(on);
+  useEffect(() => {
+    if (tab === "community" && !communityOn) setTab("discover");
+  }, [tab, communityOn]);
   const [filter, setFilter] = useState("All");
   const [selected, setSelected] = useState(null);
   const [showSubmit, setShowSubmit] = useState(false);
@@ -231,7 +247,9 @@ export default function App() {
   // The Daily Pit Stop pops up once a day, when there's a point to claim.
   const [pitStop, setPitStop] = useState(null); // its status, while showing
   const showPitStop = (force) =>
-    loadPitStop()
+    !isOn("pit_stop")
+      ? Promise.resolve()
+      : loadPitStop()
       .then((s) => {
         if (s?.on && (force || !s.today_done)) setPitStop(s);
       })
@@ -312,7 +330,7 @@ export default function App() {
     return () => clearTimeout(t);
   }, [gateCode, user]);
   useEffect(() => {
-    const open = () => setSpotsOpen(true);
+    const open = () => (isOn("photo_spots") ? setSpotsOpen(true) : showToast(OFF_MESSAGE));
     window.addEventListener(SPOTS_OPEN, open);
     return () => window.removeEventListener(SPOTS_OPEN, open);
   }, []);
@@ -320,6 +338,7 @@ export default function App() {
     const open = (e) => {
       const id = e.detail?.id;
       if (!id) return;
+      if (!isOn("convoy")) return showToast(OFF_MESSAGE);
       try {
         localStorage.setItem(CONVOY_KEY, id);
       } catch (err) {
@@ -872,6 +891,9 @@ export default function App() {
   function openLink(link) {
     const [type, id] = String(link || "").split(":");
     if (!id) return;
+    const feature = linkFeature(link);
+    // Membership opens anyway: members keep their billing page, and it says joining is off.
+    if (feature && feature !== "membership" && !isOn(feature)) return showToast(OFF_MESSAGE);
     if (type === "linkup" || type === "shout" || type === "post" || type === "forum" || type === "club" || type === "listing" || type === "listing-chat" || type === "listing-fit") {
       setSelected(null);
       setPersonView(null);
@@ -1207,10 +1229,10 @@ export default function App() {
         </div>
         <div className="top-actions" style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <ThemeToggle />
-        <ParkedCar onToast={showToast} />
-        <Checklist user={user} onToast={showToast} />
+        {on("parked_car") && <ParkedCar onToast={showToast} />}
+        {on("checklist") && <Checklist user={user} onToast={showToast} />}
         <RatePrompt user={user} onToast={showToast} />
-        <MessagesButton user={user} onOpen={() => setDms({})} refresh={socialTick} />
+        {on("messages") && <MessagesButton user={user} onOpen={() => setDms({})} refresh={socialTick} />}
         <NotificationBell user={user} onOpenLink={openLink} onToast={showToast} onOpenSettings={() => setShowAlerts(true)} />
         <button
           className="action-btn"
@@ -1260,8 +1282,8 @@ export default function App() {
       {tab === "discover" && (
         <div style={{ animation: "fadeIn 0.3s ease" }}>
           <HomeScreenPrompt />
-          {!search && <StoryTray user={user} onToast={showToast} onOpenPerson={setPersonView} refresh={socialTick} />}
-          {!search && <HomeSlides user={user} events={withPromoted(events, promoted)} rsvps={rsvps} />}
+          {!search && (on("flicks") || on("notes")) && <StoryTray user={user} onToast={showToast} onOpenPerson={setPersonView} refresh={socialTick} />}
+          {!search && on("home_slides") && <HomeSlides user={user} events={withPromoted(events, promoted)} rsvps={rsvps} />}
           <TodayStrip events={todayMine} rsvps={rsvps} now={now} onOpen={setSelected} />
 
           <div style={{ padding: "0 20px 12px", position: "relative" }}>
@@ -1328,7 +1350,7 @@ export default function App() {
               }}
             />
           )}
-          {!search && (
+          {!search && on("photo_spots") && (
             <button
               onClick={() => setSpotsOpen(true)}
               style={{ width: "calc(100% - 40px)", display: "flex", alignItems: "center", gap: 12, margin: "10px 20px 0", padding: "12px 14px", borderRadius: 12, border: "1px solid var(--n-1f2a3a)", background: "linear-gradient(135deg, var(--n-0b1e3f), var(--n-111111))", color: "var(--n-f0f0f0)", textAlign: "left", cursor: "pointer", fontFamily: "'Barlow Condensed', sans-serif" }}
@@ -1587,6 +1609,7 @@ export default function App() {
               }}
             />
           </div>
+          {on("photo_spots") && (
           <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "var(--n-aaaaaa)", marginBottom: 8, cursor: "pointer" }}>
             <input
               type="checkbox"
@@ -1606,17 +1629,20 @@ export default function App() {
               Browse all ›
             </button>
           </label>
+          )}
+          {on("linkups") && (
           <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "var(--n-aaaaaa)", marginBottom: 8, cursor: "pointer" }}>
             <input type="checkbox" checked={showLinkups} onChange={(e) => setShowLinkups(e.target.checked)} style={{ accentColor: "#FACC15" }} />
             ⚡ Show linkups{showLinkups && user ? ` (${linkupsOnMap.length} on now or soon)` : ""}
             {!user && <span style={{ marginLeft: "auto", fontSize: 11.5, color: "var(--n-777777)" }}>Sign in to see them</span>}
           </label>
+          )}
           <MapView
             events={mapEvents}
             onSelect={setSelected}
-            spots={showSpots ? spots : []}
+            spots={showSpots && on("photo_spots") ? spots : []}
             onSelectSpot={(spot) => openLink(`post:${spot.id}`)}
-            linkups={showLinkups ? linkupsOnMap : []}
+            linkups={showLinkups && on("linkups") ? linkupsOnMap : []}
             onSelectLinkup={(l) => openLink(`linkup:${l.id}`)}
           />
           <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 10 }}>
@@ -1841,7 +1867,10 @@ export default function App() {
           { id: "saved", icon: "★", label: "MY MEETS" },
           { id: "perks", icon: "🎟", label: "PERKS" },
           { id: "profile", icon: "◉", label: "PROFILE" },
-        ].map((t) => (
+        ]
+          // Community goes when all four of its sections are switched off.
+          .filter((t) => t.id !== "community" || communityOn)
+          .map((t) => (
           <button
             key={t.id}
             className="tab-item"
@@ -1944,7 +1973,7 @@ export default function App() {
 
       {setupTour && user && <SetupTour all={setupTour === "all"} onDone={() => (setSetupTour(null), setPitStop(null))} onToast={showToast} />}
       {pitStop && !setupTour && <PitStopPopup status={pitStop} onClose={() => setPitStop(null)} onToast={showToast} />}
-      {helpOpen && <HelpChat onClose={() => setHelpOpen(false)} />}
+      {helpOpen && on("help_chat") && <HelpChat onClose={() => setHelpOpen(false)} />}
       {seasonsOpen && <Leaderboard initialKind="season" onClose={() => setSeasonsOpen(false)} onOpenPerson={(id) => (setSeasonsOpen(false), setPersonView(id))} />}
       {shopPageId && (
         <ShopPage
@@ -2053,7 +2082,7 @@ export default function App() {
           onToast={showToast}
         />
       )}
-      {convoyId && user && !convoyOpen && (
+      {convoyId && user && !convoyOpen && on("convoy") && (
         <button
           onClick={() => setConvoyOpen(true)}
           aria-label="Open your convoy"
@@ -2063,7 +2092,7 @@ export default function App() {
         </button>
       )}
 
-      {dms && user && (
+      {dms && user && on("messages") && (
         <Messages
           user={user}
           start={dms}

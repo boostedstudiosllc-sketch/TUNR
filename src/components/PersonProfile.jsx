@@ -22,10 +22,12 @@ import { GarageShowroom } from "./Showroom.jsx";
 import StandingBadge from "./StandingBadge.jsx";
 import { failWith } from "../lib/toast.js";
 import LoadError from "./LoadError.jsx";
+import { useFlags } from "../lib/features.js";
 
 // Someone's profile, opened from their name in a meet chat: follow them,
 // see their cars, or block or restrict them.
 export default function PersonProfile({ personId, user, onClose, onToast, onNeedAccount, onOpenHost, onChanged, onMessage, onOpenPerson }) {
+  const flags = useFlags(); // switched-off features (166) hide their buttons
   const [person, setPerson] = useState(undefined); // undefined = loading
   const [loadErr, setLoadErr] = useState("");
   const [cars, setCars] = useState([]);
@@ -229,7 +231,7 @@ export default function PersonProfile({ personId, user, onClose, onToast, onNeed
                 >
                   {person.i_follow ? "FOLLOWING ✓" : person.follows_me ? "FOLLOW BACK" : "FOLLOW"}
                 </button>
-                {social?.message !== "not_accepting" && (
+                {social?.message !== "not_accepting" && flags.messages !== false && (
                   <button
                     onClick={() => (user ? onMessage?.(personId, { username: person.username, avatar: person.avatar_url }) : onNeedAccount())}
                     title={messageHint(social?.message, person.username)}
@@ -302,7 +304,7 @@ export default function PersonProfile({ personId, user, onClose, onToast, onNeed
               </button>
             )}
 
-            {clubs.length > 0 && (
+            {clubs.length > 0 && flags.clubs !== false && (
               <div style={{ marginTop: 20 }}>
                 <div style={{ fontSize: 11, color: "var(--n-555555)", letterSpacing: 2, marginBottom: 8 }}>CLUBS</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { loadMembership, joinMembership, manageMembership } from "../lib/membership.js";
 import { perksList, priceLabel, yearlySaving, statusLine } from "../lib/memberRules.js";
 import Sheet, { sheetTitle, muted, bigButton, quietButton } from "./Sheet.jsx";
+import { useFeature } from "../lib/features.js";
 
 const PURPLE = "#A855F7";
 
@@ -13,6 +14,8 @@ export default function Membership({ user, onClose, onNeedAccount }) {
   const [plan, setPlan] = useState("month"); // the smaller charge first; yearly is one tap away
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Switched off (Settings → Admin → Features): no new members; members keep billing.
+  const joinOn = useFeature("membership");
 
   const load = () => {
     setError("");
@@ -74,7 +77,8 @@ export default function Membership({ user, onClose, onNeedAccount }) {
 
       {m === null && <div style={{ ...muted, marginTop: 12 }}>Loading…</div>}
 
-      {m && !m.member && plans.length > 0 && (
+      {m && !m.member && !joinOn && <div style={{ ...muted, marginTop: 14 }}>Joining TUNR+ is switched off for now.</div>}
+      {m && !m.member && joinOn && plans.length > 0 && (
         <>
           <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
             {plans.map((p) => {

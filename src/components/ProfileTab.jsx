@@ -18,6 +18,7 @@ import { PostCard, Segments, Logo } from "./CommunityBits.jsx";
 import { failWith } from "../lib/toast.js";
 import Drives from "./Drives.jsx";
 import { ProfilePhoto } from "./Social.jsx";
+import { useFlags } from "../lib/features.js";
 
 const legalButton = {
   flex: 1,
@@ -122,7 +123,11 @@ function SignedIn({
   const [counts, setCounts] = useState(null);
   const [wrapped, setWrapped] = useState(null);
   const wrapYear = wrappedYearToOffer();
-  const [tab, setTab] = useState(readTab);
+  const [chosenTab, setTab] = useState(readTab);
+  // Drives and clubs tabs go when their feature is switched off.
+  const flags = useFlags();
+  const tabs = TABS.filter((t) => (t.id === "drives" ? flags.drives !== false : t.id === "clubs" ? flags.clubs !== false : true));
+  const tab = tabs.some((t) => t.id === chosenTab) ? chosenTab : "garage";
   const [meetFilter, setMeetFilter] = useState("going");
   const tabsTop = useRef(null);
 
@@ -372,7 +377,7 @@ function SignedIn({
           </button>
         </div>
 
-        {wrapYear && (
+        {wrapYear && flags.wrapped !== false && (
           <button
             className="action-btn"
             onClick={() => setWrapped(wrapYear)}
@@ -433,7 +438,7 @@ function SignedIn({
           boxShadow: "0 -14px 0 var(--n-0a0a0a)",
         }}
       >
-        {TABS.map((t) => {
+        {tabs.map((t) => {
           const active = tab === t.id;
           return (
             <button
