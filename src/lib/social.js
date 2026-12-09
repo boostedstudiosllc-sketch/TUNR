@@ -46,12 +46,12 @@ export async function clearNote(userId) {
 export const reportNote = (userId, reason) => reportContent("note", userId, reason);
 
 // ---------- the row of circles and profiles ----------
-export const loadTray = () => rpc("social_tray", {}, "Couldn't load stories.").then((r) => r || []);
-export const loadPersonSocial = (userId) => rpc("person_social", { p_user: userId }, "Couldn't load their note and stories.");
+export const loadTray = () => rpc("social_tray", {}, "Couldn't load flicks.").then((r) => r || []);
+export const loadPersonSocial = (userId) => rpc("person_social", { p_user: userId }, "Couldn't load their note and flicks.");
 
 // ---------- stories ----------
-export const loadStories = (userId) => rpc("user_stories", { p_user: userId }, "Couldn't load their stories.").then((r) => r || []);
-export const markSeen = (storyId) => rpc("mark_story_seen", { p_story: storyId }, "Couldn't mark that story seen.");
+export const loadStories = (userId) => rpc("user_stories", { p_user: userId }, "Couldn't load their flicks.").then((r) => r || []);
+export const markSeen = (storyId) => rpc("mark_story_seen", { p_story: storyId }, "Couldn't mark that flick seen.");
 export const storyViewers = (storyId) => rpc("story_viewers", { p_story: storyId }, "Couldn't load who saw it.").then((r) => r || []);
 export const reportStory = (storyId, reason) => reportContent("story", storyId, reason);
 
@@ -61,9 +61,9 @@ const signed = new Map();
 export async function storyPhotoUrl(path) {
   const hit = signed.get(path);
   if (hit && hit.until > Date.now()) return hit.url;
-  need("Couldn't load that story.");
+  need("Couldn't load that flick.");
   const { data, error } = await supabase.storage.from("stories").createSignedUrl(path, 3600);
-  if (error) throw new Error(withReason("Couldn't load that story.", error));
+  if (error) throw new Error(withReason("Couldn't load that flick.", error));
   signed.set(path, { url: data.signedUrl, until: Date.now() + 50 * 60 * 1000 });
   return data.signedUrl;
 }
@@ -90,13 +90,13 @@ export async function storyJpeg(file) {
 }
 
 export async function postStory(userId, file, caption = "", eventId = null) {
-  need("Couldn't post your story.");
+  need("Couldn't post your flick.");
   const jpeg = await storyJpeg(file);
   const path = storyPath(userId);
   const up = await supabase.storage.from("stories").upload(path, jpeg, { contentType: "image/jpeg", upsert: false });
-  if (up.error) throw new Error(withReason("Couldn't upload your story.", up.error));
+  if (up.error) throw new Error(withReason("Couldn't upload your flick.", up.error));
   try {
-    return await act("post_story", { p_path: path, p_caption: caption || null, p_event: eventId }, "Couldn't post your story.");
+    return await act("post_story", { p_path: path, p_caption: caption || null, p_event: eventId }, "Couldn't post your flick.");
   } catch (e) {
     await supabase.storage.from("stories").remove([path]).catch(() => {}); // quiet: tidying up after the error already shown
     throw e;
@@ -104,9 +104,9 @@ export async function postStory(userId, file, caption = "", eventId = null) {
 }
 
 export async function deleteStory(story) {
-  need("Couldn't delete that story.");
+  need("Couldn't delete that flick.");
   const { error } = await supabase.from("stories").delete().eq("id", story.id);
-  if (error) throw new Error(friendlyWriteError(error, "Couldn't delete that story."));
+  if (error) throw new Error(friendlyWriteError(error, "Couldn't delete that flick."));
   await supabase.storage.from("stories").remove([story.photo_path]).catch(() => {}); // quiet: the story is gone; the daily job tidies leftovers
 }
 

@@ -112,7 +112,7 @@ export function StoryTray({ user, onToast, onOpenPerson, refresh = 0 }) {
 
   return (
     <>
-      <div role="list" aria-label="Stories" style={{ display: "flex", gap: 14, overflowX: "auto", padding: "2px 20px 12px", scrollbarWidth: "none" }}>
+      <div role="list" aria-label="Flicks" style={{ display: "flex", gap: 14, overflowX: "auto", padding: "2px 20px 12px", scrollbarWidth: "none" }}>
         <div role="listitem" style={cell}>
           <div style={{ position: "relative" }}>
             <StoryRing
@@ -121,20 +121,20 @@ export function StoryTray({ user, onToast, onOpenPerson, refresh = 0 }) {
               note={me.note || ""}
               onNote={() => setNoting(true)}
               onClick={() => (me.stories ? setMineMenu(true) : setComposing(true))}
-              label={me.stories ? "Your story" : "Add to your story"}
+              label={me.stories ? "Your flicks" : "Post a flick"}
             >
               <Face url={me.avatar_url} name={me.username || "you"} size={62} />
             </StoryRing>
             <button
               type="button"
               onClick={() => setComposing(true)}
-              aria-label="Add to your story"
+              aria-label="Post a flick"
               style={{ position: "absolute", right: -2, bottom: -2, width: 24, height: 24, borderRadius: "50%", background: "#0080F0", color: "#fff", border: "2px solid var(--n-0a0a0a)", fontSize: 16, fontWeight: 900, lineHeight: "18px", padding: 0, cursor: "pointer" }}
             >
               +
             </button>
           </div>
-          <span style={name}>Your story</span>
+          <span style={name}>Your flick</span>
         </div>
         {others.map((t) => (
           <div role="listitem" key={t.user_id} style={cell}>
@@ -144,7 +144,7 @@ export function StoryTray({ user, onToast, onOpenPerson, refresh = 0 }) {
               note={t.note || undefined}
               reserve
               onClick={() => (t.stories ? open(t) : onOpenPerson?.(t.user_id))}
-              label={t.stories ? `@${t.username}'s story${t.unseen ? ", new" : ""}` : `@${t.username}'s profile`}
+              label={t.stories ? `@${t.username}'s flicks${t.unseen ? ", new" : ""}` : `@${t.username}'s profile`}
             >
               <Face url={t.avatar_url} name={t.username} size={62} />
             </StoryRing>
@@ -152,15 +152,15 @@ export function StoryTray({ user, onToast, onOpenPerson, refresh = 0 }) {
           </div>
         ))}
         {!others.length && (
-          <div style={{ ...muted, alignSelf: "center", maxWidth: 190, fontSize: 12.5 }}>Follow people to see their stories and notes here.</div>
+          <div style={{ ...muted, alignSelf: "center", maxWidth: 190, fontSize: 12.5 }}>Follow people to see their flicks and notes here.</div>
         )}
       </div>
 
       {mineMenu && (
-        <Sheet onClose={() => setMineMenu(false)} label="Your story" portal>
-          <div style={sheetTitle}>YOUR STORY</div>
+        <Sheet onClose={() => setMineMenu(false)} label="Your flicks" portal>
+          <div style={sheetTitle}>YOUR FLICKS</div>
           <button onClick={() => (setMineMenu(false), open(me))} style={{ ...bigButton, marginTop: 14 }}>
-            👁 VIEW YOUR STORY
+            👁 VIEW YOUR FLICKS
           </button>
           <button onClick={() => (setMineMenu(false), setComposing(true))} style={{ ...quietButton, marginTop: 8 }}>
             ➕ ADD ANOTHER
@@ -206,7 +206,7 @@ export function NoteEditor({ user, current, onClose, onSaved, onToast, zIndex })
   return (
     <Sheet onClose={onClose} label="Your note" portal zIndex={zIndex}>
       <div style={sheetTitle}>📝 YOUR NOTE</div>
-      <div style={{ ...muted, marginTop: 4 }}>Shows above your photo for 24 hours. Who sees it: Settings → Notes, stories & messages.</div>
+      <div style={{ ...muted, marginTop: 4 }}>Shows above your photo for 24 hours. Who sees it: Settings → Notes, flicks & messages.</div>
       <div style={{ position: "relative", marginTop: 12 }}>
         <input
           value={text}
@@ -263,7 +263,7 @@ export function ProfilePhoto({ personId, user, username, avatar, size = 64, onTo
         onNote={mine ? () => setNoting(true) : s?.note ? () => setReporting(true) : undefined}
         noteLabel={!mine && s?.note ? `@${username}'s note: ${s.note}` : undefined}
         onClick={s?.stories ? () => setViewing(true) : mine && user ? () => setComposing(true) : undefined}
-        label={s?.stories ? `@${username}'s story` : mine ? "Add to your story" : undefined}
+        label={s?.stories ? `@${username}'s flicks` : mine ? "Post a flick" : undefined}
       >
         {avatar}
       </StoryRing>

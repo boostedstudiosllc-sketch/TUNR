@@ -161,11 +161,12 @@ test("Help doesn't send members to hidden features: scratch cards are off (160),
   assert.match(HELP_GUIDE, /Last Light[^\n]*just for fun: no points/i);
 });
 
-test("Help explains notes, stories and messages, and where their settings live", () => {
+test("Help explains notes, flicks and messages, and where their settings live", () => {
   assert.match(HELP_GUIDE, /Notes: [^\n]*60 characters[^\n]*24 hours/);
-  assert.match(HELP_GUIDE, /Stories: [^\n]*24 hours/);
+  assert.match(HELP_GUIDE, /Flicks \(TUNR's 24-hour photo posts[^\n]*24 hours/);
   assert.match(HELP_GUIDE, /Messages: [^\n]*Requests until you accept/);
-  assert.match(HELP_GUIDE, /Settings → Notes, stories & messages/);
+  assert.match(HELP_GUIDE, /Settings → Notes, flicks & messages/);
+  assert.doesNotMatch(HELP_GUIDE.replace("like stories elsewhere", ""), /\bstor(y|ies)\b/i, "TUNR calls them flicks");
 });
 
 test("Help explains the backup email and says phone sign-in isn't offered (163)", () => {

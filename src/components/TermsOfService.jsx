@@ -248,11 +248,11 @@ export default function TermsOfService({ onAccept, onClose, onDecline = null, re
           rights to. Don't post a flyer, photo or logo you don't have permission to use.
           <br />
           <br />
-          <strong>Notes, stories and direct messages</strong> follow the same rules as everything
+          <strong>Notes, flicks (24-hour photo posts) and direct messages</strong> follow the same rules as everything
           else on TUNR: no harassment, threats, scams, nudity, spam, or anyone's private information,
           and nothing illegal (including street racing or takeovers). Don't use messages to sell
           things outside the Parts marketplace's rules, or to keep contacting someone who has
-          declined, blocked or ignored you. We can remove a reported story, note or message and
+          declined, blocked or ignored you. We can remove a reported flick, note or message and
           suspend accounts that break these rules. You're responsible for what you send; be careful
           meeting anyone you've only talked to online, and never send money to someone you don't know.
         </div>

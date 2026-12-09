@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { loadCommunityReports, resolveCommunityReport, ago } from "../lib/community.js";
 
-const TYPE = { post: "📝 Post", comment: "💬 Comment", forum: "🗂 Forum", club: "🏁 Club", profile: "👤 Profile", listing: "🛒 Part for sale", story: "📸 Story", note: "📝 Note", message: "✉️ Message" };
+const TYPE = { post: "📝 Post", comment: "💬 Comment", forum: "🗂 Forum", club: "🏁 Club", profile: "👤 Profile", listing: "🛒 Part for sale", story: "📸 Flick", note: "📝 Note", message: "✉️ Message" };
 
 // Admins: reported forum posts, comments, forums and clubs. Remove hides it;
 // dismiss clears the report.
