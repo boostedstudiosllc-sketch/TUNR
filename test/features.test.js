@@ -38,6 +38,7 @@ test("links into a switched-off feature are caught", async () => {
   const { linkFeature, OFF_MESSAGE } = await import("../src/lib/featureRules.js");
   assert.equal(linkFeature("linkup:12"), "linkups");
   assert.equal(linkFeature("dm:requests"), "messages");
+  assert.equal(linkFeature("post:7"), "forums", "a forum post");
   assert.equal(linkFeature("listing-chat:9"), "parts");
   assert.equal(linkFeature("open:shop"), "merch");
   assert.equal(linkFeature("open:membership"), "membership");

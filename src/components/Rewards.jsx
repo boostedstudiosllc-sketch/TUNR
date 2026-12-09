@@ -53,6 +53,7 @@ import Leaderboard from "./Leaderboard.jsx";
 import { receiptKind, RECEIPT_ACCEPT } from "../lib/receiptFile.js";
 import PrintPage from "./PrintPage.jsx";
 import { failWith } from "../lib/toast.js";
+import { isOn } from "../lib/features.js";
 
 const KIND_LABELS = { merch: "MERCH", discount: "DISCOUNT", experience: "EXPERIENCE", other: "REWARD" };
 
@@ -227,7 +228,7 @@ export default function RewardsPanel({ user, initialCard = "", onToast }) {
         <EarnRow icon="🏁" text="Check in again at the end: stayed the whole meet" pts="+1" />
         <EarnRow icon="⭐" text="Check in at a boosted meet, at the meet" pts="+5 to +10" />
         <EarnRow icon="🙋" text="RSVP “Going” to a boosted meet, then show up" pts={`+${POINTS.rsvpBonus}`} />
-        <EarnRow icon="🎮" text="TUNR Rush (Perks tab): clear today's level (Easy, Medium or Hard)" pts="+1–3" />
+        {isOn("arcade") && <EarnRow icon="🎮" text="TUNR Rush (Perks tab): clear today's level (Easy, Medium or Hard)" pts="+1–3" />}
         {rates.referral_points > 0 && (
           <EarnRow icon="🤝" text="Bring a friend (invite link or your car's QR): when they check in at their first meet" pts={`+${rates.referral_points}`} />
         )}

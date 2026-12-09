@@ -73,6 +73,7 @@ const LINK_FEATURE = {
   linkup: "linkups",
   shout: "linkups",
   forum: "forums",
+  post: "forums",
   club: "clubs",
   listing: "parts",
   "listing-chat": "parts",

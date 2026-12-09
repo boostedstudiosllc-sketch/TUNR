@@ -126,7 +126,8 @@ function SignedIn({
   const [chosenTab, setTab] = useState(readTab);
   // Drives and clubs tabs go when their feature is switched off.
   const flags = useFlags();
-  const tabs = TABS.filter((t) => (t.id === "drives" ? flags.drives !== false : t.id === "clubs" ? flags.clubs !== false : true));
+  const TAB_FEATURE = { drives: "drives", clubs: "clubs", posts: "forums" };
+  const tabs = TABS.filter((t) => !TAB_FEATURE[t.id] || flags[TAB_FEATURE[t.id]] !== false);
   const tab = tabs.some((t) => t.id === chosenTab) ? chosenTab : "garage";
   const [meetFilter, setMeetFilter] = useState("going");
   const tabsTop = useRef(null);
@@ -265,7 +266,7 @@ function SignedIn({
                 chooseTab("meets", true);
               }}
             />
-            <Stat n={counts?.posts} label="POSTS" onClick={() => chooseTab("posts", true)} />
+            {flags.forums !== false && <Stat n={counts?.posts} label="POSTS" onClick={() => chooseTab("posts", true)} />}
             <Stat n={social?.followers} label="FOLLOWERS" onClick={() => setConnections("followers")} />
             <Stat n={social?.following} label="FOLLOWING" onClick={() => setConnections("following")} />
           </div>

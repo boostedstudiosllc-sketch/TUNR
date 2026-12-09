@@ -41,9 +41,9 @@ export async function loadFlags() {
 }
 
 // Admins: save one or more switches [{ id, enabled }].
-export async function saveFlags(rows) {
+export async function saveFlags(rows, what = rows.length > 1 ? "Couldn't save those switches." : "Couldn't save that switch.") {
   if (!supabase) throw new Error("Couldn't save that. (no connection to TUNR's server)");
   const { error } = await supabase.from("feature_flags").upsert(rows.map((r) => ({ id: r.id, enabled: r.enabled })));
-  if (error) throw new Error(friendlyWriteError(error, "Couldn't save that switch."));
+  if (error) throw new Error(friendlyWriteError(error, what));
   return loadFlags();
 }

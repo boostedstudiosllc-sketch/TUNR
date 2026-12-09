@@ -350,9 +350,9 @@ export default function SettingsScreen({
               />
               <Row icon="🔑" label="Password" sub="Change your password" onClick={() => open("password")} />
               <Row icon="🛟" label="Backup email" sub="A second email for getting back in" onClick={() => open("backupEmail")} />
-              <Row icon="⭐" label="Points & rewards" sub="Check in at meets, trade points for merch" onClick={() => open("points")} />
+              <Row icon="⭐" label="Points & rewards" sub="Check in at meets, trade points for rewards" onClick={() => open("points")} />
               {(on("membership") || profile.isMember) && <Row icon="💎" label="TUNR+ membership" sub={profile.isMember ? "You're a member · billing and perks" : "Discounts, streak restores and more"} onClick={() => follow("open:membership")} />}
-              <Row icon="🎁" label="Invite friends" sub="Unlock more cars, clubs and profile flair" onClick={() => openInvites()} />
+              <Row icon="🎁" label="Invite friends" sub="Unlock more cars and profile flair" onClick={() => openInvites()} />
             </Section>
 
             <Section title="VERIFICATION">
@@ -388,7 +388,7 @@ export default function SettingsScreen({
               <Row
                 icon="📲"
                 label="Setup & permissions"
-                sub="Location, home screen, alerts, motion, Daily Pit Stop"
+                sub={on("pit_stop") ? "Location, home screen, alerts, motion, Daily Pit Stop" : "Location, home screen, alerts, motion"}
                 onClick={() => window.dispatchEvent(new CustomEvent("tunr:setup-tour"))}
               />
             </Section>
@@ -480,7 +480,7 @@ export default function SettingsScreen({
               <Row icon="📄" label="Terms of Service" onClick={onShowTerms} />
               <Row icon="🔒" label="Privacy Policy" onClick={onShowPrivacy} />
               <Row icon="🏁" label="Other Boosted businesses" sub="Boosted Photography, Boosted Detailing" onClick={() => open("boosted")} />
-              <Row icon="❓" label="Help" sub={on("help_chat") ? "Ask the TUNR Help assistant" : "Send us a message"} onClick={askHelp} />
+              {on("help_chat") && <Row icon="❓" label="Help" sub="Ask the TUNR Help assistant" onClick={askHelp} />}
               <Row icon="💬" label="Contact us" sub="Questions, problems, partnerships" onClick={() => open("contact")} />
               <Row icon="💡" label="Suggestion box" sub="Ideas to make TUNR better" onClick={() => open("suggestions")} />
               {user && <Row icon="⭐" label="Rate TUNR" sub="Tell us how we're doing" onClick={() => setRating(true)} />}

@@ -104,8 +104,10 @@ export default function PerksTab({ user, onNeedAccount, onToast, launch = null, 
 
   // Membership is pitched on the perks it actually adds; free ones come with
   // any account. Rows from before members_only existed count as members-only.
-  const memberPerks = perks.filter((p) => p.members_only !== false).length;
-  const freePerks = perks.length - memberPerks;
+  // With joining TUNR+ switched off (166), non-members only see the free ones.
+  const shown = isMember || on("membership") ? perks : perks.filter((p) => p.members_only === false);
+  const memberPerks = shown.filter((p) => p.members_only !== false).length;
+  const freePerks = shown.length - memberPerks;
 
   return (
     <div style={{ animation: "fadeIn 0.3s ease" }}>
@@ -230,14 +232,14 @@ export default function PerksTab({ user, onNeedAccount, onToast, launch = null, 
 
         {loading ? (
           <Empty title="Loading perks…" sub="" />
-        ) : perks.length === 0 ? (
+        ) : shown.length === 0 ? (
           <Empty
             title="No perks yet"
-            sub="Shop deals live in Local shops above. Run a shop? Tap Own a shop? there to list it."
+            sub={on("local_shops") ? "Shop deals live in Local shops above. Run a shop? Tap Own a shop? there to list it." : "Shop deals are on the way. Check back soon."}
           />
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {perks.map((perk) => (
+            {shown.map((perk) => (
               <PerkCard
                 key={perk.id}
                 perk={perk}
@@ -294,7 +296,7 @@ function PointsCard({ points, onOpen }) {
           {points ? `${Number(points.balance || 0).toLocaleString()} POINTS` : "POINTS & REWARDS"}
         </span>
         <span style={{ display: "block", fontSize: 12.5, color: "#A08A40", fontFamily: "'Barlow', sans-serif" }}>
-          Check in at meets, trade points for merch and shop deals
+          Check in at meets, trade points for rewards
         </span>
       </span>
       <span aria-hidden="true" style={{ fontSize: 20, color: "#A08A40" }}>›</span>

@@ -44,9 +44,11 @@ export default function CommunityTab({ open, onOpened, ...props }) {
 
   return (
     <div style={{ animation: "fadeIn 0.3s ease" }}>
-      <div style={{ padding: "4px 20px 12px" }}>
-        {shown.length > 1 && <Segments options={shown} value={current} onChange={pick} />}
-      </div>
+      {shown.length > 1 && (
+        <div style={{ padding: "4px 20px 12px" }}>
+          <Segments options={shown} value={current} onChange={pick} />
+        </div>
+      )}
       {!current && <div style={{ padding: "40px 24px", textAlign: "center", color: "var(--n-888888)", fontFamily: "'Barlow', sans-serif" }}>Community is switched off for now.</div>}
       {current === "linkups" && (
         <LinkupTab {...props} openId={open?.type === "linkup" ? open.id : null} shoutId={open?.type === "shout" ? open.id : null} onOpened={onOpened} />

@@ -8,6 +8,7 @@ import LinkupForm from "./LinkupForm.jsx";
 import LinkupDetail from "./LinkupDetail.jsx";
 import LinkupTerms from "./LinkupTerms.jsx";
 import ConvoyHub from "./ConvoyHub.jsx";
+import { useFeature } from "../lib/features.js";
 import Shouts from "./Shouts.jsx";
 import { shoutToLinkup } from "../lib/shouts.js";
 import { linkupFromShout } from "../lib/shoutRules.js";
@@ -19,6 +20,7 @@ import { failWith } from "../lib/toast.js";
 export default function LinkupTab({ user, position, openId, shoutId, onOpened, onNeedAccount, onToast, onOpenPerson, onShowTerms, onOpenAlerts }) {
   const [linkups, setLinkups] = useState(null);
   const [convoyHub, setConvoyHub] = useState(false);
+  const convoyOn = useFeature("convoy"); // switched off: no convoy buttons (166)
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
   // A "who's down?" shout being turned into this linkup.
@@ -108,7 +110,7 @@ export default function LinkupTab({ user, position, openId, shoutId, onOpened, o
           ⚡ START A LINKUP
         </button>
       )}
-      {!unconfirmed && (
+      {!unconfirmed && convoyOn && (
         <button onClick={() => setConvoyHub(true)} style={{ ...quietButton, marginTop: 8, padding: "12px 0", fontSize: 14 }}>
           🚗 CONVOY: DRIVE TOGETHER, SEE EACH OTHER ON THE MAP
         </button>
@@ -127,7 +129,7 @@ export default function LinkupTab({ user, position, openId, shoutId, onOpened, o
           }}
         />
       )}
-      {convoyHub && <ConvoyHub onClose={() => setConvoyHub(false)} />}
+      {convoyHub && convoyOn && <ConvoyHub onClose={() => setConvoyHub(false)} />}
       {!home && (
         <button onClick={onOpenAlerts} style={{ ...quietButton, marginTop: 8, padding: "10px 0", fontSize: 12 }}>
           🔔 GET ALERTED WHEN ONE STARTS NEAR YOU

@@ -23,6 +23,7 @@ import { ConfirmToChat } from "./ConfirmEmail.jsx";
 import Sheet, { sheetTitle, muted, label, field, bigButton, quietButton, Chip } from "./Sheet.jsx";
 import DirectionsIcon from "./DirectionsIcon.jsx";
 import { startConvoy, openConvoy } from "../lib/convoy.js";
+import { useFeature } from "../lib/features.js";
 
 const AS_TEXT = { car: "🚗", photographer: "📸", both: "🚗📸" };
 
@@ -30,6 +31,7 @@ export default function LinkupDetail({ linkup, user, miles, onClose, onChanged, 
   const [people, setPeople] = useState([]);
   const [messages, setMessages] = useState([]);
   const [busy, setBusy] = useState(false);
+  const convoyOn = useFeature("convoy"); // switched off: no convoy button (166)
   const [goingAs, setGoingAs] = useState("car");
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [loadError, setLoadError] = useState("");
@@ -161,7 +163,7 @@ export default function LinkupDetail({ linkup, user, miles, onClose, onChanged, 
                 OPEN IN WAZE
               </a>
             )}
-            {(role === "host" || role === "in") && (
+            {(role === "host" || role === "in") && convoyOn && (
               <button
                 disabled={busy}
                 onClick={() =>
