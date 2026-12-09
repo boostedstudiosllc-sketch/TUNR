@@ -49,3 +49,11 @@ test("links into a switched-off feature are caught", async () => {
   for (const k of ["linkup:1", "open:help", "biz:3", "convoy:ABC"].map(linkFeature)) assert.ok(FEATURE_KEYS.includes(k), k);
   assert.match(OFF_MESSAGE, /switched off/);
 });
+
+test("the launch (167) sets every switch to core only, matching the app's list", async () => {
+  const { readFileSync } = await import("node:fs");
+  const sql = readFileSync(new URL("../supabase/migrations/167_core_only_launch.sql", import.meta.url), "utf8");
+  const rows = [...sql.matchAll(/\('([a-z_]+)', (true|false)\)/g)].map((m) => ({ id: m[1], enabled: m[2] === "true" }));
+  assert.deepEqual(rows, corePreset(), "same features, same order, core on and the rest off");
+  assert.deepEqual(rows.filter((r) => r.enabled).map((r) => r.id).sort(), [...CORE_ON].sort());
+});
