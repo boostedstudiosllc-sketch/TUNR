@@ -181,7 +181,7 @@ async function loadTasks(user) {
     setupStep("alerts", "🔔", "Turn on alerts", "Profile → Alerts, on this phone.", pays.alerts, starter?.alerts),
   ];
   if (rates.member_bonus > 0) {
-    tasks.push({ group: "ONE TIME", id: "member", icon: "💎", title: "Join TUNR+", text: "Member discounts, streak restores and more, plus a one-time bonus.", pts: `+${rates.member_bonus}`, done: Boolean(profile?.isMember), go: () => go("open:membership") });
+    tasks.push({ group: "ONE TIME", id: "member", icon: "💎", title: "Join TUNR+ (paid, optional)", paid: true, text: "Member discounts, streak restores and more, plus a one-time bonus. Everything else on TUNR stays free.", pts: `+${rates.member_bonus}`, done: Boolean(profile?.isMember), go: () => go("open:membership") });
   }
   // Each task's waiting points, so it shows CLAIM.
   for (const t of tasks) t.claim = unclaimed.filter((u) => (TASK_REASONS[t.id] || []).includes(u.reason));
@@ -258,7 +258,8 @@ export default function Checklist({ user, onToast }) {
 
   if (!user) return null;
   const visible = data ? data.tasks.filter((t) => !(t.setup && hidden.has(t.id) && !t.done)) : [];
-  const left = visible.filter((t) => !t.done && t.group !== "THIS MONTH").length;
+  // Paid extras never count as "left to do": the badge clears without spending money.
+  const left = visible.filter((t) => !t.done && !t.paid && t.group !== "THIS MONTH").length;
   const waiting = data ? data.unclaimed.length : 0;
   const setupLeft = visible.filter((t) => t.setup && !t.done).length;
   // Two tabs, like a bank app's: Setup (steps, mostly no points) and Earn.
@@ -392,13 +393,14 @@ export default function Checklist({ user, onToast }) {
           )}
           {groups.map((g) => {
             const list = visible.filter((t) => t.group === g);
-            const done = list.filter((t) => t.done).length;
+            const counted = list.filter((t) => !t.paid || t.done); // a paid extra you skipped isn't "unfinished"
+            const done = counted.filter((t) => t.done).length;
             return (
               <div key={g} style={{ marginTop: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: 900, letterSpacing: 1.5, color: "var(--n-8a94a3)", marginBottom: 6 }}>
                   <span>{g}</span>
-                  <span style={{ color: done === list.length ? "#10B981" : "var(--n-8a94a3)" }}>
-                    {done}/{list.length}
+                  <span style={{ color: done === counted.length ? "#10B981" : "var(--n-8a94a3)" }}>
+                    {done}/{counted.length}
                   </span>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>

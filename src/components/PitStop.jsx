@@ -62,7 +62,7 @@ export function PitStopCard({ status: given, onClaimed, onError }) {
           )}
           {offer.join && (
             <button onClick={() => window.dispatchEvent(new CustomEvent("tunr:open", { detail: { link: "open:membership" } }))} style={{ width: "100%", marginTop: 8, padding: "10px 0", borderRadius: 10, border: "1px solid #A855F7", background: "transparent", color: "#DDD6FE", fontSize: 15, fontWeight: 900, letterSpacing: 1, cursor: "pointer", fontFamily: "inherit" }}>
-              💎 GET A FREE RESTORE EVERY MONTH WITH TUNR+
+              💎 TUNR+ MEMBERS GET FREE RESTORES
             </button>
           )}
           <ul style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 12.5, color: "#A9A3C9", fontFamily: "'Barlow', sans-serif", lineHeight: 1.45 }}>

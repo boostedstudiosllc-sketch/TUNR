@@ -9,7 +9,7 @@ import { failWith } from "../lib/toast.js";
 export default function PromoteSheet({ event, onClose }) {
   const [packages, setPackages] = useState(null);
   const [running, setRunning] = useState([]);
-  const [pick, setPick] = useState("spotlight");
+  const [pick, setPick] = useState(null); // nothing picked for you: you choose
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -57,7 +57,7 @@ export default function PromoteSheet({ event, onClose }) {
               <span style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
                 <span style={{ fontSize: 21, fontWeight: 900 }}>
                   {p.id === "spotlight" ? "🔦" : "⭐"} {p.name.toUpperCase()}
-                  {p.id === "spotlight" && <span style={{ fontSize: 11, marginLeft: 8, padding: "2px 7px", borderRadius: 999, background: "#FACC15", color: "#111", verticalAlign: 3 }}>BEST VALUE</span>}
+                  {p.id === "spotlight" && <span style={{ fontSize: 11, marginLeft: 8, padding: "2px 7px", borderRadius: 999, background: "#FACC15", color: "#111", verticalAlign: 3 }}>MOST REACH</span>}
                 </span>
                 <span style={{ fontSize: 22, fontWeight: 900, color: "#FACC15" }}>{priceLabel(p.price_cents)}</span>
               </span>
@@ -76,6 +76,7 @@ export default function PromoteSheet({ event, onClose }) {
           {error}
         </div>
       )}
+      {!chosen && packages?.length > 0 && <div style={{ ...muted, marginTop: 12, textAlign: "center" }}>Pick one to see the total.</div>}
       {chosen && (
         <button disabled={busy} onClick={pay} style={{ ...bigButton, marginTop: 14 }}>
           {busy ? "OPENING SECURE CHECKOUT…" : `PAY ${priceLabel(chosen.price_cents)} · ${chosen.name.toUpperCase()}`}

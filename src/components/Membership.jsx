@@ -10,7 +10,7 @@ const PURPLE = "#A855F7";
 // from Settings, Perks, the Pit Stop and "open:membership" links.
 export default function Membership({ user, onClose, onNeedAccount }) {
   const [m, setM] = useState(null);
-  const [plan, setPlan] = useState("year");
+  const [plan, setPlan] = useState("month"); // the smaller charge first; yearly is one tap away
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -99,6 +99,11 @@ export default function Membership({ user, onClose, onNeedAccount }) {
               );
             })}
           </div>
+          {chosen && (
+            <div style={{ fontSize: 13.5, color: "var(--n-cccccc)", marginTop: 12, lineHeight: 1.45, fontFamily: "'Barlow', sans-serif" }}>
+              Charged <b>{priceLabel(chosen.price_cents)}</b> today, then {priceLabel(chosen.price_cents)} every {chosen.id === "year" ? "year" : "month"} until you cancel.
+            </div>
+          )}
           {errorBox}
           {user ? (
             <button disabled={busy || !chosen} onClick={() => go(() => joinMembership(chosen.id))} style={{ ...bigButton, marginTop: 14, background: PURPLE }}>
@@ -109,7 +114,7 @@ export default function Membership({ user, onClose, onNeedAccount }) {
               CREATE A FREE ACCOUNT FIRST
             </button>
           )}
-          <div style={{ ...muted, fontSize: 11.5, marginTop: 8 }}>Paid by card on Stripe's secure page. Renews automatically; cancel any time and keep everything until the end of what you paid for.</div>
+          <div style={{ ...muted, fontSize: 11.5, marginTop: 8 }}>Paid by card on Stripe's secure page. Cancel any time in MANAGE BILLING and keep everything until the end of what you paid for.</div>
         </>
       )}
 
