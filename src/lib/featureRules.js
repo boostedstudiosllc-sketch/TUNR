@@ -44,16 +44,74 @@ export const FEATURE_GROUPS = [...new Set(FEATURES.map((f) => f.group))];
 // garages, following and alerts aren't switchable at all.
 export const CORE_ON = ["linkups", "tickets", "promote", "parked_car"];
 
-// Saved rows → { key: true/false } for every feature (unsaved = on).
-export function flagsFrom(rows) {
+// Rollout stages (168), in order. "admins": only admins see it, to try it
+// first. A percent: admins plus that share of signed-in members. "everyone": all.
+export const STAGES = [
+  { id: "off", label: "OFF", says: "off" },
+  { id: "admins", label: "ADMINS", says: "just admins" },
+  { id: "10", label: "10%", says: "10% of members" },
+  { id: "25", label: "25%", says: "25% of members" },
+  { id: "50", label: "50%", says: "half of members" },
+  { id: "everyone", label: "ALL", says: "everyone" },
+];
+
+// A saved row's stage. No row = everyone.
+export function stageOf(row) {
+  if (!row || row.audience == null) return row && row.enabled === false ? "off" : "everyone";
+  if (row.enabled === false) return "off";
+  if (row.audience === "admins") return "admins";
+  if (row.audience === "some" && row.percent < 100) return String(row.percent);
+  return "everyone";
+}
+
+// The row to save for a stage.
+export function rowFor(id, stage) {
+  if (stage === "off") return { id, enabled: false, audience: "everyone", percent: 100 };
+  if (stage === "admins") return { id, enabled: true, audience: "admins", percent: 100 };
+  const pct = Number(stage);
+  if (pct > 0 && pct < 100) return { id, enabled: true, audience: "some", percent: Math.round(pct) };
+  return { id, enabled: true, audience: "everyone", percent: 100 };
+}
+
+// Where a member falls for a feature, 0–99. The same every time (so a
+// rollout only grows), and different per feature (so it's not always the
+// same people trying everything first).
+export function bucket(userId, key) {
+  let h = 2166136261;
+  for (const ch of `${key}:${userId}`) {
+    h ^= ch.codePointAt(0);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h % 100;
+}
+
+// Does this person see the feature? viewer: { id, isAdmin } or null (signed out).
+export function isOnFor(row, viewer) {
+  const stage = stageOf(row);
+  if (stage === "everyone") return true;
+  if (stage === "off") return false;
+  if (viewer?.isAdmin) return true;
+  if (stage === "admins" || !viewer?.id) return false;
+  return bucket(viewer.id, row.id) < Number(stage);
+}
+
+// Saved rows → { key: true/false } for every feature, for this viewer (unsaved = on).
+export function flagsFrom(rows, viewer = null) {
   const out = Object.fromEntries(FEATURE_KEYS.map((k) => [k, true]));
-  for (const r of rows || []) if (r && r.id in out) out[r.id] = r.enabled !== false;
+  for (const r of rows || []) if (r && r.id in out) out[r.id] = isOnFor(r, viewer);
+  return out;
+}
+
+// { key: stage } for the admin screen.
+export function stagesFrom(rows) {
+  const out = Object.fromEntries(FEATURE_KEYS.map((k) => [k, "everyone"]));
+  for (const r of rows || []) if (r && r.id in out) out[r.id] = stageOf(r);
   return out;
 }
 
 // The rows to save for "core only": everything off except CORE_ON.
 export function corePreset() {
-  return FEATURE_KEYS.map((id) => ({ id, enabled: CORE_ON.includes(id) }));
+  return FEATURE_KEYS.map((id) => rowFor(id, CORE_ON.includes(id) ? "everyone" : "off"));
 }
 
 // Keep the options whose feature is on (options without a feature always stay).

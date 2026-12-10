@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { FEATURES, FEATURE_KEYS, flagsFrom, corePreset, CORE_ON, onlyOn, offCount } from "../src/lib/featureRules.js";
+import { FEATURES, FEATURE_KEYS, flagsFrom, corePreset, CORE_ON, onlyOn, offCount, STAGES, stageOf, rowFor, bucket, isOnFor, stagesFrom } from "../src/lib/featureRules.js";
 
 test("every feature has a plain name, a group and says what it hides", () => {
   assert.equal(new Set(FEATURE_KEYS).size, FEATURE_KEYS.length, "no duplicate keys");
@@ -54,6 +54,48 @@ test("the launch (167) sets every switch to core only, matching the app's list",
   const { readFileSync } = await import("node:fs");
   const sql = readFileSync(new URL("../supabase/migrations/167_core_only_launch.sql", import.meta.url), "utf8");
   const rows = [...sql.matchAll(/\('([a-z_]+)', (true|false)\)/g)].map((m) => ({ id: m[1], enabled: m[2] === "true" }));
-  assert.deepEqual(rows, corePreset(), "same features, same order, core on and the rest off");
+  assert.deepEqual(rows, corePreset().map(({ id, enabled }) => ({ id, enabled })), "same features, same order, core on and the rest off");
   assert.deepEqual(rows.filter((r) => r.enabled).map((r) => r.id).sort(), [...CORE_ON].sort());
+});
+
+test("rolling out (168): each stage saves and reads back the same", () => {
+  for (const s of STAGES) assert.equal(stageOf(rowFor("forums", s.id)), s.id, s.id);
+  assert.equal(stageOf(undefined), "everyone", "never saved: on for all");
+  assert.equal(stageOf({ id: "forums", enabled: false }), "off", "a row from before 168");
+  assert.equal(stageOf({ id: "forums", enabled: true }), "everyone");
+  assert.equal(stageOf({ id: "forums", enabled: false, audience: "admins", percent: 100 }), "off", "off wins over the audience");
+  assert.equal(stageOf({ id: "forums", enabled: true, audience: "some", percent: 100 }), "everyone");
+  assert.deepEqual(stagesFrom([rowFor("forums", "25"), rowFor("arcade", "off")]).forums, "25");
+});
+
+test("rolling out: admins first, then a share of members, signed-out people wait for ALL", () => {
+  const admin = { id: "a1", isAdmin: true };
+  const member = { id: "m1", isAdmin: false };
+  const onlyAdmins = rowFor("forums", "admins");
+  assert.equal(isOnFor(onlyAdmins, admin), true);
+  assert.equal(isOnFor(onlyAdmins, member), false);
+  assert.equal(isOnFor(onlyAdmins, null), false);
+  const half = rowFor("forums", "50");
+  assert.equal(isOnFor(half, admin), true, "admins are always in");
+  assert.equal(isOnFor(half, null), false, "signed out: not until ALL");
+  assert.equal(isOnFor(rowFor("forums", "everyone"), null), true);
+  assert.equal(isOnFor(rowFor("forums", "off"), admin), false, "off is off, even for admins");
+  const f = flagsFrom([onlyAdmins], admin);
+  assert.equal(f.forums, true);
+  assert.equal(flagsFrom([onlyAdmins], member).forums, false);
+});
+
+test("rolling out: the same members each time, each step only adds people, roughly the right share", () => {
+  const ids = Array.from({ length: 4000 }, (_, i) => `user-${i}-${(i * 7919) % 1000}`);
+  for (const id of ids.slice(0, 50)) assert.equal(bucket(id, "forums"), bucket(id, "forums"), "stable");
+  const seen = (pct) => new Set(ids.filter((id) => isOnFor(rowFor("forums", String(pct)), { id })));
+  const [ten, quarter, half] = [seen(10), seen(25), seen(50)];
+  for (const id of ten) assert.ok(quarter.has(id), "10% are all still in at 25%");
+  for (const id of quarter) assert.ok(half.has(id), "25% are all still in at 50%");
+  for (const [set, pct] of [[ten, 10], [quarter, 25], [half, 50]]) {
+    const share = (set.size / ids.length) * 100;
+    assert.ok(Math.abs(share - pct) < 4, `${pct}% target, got ${share.toFixed(1)}%`);
+  }
+  const other = new Set(ids.filter((id) => isOnFor(rowFor("arcade", "10"), { id })));
+  assert.ok([...ten].filter((id) => other.has(id)).length < ten.size * 0.5, "a different 10% for a different feature");
 });

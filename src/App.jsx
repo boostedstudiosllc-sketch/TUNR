@@ -63,7 +63,7 @@ import NotificationBell from "./components/NotificationBell.jsx";
 import ThemeToggle from "./components/ThemeToggle.jsx";
 import Messages, { MessagesButton } from "./components/Messages.jsx";
 import { StoryTray } from "./components/Social.jsx";
-import { useFlags, loadFlags, isOn } from "./lib/features.js";
+import { useFlags, loadFlags, isOn, setViewer } from "./lib/features.js";
 import { linkFeature, OFF_MESSAGE } from "./lib/featureRules.js";
 import ComebackSheet from "./components/ComebackSheet.jsx";
 import HelpChat from "./components/HelpChat.jsx";
@@ -279,10 +279,11 @@ export default function App() {
   // Your city for the top bar (your profile's; "GEORGIA" signed out).
   const [myCity, setMyCity] = useState(null);
   useEffect(() => {
-    if (!user?.id) return setMyCity(null);
+    if (!user?.id) return setMyCity(null), setViewer(null);
     let alive = true;
     loadProfile(user.id)
-      .then((p) => alive && setMyCity(p?.city || null))
+      // Features still rolling out (168) depend on who you are.
+      .then((p) => alive && (setMyCity(p?.city || null), setViewer({ id: user.id, isAdmin: p?.isAdmin })))
       .catch((e) => console.warn("top bar city:", e.message)); // quiet: the top bar just says GEORGIA
     const onSaved = (e) => setMyCity(e.detail?.city || null);
     window.addEventListener("tunr:profile", onSaved);

@@ -34,6 +34,22 @@ select tests.eq((select enabled from public.feature_flags where id = 'flicks'), 
 select tests.fails($$ insert into public.feature_flags (id, enabled) values ('Bad Name!', false) $$, 'check', 'switch names are plain lower-case words');
 select tests.fails($$ delete from public.feature_flags where id = 'flicks' $$, 'permission denied', 'switches are flipped, not deleted');
 
+-- ---------- rolling out (168) ----------
+select tests.login(tests.id('boss'));
+update public.feature_flags set enabled = true, audience = 'some', percent = 25 where id = 'forums';
+select tests.eq((select audience || ':' || percent from public.feature_flags where id = 'forums'), 'some:25', 'an admin rolls forums out to 25%');
+update public.feature_flags set audience = 'admins' where id = 'forums';
+select tests.eq((select audience from public.feature_flags where id = 'forums'), 'admins', 'or to just admins');
+select tests.fails($$ update public.feature_flags set audience = 'friends' where id = 'forums' $$, 'check', 'only everyone, admins or some');
+select tests.fails($$ update public.feature_flags set percent = 0 where id = 'forums' $$, 'check', 'a share is 1 to 100');
+select tests.fails($$ update public.feature_flags set percent = 101 where id = 'forums' $$, 'check', 'not over 100');
+insert into public.feature_flags (id, enabled) values ('another_thing', true);
+select tests.eq((select audience || ':' || percent from public.feature_flags where id = 'another_thing'), 'everyone:100', 'a new switch goes to everyone unless told');
+select tests.login(tests.id('mem'));
+update public.feature_flags set audience = 'everyone', percent = 100 where id = 'forums';
+select tests.login(tests.id('boss'));
+select tests.eq((select audience from public.feature_flags where id = 'forums'), 'admins', 'a member can''t widen a rollout');
+
 -- ---------- members still can't flip an existing one ----------
 select tests.login(tests.id('mem'));
 update public.feature_flags set enabled = true where id = 'flicks';
