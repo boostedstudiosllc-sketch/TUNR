@@ -437,7 +437,7 @@ export default function SettingsScreen({
 
             {profile.isAdmin && (
               <Section title="ADMIN">
-                <Row icon="🎛️" label="Features" sub="Switch whole features on and off for everyone" onClick={() => open("featuresAdmin")} />
+                <Row icon="🎛️" label="Features" sub="Turn features on, off, or roll them out slowly" onClick={() => open("featuresAdmin")} />
                 <Row icon="📥" label="Inbox" sub="Contact messages and suggestions" onClick={() => open("inbox")} />
                 <Row icon="🏁" label="Boosted businesses" sub="Edit the Boosted Studios page" onClick={() => open("boostedAdmin")} />
                 <Row icon="🔎" label="Found meets" sub="Meets and shows found online, to add or dismiss" onClick={() => open("foundMeets")} />

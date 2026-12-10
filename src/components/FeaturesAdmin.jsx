@@ -7,8 +7,10 @@ import { FEATURES, FEATURE_GROUPS, FEATURE_KEYS, CORE_ON, STAGES, corePreset, ro
 // Settings → Admin → Features (166, 168): turn whole features on and off, or
 // roll one out slowly: just admins first, then a share of members, then all.
 // Off only hides a feature; nothing is deleted.
-const STAGE_COLOR = { off: "var(--n-777777)", admins: "#A855F7", everyone: "#10B981" };
-const colorOf = (stage) => STAGE_COLOR[stage] || "#F59E0B"; // a percent: still rolling out
+// Accent variables (--a-…) get a darker shade in light mode (npm run theme).
+const AMBER = "var(--a-f59e0b)";
+const STAGE_COLOR = { off: "var(--n-777777)", admins: "var(--a-a855f7)", everyone: "var(--a-10b981)" };
+const colorOf = (stage) => STAGE_COLOR[stage] || AMBER; // a percent: still rolling out
 
 export default function FeaturesAdmin({ onToast }) {
   const rows = useFlagRows();
@@ -18,6 +20,7 @@ export default function FeaturesAdmin({ onToast }) {
   const [busy, setBusy] = useState("");
   const [sure, setSure] = useState(null); // "core" | "all"
   const [open, setOpen] = useState(null); // the feature whose stages are showing
+  const [pending, setPending] = useState(null); // the stage just tapped, while it saves
 
   useEffect(() => {
     loadFlags()
@@ -30,8 +33,9 @@ export default function FeaturesAdmin({ onToast }) {
     return () => clearTimeout(t);
   }, [sure]);
 
-  async function save(list, done, key) {
+  async function save(list, done, key, stage = null) {
     setBusy(key);
+    setPending(stage);
     try {
       await saveFlags(list);
       onToast?.(done);
@@ -40,6 +44,7 @@ export default function FeaturesAdmin({ onToast }) {
       onToast?.(e.message, true);
     } finally {
       setBusy("");
+      setPending(null);
     }
   }
   const second = (what, fn) => (sure === what ? (setSure(null), fn()) : setSure(what));
@@ -71,14 +76,14 @@ export default function FeaturesAdmin({ onToast }) {
           onClick={() => second("core", () => save(core, "Core only: everything else is hidden", "core"))}
           style={{ ...quietButton, flex: 1, marginTop: 0, padding: "12px 8px", ...dim(isCore), ...(sure === "core" ? armed : null) }}
         >
-          {sure === "core" ? `TAP AGAIN TO HIDE ${coreHides}` : isCore ? "CORE ONLY ✓" : "CORE ONLY"}
+          {sure === "core" ? `SURE? HIDE ${coreHides}` : isCore ? "CORE ONLY ✓" : "CORE ONLY"}
         </button>
         <button
           disabled={!!busy || notAll === 0}
           onClick={() => second("all", () => save(FEATURE_KEYS.map((id) => rowFor(id, "everyone")), "Everything is on for everyone", "all"))}
           style={{ ...quietButton, flex: 1, marginTop: 0, padding: "12px 8px", ...dim(notAll === 0), ...(sure === "all" ? armed : null) }}
         >
-          {sure === "all" ? `TAP AGAIN TO SHOW ${notAll}` : "TURN ALL ON"}
+          {sure === "all" ? `SURE? SHOW ${notAll}` : "TURN ALL ON"}
         </button>
       </div>
       <div style={{ ...muted, fontSize: 12, marginTop: 6 }}>
@@ -86,7 +91,7 @@ export default function FeaturesAdmin({ onToast }) {
       </div>
       <div style={{ ...muted, fontSize: 12, marginTop: 8, lineHeight: 1.5 }}>
         <strong style={{ color: "var(--n-cccccc)" }}>To roll one out slowly,</strong> tap it and pick a stage: <span style={{ color: STAGE_COLOR.admins, fontWeight: 800 }}>ADMINS</span> to try it yourself first, then{" "}
-        <span style={{ color: "#F59E0B", fontWeight: 800 }}>10%, 25%, 50%</span> of signed-in members (the same people each time, so each step only adds more), then{" "}
+        <span style={{ color: AMBER, fontWeight: 800 }}>10%, 25%, 50%</span> of signed-in members (the same people each time, so each step only adds more), then{" "}
         <span style={{ color: STAGE_COLOR.everyone, fontWeight: 800 }}>ALL</span>.
       </div>
 
@@ -116,17 +121,18 @@ export default function FeaturesAdmin({ onToast }) {
                   </span>
                 </button>
                 {isOpen && (
-                  <div role="radiogroup" aria-label={`Who sees ${f.name}`} style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: "0 0 12px" }}>
+                  <div role="radiogroup" aria-label={`Who sees ${f.name}`} style={{ display: "grid", gridTemplateColumns: "repeat(6, minmax(0, 1fr))", gap: 4, padding: "0 0 12px", opacity: busy === f.key ? 0.6 : 1 }}>
                     {STAGES.map((s) => {
-                      const picked = s.id === stage;
+                      // While saving, the tapped stage shows as chosen straight away.
+                      const picked = busy === f.key && pending ? s.id === pending : s.id === stage;
                       return (
                         <button
                           key={s.id}
                           role="radio"
                           aria-checked={picked}
                           disabled={!!busy}
-                          onClick={() => (picked ? setOpen(null) : save([rowFor(f.key, s.id)], `${f.name}: ${s.says}`, f.key))}
-                          style={{ flex: "1 0 48px", minHeight: 40, padding: "8px 4px", borderRadius: 10, border: `1px solid ${picked ? colorOf(s.id) : "var(--n-333333)"}`, background: picked ? "var(--n-1a1a1a)" : "none", color: picked ? colorOf(s.id) : "var(--n-cccccc)", fontSize: 13, fontWeight: 800, cursor: "pointer", fontFamily: "'Barlow Condensed', sans-serif", letterSpacing: 0.5 }}
+                          onClick={() => (picked ? setOpen(null) : save([rowFor(f.key, s.id)], `${f.name}: ${s.says}`, f.key, s.id))}
+                          style={{ minWidth: 0, minHeight: 40, padding: "8px 0", borderRadius: 10, border: `${picked ? 2 : 1}px solid ${picked ? (s.id === "off" ? "var(--n-f0f0f0)" : colorOf(s.id)) : "var(--n-333333)"}`, background: picked ? "var(--n-1a1a1a)" : "none", color: picked ? (s.id === "off" ? "var(--n-f0f0f0)" : colorOf(s.id)) : "var(--n-cccccc)", fontSize: 13, fontWeight: 800, cursor: "pointer", fontFamily: "'Barlow Condensed', sans-serif", letterSpacing: 0 }}
                         >
                           {s.label}
                         </button>

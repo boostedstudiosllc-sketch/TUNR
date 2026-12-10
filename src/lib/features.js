@@ -60,7 +60,7 @@ export async function loadFlags() {
 }
 
 // Admins: save one or more switches [{ id, enabled, audience, percent }] (rowFor makes them).
-export async function saveFlags(list, what = list.length > 1 ? "Couldn't save those switches." : "Couldn't save that switch.") {
+export async function saveFlags(list, what = list.length > 1 ? "Couldn't change who sees those features." : "Couldn't change who sees that feature.") {
   if (!supabase) throw new Error("Couldn't save that. (no connection to TUNR's server)");
   const { error } = await supabase
     .from("feature_flags")
