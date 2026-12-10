@@ -9,9 +9,10 @@ export const FEATURES = [
   { key: "clubs", group: "COMMUNITY", name: "Clubs", hides: "Community → Clubs and the Clubs tab on profiles" },
   { key: "parts", group: "COMMUNITY", name: "Parts marketplace", hides: "Community → Parts" },
   // Social
-  { key: "flicks", group: "SOCIAL", name: "Flicks", hides: "The row of flicks on Discover and the ring round profile photos" },
+  // Key stays "flicks" (the feature's old name) so a saved switch keeps working.
+  { key: "flicks", group: "SOCIAL", name: "Stories", hides: "The row of stories on Discover and the ring round profile photos" },
   { key: "notes", group: "SOCIAL", name: "Notes", hides: "The note bubble above profile photos" },
-  { key: "messages", group: "SOCIAL", name: "Messages", hides: "The ✉️ in the top bar, MESSAGE on profiles and flick replies" },
+  { key: "messages", group: "SOCIAL", name: "Messages", hides: "The ✉️ in the top bar, MESSAGE on profiles and story replies" },
   // Meets and map
   { key: "convoy", group: "MEETS AND MAP", name: "Convoy", hides: "Starting or joining a convoy" },
   { key: "photo_spots", group: "MEETS AND MAP", name: "Photo spots", hides: "Photo spots on the map" },

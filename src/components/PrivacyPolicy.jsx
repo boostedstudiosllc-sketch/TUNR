@@ -91,10 +91,10 @@ export default function PrivacyPolicy({ onClose }) {
           messages, and anything you report.
           <br />
           <br />
-          <strong>Notes, flicks and messages:</strong> your note and when you posted it; your flick
+          <strong>Notes, stories and messages:</strong> your note and when you posted it; your story
           photos, captions and the meet you tagged, and who looked at each one; your direct messages,
           who they're with, when each was read, requests you accepted or deleted, and your settings
-          for who sees your note and flicks and who can message you. Before a flick leaves
+          for who sees your note and stories and who can message you. Before a story leaves
           your phone, TUNR re-saves it, which removes its location and camera details.
           <br />
           <br />
@@ -254,9 +254,9 @@ export default function PrivacyPolicy({ onClose }) {
           your profile unless you turn that off. Club chat is visible only to the club's members.
           <br />
           <br />
-          <strong>Notes and flicks</strong> (24-hour photo posts) are seen by everyone signed in, your followers, or only
+          <strong>Notes and stories</strong> (24-hour photo posts) are seen by everyone signed in, your followers, or only
           followers you follow back, whichever you choose in Settings; people you block never see
-          them. Only you see who viewed your flick. <strong>Direct messages</strong> are seen only by
+          them. Only you see who viewed your story. <strong>Direct messages</strong> are seen only by
           the two people in the chat. TUNR's team doesn't read them; the one exception is a message
           someone reports to us, which our team sees (that message only) to decide whether it breaks
           the rules. A message request can be read by the person you sent it to before they decide whether to accept it.
@@ -338,7 +338,7 @@ export default function PrivacyPolicy({ onClose }) {
           Sticker orders, with their mailing address, are kept so we can help with an order and
           are removed with your account. Linkups and their chats are kept
           after they end so problems can be looked into, and are removed with your account.
-          Notes show for 24 hours. Flicks show for 24 hours and their photos are deleted from our
+          Notes show for 24 hours. Stories show for 24 hours and their photos are deleted from our
           storage within about a day after that. Direct messages are kept until the sender unsends
           them or either person deletes their account; "Delete chat" hides a chat for you only.
           The record of which terms you agreed to, and when, is kept for as long as your account

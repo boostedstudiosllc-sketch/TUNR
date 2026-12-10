@@ -39,7 +39,7 @@ const WORDS = {
   not_found: "That chat or person isn't there anymore.",
   not_accepting: "They aren't taking messages from you.",
   wait_for_accept: `You've sent ${REQUEST_LIMIT} messages. Wait for them to accept your request.`,
-  bad_story: "That flick is gone, so you can't reply to it.",
+  bad_story: "That story is gone, so you can't reply to it.",
   already: "You've already reported this. Thanks, we're on it.",
 };
 

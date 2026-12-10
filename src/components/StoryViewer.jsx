@@ -167,7 +167,7 @@ export default function StoryViewer({ people, start = 0, me, onClose, onOpenPers
     setSure(false);
     try {
       await deleteStory(story);
-      onToast?.("Flick deleted");
+      onToast?.("Story deleted");
       onChanged?.();
       setSheet(null);
       const left = stories.filter((s) => s.id !== story.id);
@@ -182,7 +182,7 @@ export default function StoryViewer({ people, start = 0, me, onClose, onOpenPers
   return (
     <div
       role="dialog"
-      aria-label={`@${person?.username || "someone"}'s flicks`}
+      aria-label={`@${person?.username || "someone"}'s stories`}
       style={{ position: "fixed", inset: 0, zIndex: 600, background: "#000", color: "#fff", display: "flex", justifyContent: "center", fontFamily: "'Barlow', sans-serif" }}
     >
       <div
@@ -221,7 +221,7 @@ export default function StoryViewer({ people, start = 0, me, onClose, onOpenPers
                 {(person?.username || "?")[0].toUpperCase()}
               </span>
             )}
-            <span style={{ fontWeight: 800, fontSize: 14.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{mine ? "Your flick" : person?.username}</span>
+            <span style={{ fontWeight: 800, fontSize: 14.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{mine ? "Your story" : person?.username}</span>
             {story && <span style={{ fontSize: 13, color: "rgba(255,255,255,0.7)" }}>{ago(story.created_at)}</span>}
           </button>
           <span style={{ flex: 1 }} />
@@ -230,7 +230,7 @@ export default function StoryViewer({ people, start = 0, me, onClose, onOpenPers
               ⋯
             </button>
           )}
-          <button onClick={onClose} aria-label="Close flicks" style={iconBtn}>
+          <button onClick={onClose} aria-label="Close stories" style={iconBtn}>
             ✕
           </button>
         </div>
@@ -241,7 +241,7 @@ export default function StoryViewer({ people, start = 0, me, onClose, onOpenPers
             <img
               key={story.id}
               src={url}
-              alt={story.caption ? `Flick: ${story.caption}` : `@${person.username}'s flick`}
+              alt={story.caption ? `Story: ${story.caption}` : `@${person.username}'s story`}
               draggable={false}
               style={{ width: "100%", height: "100%", objectFit: "contain", animation: REDUCED ? undefined : "fadeIn 0.25s ease" }}
             />
@@ -307,11 +307,11 @@ export default function StoryViewer({ people, start = 0, me, onClose, onOpenPers
               {sheet === "menu" &&
                 (mine ? (
                   <button onClick={remove} style={{ ...row, color: "#F87171", fontWeight: sure ? 800 : 400 }}>
-                    {sure ? "🗑 Tap again to delete it for good" : "🗑 Delete this flick"}
+                    {sure ? "🗑 Tap again to delete it for good" : "🗑 Delete this story"}
                   </button>
                 ) : (
                   <button onClick={() => setSheet("report")} style={{ ...row, color: "#F87171" }}>
-                    🚩 Report this flick
+                    🚩 Report this story
                   </button>
                 ))}
               {sheet === "report" && <Report storyId={story.id} onDone={(msg) => (setSheet(null), onToast?.(msg))} />}
@@ -398,7 +398,7 @@ export function StoryComposer({ user, onClose, onPosted, onToast }) {
     setError("");
     try {
       await postStory(user.id, file, caption.trim());
-      onToast?.("Flick posted");
+      onToast?.("Story posted");
       onPosted?.();
       onClose();
     } catch (e) {
@@ -409,19 +409,19 @@ export function StoryComposer({ user, onClose, onPosted, onToast }) {
   }
 
   return (
-    <div role="dialog" aria-label="Post a flick" style={{ position: "fixed", inset: 0, zIndex: 600, background: "#000", color: "#fff", display: "flex", justifyContent: "center", fontFamily: "'Barlow', sans-serif" }}>
+    <div role="dialog" aria-label="Post a story" style={{ position: "fixed", inset: 0, zIndex: 600, background: "#000", color: "#fff", display: "flex", justifyContent: "center", fontFamily: "'Barlow', sans-serif" }}>
       <div style={{ width: "100%", maxWidth: 480, display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", alignItems: "center", padding: "calc(10px + env(safe-area-inset-top)) 12px 8px" }}>
           <button onClick={onClose} aria-label="Cancel" style={iconBtn}>
             ✕
           </button>
-          <div style={{ flex: 1, textAlign: "center", fontWeight: 900, fontSize: 17, fontFamily: "'Barlow Condensed', sans-serif", letterSpacing: 1 }}>POST A FLICK</div>
+          <div style={{ flex: 1, textAlign: "center", fontWeight: 900, fontSize: 17, fontFamily: "'Barlow Condensed', sans-serif", letterSpacing: 1 }}>POST A STORY</div>
           <span style={{ width: 44 }} />
         </div>
         <input ref={pick} type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && (setFile(e.target.files[0]), setError(""))} />
         <div style={{ flex: 1, position: "relative", display: "grid", placeItems: "center", overflow: "hidden" }}>
           {preview ? (
-            <img src={preview} alt="Your flick" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
+            <img src={preview} alt="Your story" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
           ) : (
             <button onClick={() => pick.current?.click()} style={{ ...pill, background: "rgba(255,255,255,0.12)", padding: "16px 24px" }}>
               📷 PICK A PHOTO
@@ -446,7 +446,7 @@ export function StoryComposer({ user, onClose, onPosted, onToast }) {
                   CHANGE
                 </button>
                 <button onClick={share} disabled={busy} style={{ ...pill, flex: 2, background: "linear-gradient(135deg,#0080F0,#7C3AED)", opacity: busy ? 0.6 : 1 }}>
-                  {busy ? "SHARING…" : "POST FLICK"}
+                  {busy ? "SHARING…" : "POST STORY"}
                 </button>
               </div>
             </>

@@ -75,7 +75,7 @@ const PAGES = {
   signIns: "Sign-in history",
   alertSound: "Alert sound",
   location: "Location",
-  social: "Flicks & messages",
+  social: "Stories & messages",
   backupEmail: "Backup email",
   featuresAdmin: "Features",
   contact: "Contact us",
@@ -407,7 +407,7 @@ export default function SettingsScreen({
                 right={<LocationPill status={locStatus} />}
                 onClick={() => open("location")}
               />
-              {["flicks", "notes", "messages"].some(on) && <Row icon="💬" label="Notes, flicks & messages" sub="Who sees your note and flicks, who can message you" onClick={() => open("social")} />}
+              {["flicks", "notes", "messages"].some(on) && <Row icon="💬" label="Notes, stories & messages" sub="Who sees your note and stories, who can message you" onClick={() => open("social")} />}
               <Row icon="🔇" label="Restricted accounts" value={counts.restricted ? String(counts.restricted) : ""} onClick={() => open("restricted")} />
               <Row icon="🚫" label="Blocked accounts" value={counts.blocked ? String(counts.blocked) : ""} onClick={() => open("blocked")} />
               <Row

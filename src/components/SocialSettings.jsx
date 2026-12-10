@@ -31,7 +31,7 @@ export default function SocialSettings({ user, onToast }) {
   if (!s) return <div style={{ color: "var(--n-777777)", fontFamily: "'Barlow', sans-serif" }}>Loading…</div>;
   return (
     <div style={{ fontFamily: "'Barlow', sans-serif" }}>
-      <Group title="WHO SEES YOUR NOTE AND FLICKS" sub="Notes and flicks last 24 hours. People you block never see them." options={AUDIENCES} value={s.audience} onPick={(v) => pick("audience", v)} />
+      <Group title="WHO SEES YOUR NOTE AND STORIES" sub="Notes and stories last 24 hours. People you block never see them." options={AUDIENCES} value={s.audience} onPick={(v) => pick("audience", v)} />
       <div style={{ fontSize: 15, fontWeight: 900, letterSpacing: 1, marginTop: 26, fontFamily: "'Barlow Condensed', sans-serif" }}>MESSAGES</div>
       <div style={{ fontSize: 13, color: "var(--n-888888)", marginTop: 4, lineHeight: 1.5 }}>People you follow can always message you. Requests can be read without them knowing until you accept.</div>
       <Group title="YOUR FOLLOWERS" options={DM_FOLLOWERS} value={s.dm_followers} onPick={(v) => pick("dm_followers", v)} />

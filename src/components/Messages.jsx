@@ -121,7 +121,7 @@ export default function Messages({ user, start, onClose, onOpenPerson, onToast, 
                 <div style={{ padding: "40px 24px", textAlign: "center", color: "var(--n-888888)", fontSize: 14, lineHeight: 1.5 }}>
                   {view === "requests"
                     ? "No requests. Messages from people you don't follow wait here until you answer."
-                    : "No chats yet. Open someone's profile and tap MESSAGE, or reply to a flick."}
+                    : "No chats yet. Open someone's profile and tap MESSAGE, or reply to a story."}
                 </div>
               )}
               {view === "requests" && requests.length > 0 && (
@@ -399,11 +399,11 @@ function StoryReplyTag({ photo, mine }) {
   }, [photo]);
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: mine ? "flex-end" : "flex-start", margin: "6px 0 2px" }}>
-      <span style={{ fontSize: 11.5, color: "var(--n-888888)" }}>{mine ? "You replied to their flick" : "Replied to your flick"}</span>
+      <span style={{ fontSize: 11.5, color: "var(--n-888888)" }}>{mine ? "You replied to their story" : "Replied to your story"}</span>
       {url ? (
-        <img src={url} alt="The flick" style={{ width: 70, height: 110, objectFit: "cover", borderRadius: 10, marginTop: 4, opacity: 0.85 }} />
+        <img src={url} alt="The story" style={{ width: 70, height: 110, objectFit: "cover", borderRadius: 10, marginTop: 4, opacity: 0.85 }} />
       ) : (
-        <span style={{ fontSize: 11.5, color: "var(--n-666666)" }}>(flick no longer up)</span>
+        <span style={{ fontSize: 11.5, color: "var(--n-666666)" }}>(story no longer up)</span>
       )}
     </div>
   );

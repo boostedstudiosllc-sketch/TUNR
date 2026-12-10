@@ -93,9 +93,9 @@ export function StoryTray({ user, onToast, onOpenPerson, refresh = 0 }) {
   const [noting, setNoting] = useState(false);
   const [mineMenu, setMineMenu] = useState(false);
   const [tick, setTick] = useState(0);
-  // Flicks and notes each have their own switch (Settings → Admin → Features).
+  // Stories and notes each have their own switch (Settings → Admin → Features).
   const flags = useFlags();
-  const flicksOn = flags.flicks !== false;
+  const flicksOn = flags.stories !== false;
   const notesOn = flags.notes !== false;
 
   useEffect(() => {
@@ -117,7 +117,7 @@ export function StoryTray({ user, onToast, onOpenPerson, refresh = 0 }) {
 
   return (
     <>
-      <div role="list" aria-label="Flicks" style={{ display: "flex", gap: 14, overflowX: "auto", padding: "2px 20px 12px", scrollbarWidth: "none" }}>
+      <div role="list" aria-label="Stories" style={{ display: "flex", gap: 14, overflowX: "auto", padding: "2px 20px 12px", scrollbarWidth: "none" }}>
         <div role="listitem" style={cell}>
           <div style={{ position: "relative" }}>
             <StoryRing
@@ -126,20 +126,20 @@ export function StoryTray({ user, onToast, onOpenPerson, refresh = 0 }) {
               note={notesOn ? me.note || "" : undefined}
               onNote={notesOn ? () => setNoting(true) : undefined}
               onClick={() => (!flicksOn ? setNoting(true) : me.stories ? setMineMenu(true) : setComposing(true))}
-              label={!flicksOn ? "Your note" : me.stories ? "Your flicks" : "Post a flick"}
+              label={!flicksOn ? "Your note" : me.stories ? "Your stories" : "Post a story"}
             >
               <Face url={me.avatar_url} name={me.username || "you"} size={62} />
             </StoryRing>
             {flicksOn && <button
               type="button"
               onClick={() => setComposing(true)}
-              aria-label="Post a flick"
+              aria-label="Post a story"
               style={{ position: "absolute", right: -2, bottom: -2, width: 24, height: 24, borderRadius: "50%", background: "#0080F0", color: "#fff", border: "2px solid var(--n-0a0a0a)", fontSize: 16, fontWeight: 900, lineHeight: "18px", padding: 0, cursor: "pointer" }}
             >
               +
             </button>}
           </div>
-          <span style={name}>{flicksOn ? "Your flick" : "Your note"}</span>
+          <span style={name}>{flicksOn ? "Your story" : "Your note"}</span>
         </div>
         {others.map((t) => (
           <div role="listitem" key={t.user_id} style={cell}>
@@ -149,7 +149,7 @@ export function StoryTray({ user, onToast, onOpenPerson, refresh = 0 }) {
               note={notesOn ? t.note || undefined : undefined}
               reserve={notesOn}
               onClick={() => (flicksOn && t.stories ? open(t) : onOpenPerson?.(t.user_id))}
-              label={flicksOn && t.stories ? `@${t.username}'s flicks${t.unseen ? ", new" : ""}` : `@${t.username}'s profile`}
+              label={flicksOn && t.stories ? `@${t.username}'s stories${t.unseen ? ", new" : ""}` : `@${t.username}'s profile`}
             >
               <Face url={t.avatar_url} name={t.username} size={62} />
             </StoryRing>
@@ -157,15 +157,15 @@ export function StoryTray({ user, onToast, onOpenPerson, refresh = 0 }) {
           </div>
         ))}
         {!others.length && (
-          <div style={{ ...muted, alignSelf: "center", maxWidth: 190, fontSize: 12.5 }}>Follow people to see their {!flicksOn ? "notes" : !notesOn ? "flicks" : "flicks and notes"} here.</div>
+          <div style={{ ...muted, alignSelf: "center", maxWidth: 190, fontSize: 12.5 }}>Follow people to see their {!flicksOn ? "notes" : !notesOn ? "flicks" : "stories and notes"} here.</div>
         )}
       </div>
 
       {mineMenu && (
-        <Sheet onClose={() => setMineMenu(false)} label="Your flicks" portal>
-          <div style={sheetTitle}>YOUR FLICKS</div>
+        <Sheet onClose={() => setMineMenu(false)} label="Your stories" portal>
+          <div style={sheetTitle}>YOUR STORIES</div>
           <button onClick={() => (setMineMenu(false), open(me))} style={{ ...bigButton, marginTop: 14 }}>
-            👁 VIEW YOUR FLICKS
+            👁 VIEW YOUR STORIES
           </button>
           <button onClick={() => (setMineMenu(false), setComposing(true))} style={{ ...quietButton, marginTop: 8 }}>
             ➕ ADD ANOTHER
@@ -211,7 +211,7 @@ export function NoteEditor({ user, current, onClose, onSaved, onToast, zIndex })
   return (
     <Sheet onClose={onClose} label="Your note" portal zIndex={zIndex}>
       <div style={sheetTitle}>📝 YOUR NOTE</div>
-      <div style={{ ...muted, marginTop: 4 }}>Shows above your photo for 24 hours. Who sees it: Settings → Notes, flicks & messages.</div>
+      <div style={{ ...muted, marginTop: 4 }}>Shows above your photo for 24 hours. Who sees it: Settings → Notes, stories & messages.</div>
       <div style={{ position: "relative", marginTop: 12 }}>
         <input
           value={text}
@@ -249,7 +249,7 @@ export function ProfilePhoto({ personId, user, username, avatar, size = 64, onTo
   const [tick, setTick] = useState(0);
   const mine = user?.id === personId;
   const flags = useFlags();
-  const flicksOn = flags.flicks !== false;
+  const flicksOn = flags.stories !== false;
   const notesOn = flags.notes !== false;
 
   useEffect(() => {
@@ -271,7 +271,7 @@ export function ProfilePhoto({ personId, user, username, avatar, size = 64, onTo
         onNote={!notesOn ? undefined : mine ? () => setNoting(true) : s?.note ? () => setReporting(true) : undefined}
         noteLabel={notesOn && !mine && s?.note ? `@${username}'s note: ${s.note}` : undefined}
         onClick={!flicksOn ? undefined : s?.stories ? () => setViewing(true) : mine && user ? () => setComposing(true) : undefined}
-        label={!flicksOn ? undefined : s?.stories ? `@${username}'s flicks` : mine ? "Post a flick" : undefined}
+        label={!flicksOn ? undefined : s?.stories ? `@${username}'s stories` : mine ? "Post a story" : undefined}
       >
         {avatar}
       </StoryRing>
