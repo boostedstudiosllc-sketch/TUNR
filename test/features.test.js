@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { FEATURES, FEATURE_KEYS, flagsFrom, corePreset, CORE_ON, onlyOn, offCount, STAGES, stageOf, rowFor, bucket, isOnFor, stagesFrom } from "../src/lib/featureRules.js";
+import { FEATURES, FEATURE_KEYS, flagsFrom, corePreset, CORE_ON, onlyOn, offCount, STAGES, stageOf, rowFor, bucket, isOnFor, stagesFrom, saveFailMessage } from "../src/lib/featureRules.js";
 
 test("every feature has a plain name, a group and says what it hides", () => {
   assert.equal(new Set(FEATURE_KEYS).size, FEATURE_KEYS.length, "no duplicate keys");
@@ -98,4 +98,10 @@ test("rolling out: the same members each time, each step only adds people, rough
   }
   const other = new Set(ids.filter((id) => isOnFor(rowFor("arcade", "10"), { id })));
   assert.ok([...ten].filter((id) => other.has(id)).length < ten.size * 0.5, "a different 10% for a different feature");
+});
+
+test("a failed save says what couldn't change, one feature or several, never 'switch'", () => {
+  assert.equal(saveFailMessage(1), "Couldn't change who sees that feature.");
+  assert.equal(saveFailMessage(25), "Couldn't change who sees those features.");
+  for (const n of [1, 2]) assert.doesNotMatch(saveFailMessage(n), /switch/i);
 });

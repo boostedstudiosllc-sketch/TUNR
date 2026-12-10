@@ -102,6 +102,9 @@ export function flagsFrom(rows, viewer = null) {
   return out;
 }
 
+// What a failed save says (the reason is added after it).
+export const saveFailMessage = (count) => (count > 1 ? "Couldn't change who sees those features." : "Couldn't change who sees that feature.");
+
 // { key: stage } for the admin screen.
 export function stagesFrom(rows) {
   const out = Object.fromEntries(FEATURE_KEYS.map((k) => [k, "everyone"]));

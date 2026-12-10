@@ -5,7 +5,7 @@
 import { useSyncExternalStore } from "react";
 import { supabase } from "./supabase.js";
 import { withReason, friendlyWriteError } from "./errors.js";
-import { flagsFrom } from "./featureRules.js";
+import { flagsFrom, saveFailMessage } from "./featureRules.js";
 
 const CACHE = "tunr.features.v1";
 const subs = new Set();
@@ -60,7 +60,7 @@ export async function loadFlags() {
 }
 
 // Admins: save one or more switches [{ id, enabled, audience, percent }] (rowFor makes them).
-export async function saveFlags(list, what = list.length > 1 ? "Couldn't change who sees those features." : "Couldn't change who sees that feature.") {
+export async function saveFlags(list, what = saveFailMessage(list.length)) {
   if (!supabase) throw new Error("Couldn't save that. (no connection to TUNR's server)");
   const { error } = await supabase
     .from("feature_flags")
