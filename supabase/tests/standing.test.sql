@@ -39,6 +39,18 @@ select tests.eq(((public.my_activity())->>'hosted')::int, 0, 'and meets you host
 select tests.eq(public.my_activity() ?& array['checkins', 'hosted', 'photos', 'linkups', 'posts'], true, 'every row of the slip is there');
 select tests.login(tests.id('newbie'));
 select tests.eq(((public.my_activity())->>'checkins')::int, 0, 'someone else only ever sees their own counts');
+-- 169: the live server (safeupdate) refuses a DELETE with no WHERE, so the
+-- installed function must clear its scratch table with one. Locally there's
+-- no safeupdate, so check the installed code itself.
+select tests.ok(position('delete from _standing where' in pg_get_functiondef('public.profile_standing(uuid)'::regprocedure)) > 0, 'the ranking clears its scratch list with a WHERE (the live server needs one)');
+select tests.ok(pg_get_functiondef('public.profile_standing(uuid)'::regprocedure) !~* 'delete from _standing\s*;', 'and has no bare DELETE left');
+select tests.eq((public.profile_standing(tests.id('atl30')))->>'top', '5', 'calling it again in the same request still ranks (scratch list reused)');
+select tests.login(tests.id('atl24'));
+select tests.ok((public.profile_standing(tests.id('atl30'))) ? 'member_since', 'a member can load someone''s ranking');
+select tests.login(null);
+select tests.ok((public.profile_standing(tests.id('atl30'))) ? 'member_since', 'and so can a signed-out visitor (profiles are public)');
+select tests.logout();
+
 select tests.login(null);
 select tests.fails($$ select public.my_activity() $$, 'permission denied', 'signed out, there is nothing to count');
 select tests.logout();
