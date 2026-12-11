@@ -109,17 +109,17 @@ test("a failed save says what couldn't change, one feature or several, never 'sw
   for (const n of [1, 2]) assert.doesNotMatch(saveFailMessage(n), /switch/i);
 });
 
-test("the effects (170) start with just admins, so members don't see them until rolled out", async () => {
+test("the effects (170) started with just admins; 171 put the heat map and intro live and dropped headlights", async () => {
   const { readFileSync } = await import("node:fs");
-  const sql = readFileSync(new URL("../supabase/migrations/170_effect_switches.sql", import.meta.url), "utf8");
-  const rows = [...sql.matchAll(/\('([a-z_]+)', (true|false), '([a-z]+)', (\d+)\)/g)].map((m) => ({ id: m[1], enabled: m[2] === "true", audience: m[3], percent: Number(m[4]) }));
-  const effects = FEATURES.filter((f) => f.group === "EFFECTS").map((f) => f.key);
-  assert.deepEqual(rows.map((r) => r.id).sort(), [...effects].sort(), "every effect gets a row");
-  for (const r of rows) {
-    assert.equal(stageOf(r), "admins", r.id);
-    assert.equal(isOnFor(r, { id: "m1", isAdmin: false }), false, `${r.id}: hidden from members`);
-    assert.equal(isOnFor(r, null), false, `${r.id}: hidden signed out`);
-    assert.equal(isOnFor(r, { id: "a1", isAdmin: true }), true, `${r.id}: admins see it`);
-  }
-  assert.ok(!effects.includes("season_swap"), "season swap stays out, as the owner asked");
+  const read = (f) => readFileSync(new URL(`../supabase/migrations/${f}`, import.meta.url), "utf8");
+  const rows = [...read("170_effect_switches.sql").matchAll(/\('([a-z_]+)', (true|false), '([a-z]+)', (\d+)\)/g)].map((m) => ({ id: m[1], enabled: m[2] === "true", audience: m[3], percent: Number(m[4]) }));
+  for (const r of rows) assert.equal(stageOf(r), "admins", `${r.id} started with just admins`);
+  const effects = FEATURES.filter((f) => f.group === "EFFECTS").map((f) => f.key).sort();
+  assert.deepEqual(effects, ["dash_intro", "meet_heatmap"]);
+  const live = read("171_effects_live.sql");
+  for (const k of effects) assert.ok(live.includes(`'${k}'`), `${k} goes live in 171`);
+  assert.match(live, /audience = 'everyone'/);
+  assert.match(live, /delete from public\.feature_flags where id = 'headlights'/, "headlights' switch removed");
+  assert.ok(!FEATURE_KEYS.includes("headlights"), "and gone from the app");
+  assert.ok(!FEATURE_KEYS.includes("season_swap"), "season swap stays out, as the owner asked");
 });

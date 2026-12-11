@@ -4,7 +4,6 @@ import TermsOfService from "./TermsOfService.jsx";
 import PrivacyPolicy from "./PrivacyPolicy.jsx";
 import { googleEnabled, signInWithGoogle } from "../lib/store.js";
 import { drawCar } from "../lib/rushEngine.js";
-import { steerTarget, glide, isIdle } from "../lib/nightRoad.js";
 import { isOn } from "../lib/features.js";
 import DashIntro, { shouldPlayIntro } from "./DashIntro.jsx";
 
@@ -80,7 +79,7 @@ export default function Welcome({ onGuest }) {
           </div>
         </div>
 
-        {!panel && <NightRoad follow={isOn("headlights")} />}
+        {!panel && <NightRoad />}
 
         {panel ? (
           <div style={{ marginTop: 18, background: "rgba(10,14,22,0.92)", border: "1px solid #1E2A3C", borderRadius: 16, padding: 16 }}>
@@ -138,33 +137,14 @@ export default function Welcome({ onGuest }) {
 }
 
 // A car cruising a night road: the road lines rush by, the tail lights glow.
-// follow (170, "Headlights that follow you"): the car steers toward your
-// finger and its beams light the road where you point.
-export function NightRoad({ follow = false, height = "min(36vh, 280px)" }) {
+function NightRoad() {
   const ref = useRef(null);
   useEffect(() => {
     const c = ref.current;
     if (!c) return undefined;
     let raf = 0;
     const start = performance.now();
-    let last = start;
-    let steer = 0;
-    let pointerX = null;
-    let movedAt = 0;
-    const onMove = (e) => {
-      const p = e.touches ? e.touches[0] : e;
-      if (!p) return;
-      pointerX = p.clientX - c.getBoundingClientRect().left;
-      movedAt = performance.now();
-    };
-    if (follow) {
-      window.addEventListener("pointermove", onMove, { passive: true });
-      window.addEventListener("pointerdown", onMove, { passive: true });
-      window.addEventListener("touchmove", onMove, { passive: true });
-    }
     const draw = (now) => {
-      const dt = (now - last) / 1000;
-      last = now;
       raf = requestAnimationFrame(draw);
       const r = c.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
@@ -207,32 +187,8 @@ export function NightRoad({ follow = false, height = "min(36vh, 280px)" }) {
         const half = 0.6 + 3.5 * d;
         ctx.fillRect(w / 2 - half, y, half * 2, len);
       }
-      // The car, gently swaying (or steering toward your finger), tail lights pulsing.
-      const cruise = Math.sin(t * 1.3) * w * 0.02;
-      const chasing = follow && !isIdle(movedAt, now);
-      steer = glide(steer, chasing ? steerTarget(pointerX, w) : cruise, dt, chasing ? 6 : 2);
-      const sway = follow ? steer : cruise;
-      if (follow) {
-        // High beams up the road, aimed where you point (or straight ahead).
-        const carW = Math.min(w * 0.5, 210);
-        const aim = w / 2 + (chasing ? steerTarget(pointerX, w) * 1.6 : sway * 0.5);
-        const by = h * 0.92 - carW * 0.22;
-        const ty = horizon + (h - horizon) * 0.08;
-        for (const side of [-1, 1]) {
-          const bx = w / 2 + sway + side * carW * 0.3;
-          const beam = ctx.createLinearGradient(bx, by, aim, ty);
-          beam.addColorStop(0, "rgba(255,246,214,0.42)");
-          beam.addColorStop(1, "rgba(255,246,214,0)");
-          ctx.fillStyle = beam;
-          ctx.beginPath();
-          ctx.moveTo(bx - carW * 0.06, by);
-          ctx.lineTo(bx + carW * 0.06, by);
-          ctx.lineTo(aim + side * w * 0.12 + w * 0.06, ty);
-          ctx.lineTo(aim + side * w * 0.12 - w * 0.06, ty);
-          ctx.closePath();
-          ctx.fill();
-        }
-      }
+      // The car, gently swaying, tail lights pulsing.
+      const sway = Math.sin(t * 1.3) * w * 0.02;
       drawCar(ctx, w / 2 + sway, h * 0.92, Math.min(w * 0.5, 210), { color: "#0080F0", body: "coupe", spoiler: "wing", plate: "TUNR", sport: true });
       const glow = 0.35 + Math.sin(t * 4) * 0.1;
       const g = ctx.createRadialGradient(w / 2 + sway, h * 0.8, 4, w / 2 + sway, h * 0.8, w * 0.35);
@@ -242,12 +198,7 @@ export function NightRoad({ follow = false, height = "min(36vh, 280px)" }) {
       ctx.fillRect(0, horizon, w, h - horizon);
     };
     raf = requestAnimationFrame(draw);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerdown", onMove);
-      window.removeEventListener("touchmove", onMove);
-    };
-  }, [follow]);
-  return <canvas ref={ref} aria-hidden="true" style={{ width: "100%", height, display: "block", margin: "18px 0 14px" }} />;
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return <canvas ref={ref} aria-hidden="true" style={{ width: "100%", height: "min(36vh, 280px)", display: "block", margin: "18px 0 14px" }} />;
 }

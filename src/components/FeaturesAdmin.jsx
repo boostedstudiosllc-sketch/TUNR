@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { quietButton, muted } from "./Sheet.jsx";
 import LoadError from "./LoadError.jsx";
 import DashIntro from "./DashIntro.jsx";
-import { NightRoad } from "./Welcome.jsx";
 import { loadFlags, saveFlags, useFlagRows } from "../lib/features.js";
 import { FEATURES, FEATURE_GROUPS, FEATURE_KEYS, CORE_ON, STAGES, corePreset, rowFor, stagesFrom } from "../lib/featureRules.js";
 
@@ -144,7 +143,7 @@ export default function FeaturesAdmin({ onToast }) {
                     })}
                     {f.preview && (
                       <button onClick={() => setPreviewing(f.key)} style={{ ...quietButton, gridColumn: "1 / -1", marginTop: 4, padding: "10px 0", fontSize: 13 }}>
-                        ▶ PREVIEW IT (IT'S ON THE SIGNED-OUT WELCOME SCREEN)
+                        ▶ PREVIEW IT (IT PLAYS ON A PHONE'S FIRST OPEN)
                       </button>
                     )}
                   </div>
@@ -156,15 +155,6 @@ export default function FeaturesAdmin({ onToast }) {
       ))}
 
       {previewing === "dash_intro" && <DashIntro preview onDone={() => setPreviewing(null)} />}
-      {previewing === "headlights" && (
-        <div role="dialog" aria-label="Headlights preview" style={{ position: "fixed", inset: 0, zIndex: 900, background: "rgb(5, 6, 8)", display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 20px" }}>
-          <div style={{ color: "rgb(185, 194, 207)", textAlign: "center", fontSize: 15, fontWeight: 700 }}>Move your finger across the screen</div>
-          <NightRoad follow height="min(50vh, 380px)" />
-          <button onClick={() => setPreviewing(null)} style={{ ...quietButton, maxWidth: 320, margin: "0 auto", width: "100%" }}>
-            CLOSE PREVIEW
-          </button>
-        </div>
-      )}
     </div>
   );
 }

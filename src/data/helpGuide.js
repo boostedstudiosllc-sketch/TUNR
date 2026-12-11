@@ -16,7 +16,7 @@ TUNR is a free app for Georgia's car scene, made by Boosted Studios (Boosted Stu
 
 THE TABS (bottom of the screen)
 - Discover: upcoming car meets, car shows and cruise-ins. Filters (All, Following, Today, This Weekend, vibes like JDM, Euro, Exotic, Domestic, Truck), search, sort (soonest, most going, nearest), a month calendar view, and the banner slides at the top.
-- Map: meets on a map, filtered by time (on now, next 2 hours, tonight, or a custom range), with ⚡ public linkups on now or soon (on by default) and optional photo-spot pins.
+- Map: meets on a map, filtered by time (on now, next 2 hours, tonight, or a custom range), with ⚡ public linkups on now or soon (on by default) and optional photo-spot pins. Tick 🔥 Show hot spots to see where meets bunch up: the busier the meets, the hotter the glow.
 - Community: Linkups, Forums, Clubs and Parts (the parts marketplace).
 - My Meets: meets you RSVP'd to.
 - Perks: points, rewards, partner discounts, the Arcade (games), TUNR Tuesdays and the merch shop.

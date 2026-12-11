@@ -174,3 +174,7 @@ test("Help explains the backup email and says phone sign-in isn't offered (163)"
   assert.match(HELP_GUIDE, /Lost access to your email\? Use your backup email/);
   assert.match(HELP_GUIDE, /phone\) sign-in isn't available/);
 });
+
+test("Help explains the map's hot spots", () => {
+  assert.match(HELP_GUIDE, /🔥 Show hot spots[^\n]*where meets bunch up/);
+});
