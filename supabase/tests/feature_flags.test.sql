@@ -7,7 +7,10 @@ select tests.user('boss', true, true);
 select tests.logout();
 
 -- ---------- launch (167): core only ----------
-select tests.eq((select count(*)::int from public.feature_flags where enabled), 4, 'launch keeps four features on');
+select tests.eq((select count(*)::int from public.feature_flags where enabled and audience = 'everyone'), 4, 'launch keeps four features on for everyone');
+-- 170: the effects start with just admins.
+select tests.eq((select string_agg(id, ',' order by id) from public.feature_flags where audience = 'admins'), 'dash_intro,headlights,meet_heatmap', 'the three effects start with just admins');
+select tests.ok((select bool_and(enabled) from public.feature_flags where id in ('dash_intro', 'headlights', 'meet_heatmap')), 'switched on for those admins to try');
 select tests.ok((select bool_and(enabled) from public.feature_flags where id in ('linkups', 'tickets', 'promote', 'parked_car')), 'linkups, tickets, promote and parked car are on');
 select tests.eq((select enabled from public.feature_flags where id = 'flicks'), false, 'flicks start switched off');
 

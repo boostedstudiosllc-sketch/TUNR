@@ -1,11 +1,13 @@
 import { activeTheme } from "../lib/theme.js";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { HEAT_PAINT } from "../lib/heatmap.js";
 import { VIBES } from "../data/events.js";
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
 
-export default function MapView({ events, onSelect, spots = [], onSelectSpot, linkups = [], onSelectLinkup }) {
+export default function MapView({ events, onSelect, spots = [], onSelectSpot, linkups = [], onSelectLinkup, heat = null }) {
   const containerRef = useRef(null);
+  const [ready, setReady] = useState(false); // the map style has loaded (layers can be added)
   const mapRef = useRef(null);
   const markersRef = useRef([]);
 
@@ -27,6 +29,7 @@ export default function MapView({ events, onSelect, spots = [], onSelectSpot, li
         performanceMetricsCollection: false,
       });
       mapRef.current = map;
+      map.on("load", () => !cancelled && setReady(true));
     }
 
     if (window.mapboxgl) {
@@ -52,6 +55,23 @@ export default function MapView({ events, onSelect, spots = [], onSelectSpot, li
       }
     };
   }, []);
+
+  // 🔥 Hot spots (170): a heatmap under the pins, when it's switched on.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    const src = map.getSource("tunr-heat");
+    if (!heat) {
+      if (map.getLayer("tunr-heat")) map.removeLayer("tunr-heat");
+      if (src) map.removeSource("tunr-heat");
+      return;
+    }
+    if (src) src.setData(heat);
+    else {
+      map.addSource("tunr-heat", { type: "geojson", data: heat });
+      map.addLayer({ id: "tunr-heat", type: "heatmap", source: "tunr-heat", paint: HEAT_PAINT });
+    }
+  }, [heat, ready]);
 
   // Sync markers whenever the event list changes
   useEffect(() => {

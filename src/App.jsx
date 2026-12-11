@@ -65,6 +65,7 @@ import Messages, { MessagesButton } from "./components/Messages.jsx";
 import { StoryTray } from "./components/Social.jsx";
 import { useFlags, loadFlags, isOn, setViewer } from "./lib/features.js";
 import { linkFeature, OFF_MESSAGE } from "./lib/featureRules.js";
+import { heatPoints } from "./lib/heatmap.js";
 import ComebackSheet from "./components/ComebackSheet.jsx";
 import HelpChat from "./components/HelpChat.jsx";
 import Leaderboard from "./components/Leaderboard.jsx";
@@ -202,6 +203,8 @@ export default function App() {
   // Public linkups on the map (on by default: a last-minute one nearby is
   // the point), loaded when the map opens and every minute while it's open.
   const [showLinkups, setShowLinkups] = useState(true);
+  // 🔥 Hot spots on the map (170): where meets bunch up.
+  const [showHeat, setShowHeat] = useState(false);
   const [mapLinkups, setMapLinkups] = useState([]);
   const [spots, setSpots] = useState([]);
   // Whether this account's email is confirmed (null while unknown).
@@ -771,6 +774,9 @@ export default function App() {
       .filter(Boolean)
       .sort((a, b) => a.windowStart - b.windowStart);
   }, [visible, mapWindow]);
+
+  // Hot spots use every meet loaded, not just the chosen time window.
+  const heatData = useMemo(() => (showHeat ? heatPoints(visible) : null), [showHeat, visible]);
 
   // Public linkups for the map: on now or within a day, or in the chosen window.
   useEffect(() => {
@@ -1631,6 +1637,13 @@ export default function App() {
             </button>
           </label>
           )}
+          {on("meet_heatmap") && (
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "var(--n-aaaaaa)", marginBottom: 8, cursor: "pointer" }}>
+            <input type="checkbox" checked={showHeat} onChange={(e) => (setShowHeat(e.target.checked), e.target.checked && track("map_heat_on"))} style={{ accentColor: "#F97316" }} />
+            🔥 Show hot spots
+            <span style={{ marginLeft: "auto", fontSize: 11.5, color: "var(--n-777777)" }}>where meets bunch up</span>
+          </label>
+          )}
           {on("linkups") && (
           <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "var(--n-aaaaaa)", marginBottom: 8, cursor: "pointer" }}>
             <input type="checkbox" checked={showLinkups} onChange={(e) => setShowLinkups(e.target.checked)} style={{ accentColor: "#FACC15" }} />
@@ -1645,6 +1658,7 @@ export default function App() {
             onSelectSpot={(spot) => openLink(`post:${spot.id}`)}
             linkups={showLinkups && on("linkups") ? linkupsOnMap : []}
             onSelectLinkup={(l) => openLink(`linkup:${l.id}`)}
+            heat={showHeat && on("meet_heatmap") ? heatData : null}
           />
           <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ fontSize: 11, color: "var(--n-555555)", letterSpacing: 2, fontWeight: 700 }}>

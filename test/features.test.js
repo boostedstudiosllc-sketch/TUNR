@@ -54,7 +54,10 @@ test("the launch (167) sets every switch to core only, matching the app's list",
   const { readFileSync } = await import("node:fs");
   const sql = readFileSync(new URL("../supabase/migrations/167_core_only_launch.sql", import.meta.url), "utf8");
   const rows = [...sql.matchAll(/\('([a-z_]+)', (true|false)\)/g)].map((m) => ({ id: m[1], enabled: m[2] === "true" }));
-  assert.deepEqual(rows, corePreset().map(({ id, enabled }) => ({ id, enabled })), "same features, same order, core on and the rest off");
+  // 167 covered the 25 features of the time; later ones (170's effects) have their own migration.
+  const then = corePreset().filter((r) => rows.some((x) => x.id === r.id));
+  assert.equal(rows.length, 25);
+  assert.deepEqual(rows, then.map(({ id, enabled }) => ({ id, enabled })), "same features, same order, core on and the rest off");
   assert.deepEqual(rows.filter((r) => r.enabled).map((r) => r.id).sort(), [...CORE_ON].sort());
 });
 
@@ -104,4 +107,19 @@ test("a failed save says what couldn't change, one feature or several, never 'sw
   assert.equal(saveFailMessage(1), "Couldn't change who sees that feature.");
   assert.equal(saveFailMessage(25), "Couldn't change who sees those features.");
   for (const n of [1, 2]) assert.doesNotMatch(saveFailMessage(n), /switch/i);
+});
+
+test("the effects (170) start with just admins, so members don't see them until rolled out", async () => {
+  const { readFileSync } = await import("node:fs");
+  const sql = readFileSync(new URL("../supabase/migrations/170_effect_switches.sql", import.meta.url), "utf8");
+  const rows = [...sql.matchAll(/\('([a-z_]+)', (true|false), '([a-z]+)', (\d+)\)/g)].map((m) => ({ id: m[1], enabled: m[2] === "true", audience: m[3], percent: Number(m[4]) }));
+  const effects = FEATURES.filter((f) => f.group === "EFFECTS").map((f) => f.key);
+  assert.deepEqual(rows.map((r) => r.id).sort(), [...effects].sort(), "every effect gets a row");
+  for (const r of rows) {
+    assert.equal(stageOf(r), "admins", r.id);
+    assert.equal(isOnFor(r, { id: "m1", isAdmin: false }), false, `${r.id}: hidden from members`);
+    assert.equal(isOnFor(r, null), false, `${r.id}: hidden signed out`);
+    assert.equal(isOnFor(r, { id: "a1", isAdmin: true }), true, `${r.id}: admins see it`);
+  }
+  assert.ok(!effects.includes("season_swap"), "season swap stays out, as the owner asked");
 });

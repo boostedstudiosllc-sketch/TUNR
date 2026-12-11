@@ -36,6 +36,10 @@ export const FEATURES = [
   { key: "home_slides", group: "EVERYTHING ELSE", name: "Discover banner", hides: "The sliding banner at the top of Discover" },
   { key: "car_spotter", group: "EVERYTHING ELSE", name: "Car spotter", hides: "Naming a car from a photo" },
   { key: "help_chat", group: "EVERYTHING ELSE", name: "Ask TUNR (help chat)", hides: "The help chat (the written Help guide stays)" },
+  // Effects (170): start at ADMINS so they can be tried before members see them.
+  { key: "meet_heatmap", group: "EFFECTS", name: "Meet heat map", hides: "The 🔥 hot spots glow on the Map, where meets bunch up", preview: false },
+  { key: "headlights", group: "EFFECTS", name: "Headlights that follow you", hides: "On the welcome screen, the car's beams follow your finger", preview: true },
+  { key: "dash_intro", group: "EFFECTS", name: "Dashboard zoom intro", hides: "First open: a car's dash screen lights up with TUNR and zooms in (once, skippable)", preview: true },
 ];
 export const FEATURE_KEYS = FEATURES.map((f) => f.key);
 export const FEATURE_GROUPS = [...new Set(FEATURES.map((f) => f.group))];
