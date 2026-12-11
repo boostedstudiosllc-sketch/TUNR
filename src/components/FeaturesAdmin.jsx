@@ -143,7 +143,7 @@ export default function FeaturesAdmin({ onToast }) {
                     })}
                     {f.preview && (
                       <button onClick={() => setPreviewing(f.key)} style={{ ...quietButton, gridColumn: "1 / -1", marginTop: 4, padding: "10px 0", fontSize: 13 }}>
-                        ▶ PREVIEW IT (IT PLAYS ON A PHONE'S FIRST OPEN)
+                        ▶ PREVIEW IT
                       </button>
                     )}
                   </div>

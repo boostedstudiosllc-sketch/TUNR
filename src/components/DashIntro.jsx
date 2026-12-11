@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { INTRO_TIMING, introSeen, markIntroSeen } from "../lib/dashIntro.js";
+import { INTRO_TIMING, ZOOM, introSeen, markIntroSeen, introPlan } from "../lib/dashIntro.js";
 
 // "Dashboard zoom intro" (170): the first time TUNR opens, you're sitting in
 // a car at night. The dash screen lights up with TUNR, then the view zooms
@@ -42,7 +42,7 @@ export default function DashIntro({ onDone, preview = false }) {
         style={{
           position: "absolute",
           inset: 0,
-          transform: zoom ? "scale(7)" : "scale(1)",
+          transform: zoom ? `scale(${ZOOM})` : "scale(1)",
           transformOrigin: "50% 58%",
           transition: `transform ${INTRO_TIMING.zoomMs}ms cubic-bezier(0.7, 0, 0.25, 1)`,
         }}
@@ -56,8 +56,9 @@ export default function DashIntro({ onDone, preview = false }) {
         <div style={{ position: "absolute", left: "-10%", right: "-10%", bottom: 0, height: "46%", background: "linear-gradient(180deg, #1a1d24 0%, #0c0e12 40%, #07080a 100%)", borderRadius: "50% 50% 0 0 / 22% 22% 0 0", boxShadow: "0 -6px 30px rgba(0,0,0,0.8)" }} />
 
         {/* Gauges, left of the screen. */}
-        <Gauge left="12%" lit={lit} />
-        <Gauge left="27%" lit={lit} small />
+        {/* Gauges either side of the screen (half the screen is min(23vw, 105px)). */}
+        <Gauge left="calc(50% - min(23vw, 105px) - min(16vw, 74px) - 10px)" lit={lit} />
+        <Gauge left="calc(50% + min(23vw, 105px) + 10px)" lit={lit} small />
 
         {/* The centre screen: where TUNR lights up, and where we zoom in. */}
         <div
@@ -89,7 +90,7 @@ export default function DashIntro({ onDone, preview = false }) {
         </div>
 
         {/* Steering wheel, bottom left. */}
-        <svg viewBox="0 0 200 200" aria-hidden="true" style={{ position: "absolute", left: "-14%", bottom: "-22%", width: "min(78vw, 360px)" }}>
+        <svg viewBox="0 0 200 200" aria-hidden="true" style={{ position: "absolute", left: "-14%", bottom: "-12%", width: "min(78vw, 360px)" }}>
           <circle cx="100" cy="100" r="82" fill="none" stroke="#1f232b" strokeWidth="16" />
           <circle cx="100" cy="100" r="82" fill="none" stroke="#2c313b" strokeWidth="3" />
           <path d="M28 112 Q100 128 172 112" fill="none" stroke="#1f232b" strokeWidth="18" strokeLinecap="round" />
@@ -99,7 +100,7 @@ export default function DashIntro({ onDone, preview = false }) {
 
       <button
         onClick={(e) => (e.stopPropagation(), finish())}
-        style={{ position: "absolute", top: "calc(14px + env(safe-area-inset-top))", right: 16, background: "rgba(255,255,255,0.08)", border: "1px solid #2A3646", color: "#B9C2CF", borderRadius: 999, padding: "8px 14px", fontSize: 13, fontWeight: 800, letterSpacing: 1.2, cursor: "pointer", fontFamily: "inherit" }}
+        style={{ position: "absolute", top: "calc(14px + env(safe-area-inset-top))", right: 16, background: "rgba(255,255,255,0.08)", border: "1px solid #2A3646", color: "#B9C2CF", borderRadius: 999, padding: "12px 18px", fontSize: 13, fontWeight: 800, letterSpacing: 1.2, cursor: "pointer", fontFamily: "inherit" }}
       >
         SKIP
       </button>
@@ -130,12 +131,13 @@ function Gauge({ left, lit, small }) {
   );
 }
 
-// Whether the intro should play on this phone, now.
-export function shouldPlayIntro(enabled) {
-  if (!enabled || introSeen()) return false;
+// Whether the intro should play on this phone now: "play", "skip" or "wait".
+export function introNow(row) {
+  let reducedMotion = false;
   try {
-    return !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    reducedMotion = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   } catch (e) {
-    return true; // quiet: no matchMedia (very old browser); the intro is short and skippable
+    // quiet: no matchMedia (very old browser); the intro is short and skippable
   }
+  return introPlan({ row, seen: introSeen(), reducedMotion });
 }

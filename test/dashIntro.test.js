@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { INTRO_TIMING, introSeen, markIntroSeen } from "../src/lib/dashIntro.js";
+import { INTRO_TIMING, ZOOM, introSeen, markIntroSeen, introPlan } from "../src/lib/dashIntro.js";
+import { rowFor } from "../src/lib/featureRules.js";
 
 const memory = () => {
   const m = new Map();
@@ -20,9 +21,23 @@ test("blocked storage: it doesn't replay forever, and saving doesn't crash", () 
   assert.doesNotThrow(() => markIntroSeen(blocked));
 });
 
-test("the steps happen in order and it's over in about three seconds", () => {
+test("the steps happen in order and it's over in under three seconds", () => {
   const t = INTRO_TIMING;
   assert.ok(t.lightAt < t.zoomAt && t.zoomAt < t.fadeAt && t.fadeAt < t.doneAt);
-  assert.ok(t.zoomAt + t.zoomMs <= t.fadeAt + 200, "the zoom finishes as the fade starts");
-  assert.ok(t.doneAt <= 3500, "short: people came for meets");
+  assert.ok(t.fadeAt > t.zoomAt && t.fadeAt < t.zoomAt + t.zoomMs, "the fade starts during the zoom and finishes the move");
+  assert.ok(t.doneAt >= t.zoomAt + t.zoomMs, "the zoom is done before the app takes over");
+  assert.ok(t.doneAt <= 3000, "short: people came for meets");
+  assert.ok(ZOOM >= 2 && ZOOM <= 4, "a small zoom, so the screen doesn't turn blurry");
+});
+
+test("it plays only when the switch is known and at ALL, once, and never for reduced motion", () => {
+  const all = rowFor("dash_intro", "everyone");
+  assert.equal(introPlan({ row: all, seen: false, reducedMotion: false }), "play");
+  assert.equal(introPlan({ row: null, seen: false, reducedMotion: false }), "wait", "switches not loaded yet: don't guess");
+  assert.equal(introPlan({ row: rowFor("dash_intro", "off"), seen: false, reducedMotion: false }), "skip");
+  assert.equal(introPlan({ row: rowFor("dash_intro", "admins"), seen: false, reducedMotion: false }), "skip", "signed out, admins-only means no");
+  assert.equal(introPlan({ row: rowFor("dash_intro", "50"), seen: false, reducedMotion: false }), "skip", "a rollout share needs a signed-in member");
+  assert.equal(introPlan({ row: all, seen: true, reducedMotion: false }), "skip", "already seen on this phone");
+  assert.equal(introPlan({ row: null, seen: true, reducedMotion: false }), "skip", "seen: no need to wait for the switches");
+  assert.equal(introPlan({ row: all, seen: false, reducedMotion: true }), "skip");
 });

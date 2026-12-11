@@ -4,8 +4,9 @@ import TermsOfService from "./TermsOfService.jsx";
 import PrivacyPolicy from "./PrivacyPolicy.jsx";
 import { googleEnabled, signInWithGoogle } from "../lib/store.js";
 import { drawCar } from "../lib/rushEngine.js";
-import { isOn } from "../lib/features.js";
-import DashIntro, { shouldPlayIntro } from "./DashIntro.jsx";
+import { savedRow, loadFlags } from "../lib/features.js";
+import DashIntro, { introNow } from "./DashIntro.jsx";
+import { INTRO_WAIT_MS } from "../lib/dashIntro.js";
 
 // The first thing someone new sees: what TUNR is, and how to come in —
 // Google, email (sign up or log in), or as a guest. A new account reads and
@@ -18,7 +19,22 @@ export default function Welcome({ onGuest }) {
   const [showTerms, setShowTerms] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
   // "Dashboard zoom intro" (170): once per phone, over the welcome screen.
-  const [intro, setIntro] = useState(() => shouldPlayIntro(isOn("dash_intro")));
+  // On a first open the switches aren't known yet: a dark cover holds for a
+  // moment while they load, so the intro never plays when it's switched off.
+  const [intro, setIntro] = useState(() => introNow(savedRow("dash_intro"))); // "play" | "skip" | "wait"
+  useEffect(() => {
+    if (intro !== "wait") return undefined;
+    let alive = true;
+    const give = setTimeout(() => alive && setIntro("skip"), INTRO_WAIT_MS);
+    loadFlags()
+      .then(() => alive && setIntro(introNow(savedRow("dash_intro")) === "play" ? "play" : "skip"))
+      .catch((e) => (console.warn(e.message), alive && setIntro("skip"))); // quiet: no intro is fine; the welcome screen still works
+    return () => {
+      alive = false;
+      clearTimeout(give);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -129,7 +145,8 @@ export default function Welcome({ onGuest }) {
           </div>
         )}
       </div>
-      {intro && <DashIntro onDone={() => setIntro(false)} />}
+      {intro === "wait" && <div aria-hidden="true" style={{ position: "fixed", inset: 0, zIndex: 900, background: "#050608" }} />}
+      {intro === "play" && <DashIntro onDone={() => setIntro("skip")} />}
       {showTerms && <TermsOfService readOnly onClose={() => setShowTerms(false)} />}
       {showPrivacy && <PrivacyPolicy onClose={() => setShowPrivacy(false)} />}
     </div>

@@ -39,6 +39,8 @@ const subscribe = (fn) => (subs.add(fn), () => subs.delete(fn));
 export const isOn = (key) => flags[key] !== false;
 export const useFeature = (key) => useSyncExternalStore(subscribe, () => flags[key] !== false, () => true);
 export const useFlags = () => useSyncExternalStore(subscribe, () => flags, () => flags);
+// A feature's saved switch, if this phone has one (cached or loaded).
+export const savedRow = (key) => rows.find((r) => r?.id === key) || null;
 // The saved rows, for the admin screen's stages.
 export const useFlagRows = () => useSyncExternalStore(subscribe, () => rows, () => rows);
 
