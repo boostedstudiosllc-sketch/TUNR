@@ -8,7 +8,7 @@ const memory = () => {
   return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) };
 };
 
-test("the intro plays once per phone", () => {
+test("the intro plays once per visit (not again on every screen)", () => {
   const s = memory();
   assert.equal(introSeen(s), false);
   markIntroSeen(s);
@@ -36,8 +36,18 @@ test("it plays only when the switch is known and at ALL, once, and never for red
   assert.equal(introPlan({ row: null, seen: false, reducedMotion: false }), "wait", "switches not loaded yet: don't guess");
   assert.equal(introPlan({ row: rowFor("dash_intro", "off"), seen: false, reducedMotion: false }), "skip");
   assert.equal(introPlan({ row: rowFor("dash_intro", "admins"), seen: false, reducedMotion: false }), "skip", "signed out, admins-only means no");
+  assert.equal(introPlan({ row: rowFor("dash_intro", "admins"), seen: false, reducedMotion: false, viewer: { id: "a1", isAdmin: true } }), "play", "an admin trying it at ADMINS sees it");
   assert.equal(introPlan({ row: rowFor("dash_intro", "50"), seen: false, reducedMotion: false }), "skip", "a rollout share needs a signed-in member");
   assert.equal(introPlan({ row: all, seen: true, reducedMotion: false }), "skip", "already seen on this phone");
   assert.equal(introPlan({ row: null, seen: true, reducedMotion: false }), "skip", "seen: no need to wait for the switches");
   assert.equal(introPlan({ row: all, seen: false, reducedMotion: true }), "skip");
+});
+
+test("each visit counts afresh: it's kept per tab (sessionStorage), not forever", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../src/lib/dashIntro.js", import.meta.url), "utf8");
+  assert.match(src, /storage = globalThis\.sessionStorage/, "seen this visit, not seen forever");
+  assert.doesNotMatch(src, /localStorage/);
+  const main = readFileSync(new URL("../src/main.jsx", import.meta.url), "utf8");
+  assert.match(main, /<IntroGate \/>/, "over the whole app, signed in or out");
 });

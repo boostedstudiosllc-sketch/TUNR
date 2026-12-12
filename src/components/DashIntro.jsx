@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { INTRO_TIMING, ZOOM, introSeen, markIntroSeen, introPlan } from "../lib/dashIntro.js";
+import { INTRO_TIMING, INTRO_WAIT_MS, ZOOM, introSeen, markIntroSeen, introPlan } from "../lib/dashIntro.js";
+import { savedRow, loadFlags, viewerNow } from "../lib/features.js";
 
-// "Dashboard zoom intro" (170): the first time TUNR opens, you're sitting in
-// a car at night. The dash screen lights up with TUNR, then the view zooms
-// into that screen and it becomes the app. Tap anywhere (or SKIP) to go
-// straight in. Shown once per phone; people who ask their phone for less
-// motion never see it. preview: from Settings → Admin → Features, every time.
+// "Dashboard zoom intro" (170): each time TUNR opens, you're sitting in a car
+// at night. The dash screen lights up with TUNR, then the view zooms into
+// that screen and it becomes the app. Tap anywhere (or SKIP) to go straight
+// in. Once per visit (not on every screen); people who ask their phone for
+// less motion never see it. preview: from Settings → Admin → Features.
 export default function DashIntro({ onDone, preview = false }) {
   const [phase, setPhase] = useState("idle"); // idle → lit → zoom → fade
   const done = useRef(false);
@@ -131,7 +132,7 @@ function Gauge({ left, lit, small }) {
   );
 }
 
-// Whether the intro should play on this phone now: "play", "skip" or "wait".
+// Whether the intro should play now: "play", "skip" or "wait".
 export function introNow(row) {
   let reducedMotion = false;
   try {
@@ -139,5 +140,29 @@ export function introNow(row) {
   } catch (e) {
     // quiet: no matchMedia (very old browser); the intro is short and skippable
   }
-  return introPlan({ row, seen: introSeen(), reducedMotion });
+  return introPlan({ row, seen: introSeen(), reducedMotion, viewer: viewerNow() });
+}
+
+// Over the whole app (main.jsx), whatever screen opens first: signed in or
+// out, the welcome screen or a link to a meet. On a phone's first visit the
+// switches aren't known yet: a dark cover holds for a moment while they
+// load, so the intro never plays when it's switched off.
+export function IntroGate() {
+  const [intro, setIntro] = useState(() => introNow(savedRow("dash_intro"))); // "play" | "skip" | "wait"
+  useEffect(() => {
+    if (intro !== "wait") return undefined;
+    let alive = true;
+    const give = setTimeout(() => alive && setIntro("skip"), INTRO_WAIT_MS);
+    loadFlags()
+      .then(() => alive && setIntro(introNow(savedRow("dash_intro")) === "play" ? "play" : "skip"))
+      .catch((e) => (console.warn(e.message), alive && setIntro("skip"))); // quiet: no intro is fine; the app still opens
+    return () => {
+      alive = false;
+      clearTimeout(give);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  if (intro === "wait") return <div aria-hidden="true" style={{ position: "fixed", inset: 0, zIndex: 900, background: "#050608" }} />;
+  if (intro === "play") return <DashIntro onDone={() => setIntro("skip")} />;
+  return null;
 }

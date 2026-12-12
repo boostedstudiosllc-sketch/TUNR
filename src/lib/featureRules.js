@@ -38,7 +38,7 @@ export const FEATURES = [
   { key: "help_chat", group: "EVERYTHING ELSE", name: "Ask TUNR (help chat)", hides: "The help chat (the written Help guide stays)" },
   // Effects (170): start at ADMINS so they can be tried before members see them.
   { key: "meet_heatmap", group: "EFFECTS", name: "Meet heat map", hides: "The 🔥 hot spots glow on the Map, where meets bunch up", preview: false },
-  { key: "dash_intro", group: "EFFECTS", name: "Dashboard zoom intro", hides: "First open: a car's dash screen lights up with TUNR and zooms in (once, skippable)", preview: true },
+  { key: "dash_intro", group: "EFFECTS", name: "Dashboard zoom intro", hides: "Each time TUNR opens: a car's dash screen lights up with TUNR and zooms in (skippable)", preview: true },
 ];
 export const FEATURE_KEYS = FEATURES.map((f) => f.key);
 export const FEATURE_GROUPS = [...new Set(FEATURES.map((f) => f.group))];

@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import TUNR from "./App.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
+import { IntroGate } from "./components/DashIntro.jsx";
 // Fonts are served with the app, not from Google, so opening TUNR doesn't
 // send members' network addresses to Google Fonts (and they work offline).
 import "@fontsource/barlow-condensed/400.css";
@@ -21,6 +22,8 @@ createRoot(document.getElementById("root")).render(
   <StrictMode>
     <ErrorBoundary>
       <TUNR />
+      {/* The dashboard zoom intro (170), when it's switched on: once per visit. */}
+      <IntroGate />
     </ErrorBoundary>
   </StrictMode>
 );
