@@ -51,3 +51,10 @@ test("each visit counts afresh: it's kept per tab (sessionStorage), not forever"
   const main = readFileSync(new URL("../src/main.jsx", import.meta.url), "utf8");
   assert.match(main, /<IntroGate \/>/, "over the whole app, signed in or out");
 });
+
+test("the intro can't be skipped: no SKIP button and no tap-to-skip", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../src/components/DashIntro.jsx", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /\bSKIP\b/);
+  assert.doesNotMatch(src, /onClick=\{finish\}|onClick=\{\(e\) => \(e\.stopPropagation\(\), finish\(\)\)\}/);
+});

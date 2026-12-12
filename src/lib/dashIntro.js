@@ -37,6 +37,6 @@ export function markIntroSeen(storage = globalThis.sessionStorage) {
   try {
     storage?.setItem(KEY, "1");
   } catch (e) {
-    // quiet: storage blocked; worst case it plays again on reload, and it's skippable
+    // quiet: storage blocked; worst case it plays again on reload (under three seconds)
   }
 }

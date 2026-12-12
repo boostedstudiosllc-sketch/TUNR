@@ -4,9 +4,10 @@ import { savedRow, loadFlags, viewerNow } from "../lib/features.js";
 
 // "Dashboard zoom intro" (170): each time TUNR opens, you're sitting in a car
 // at night. The dash screen lights up with TUNR, then the view zooms into
-// that screen and it becomes the app. Tap anywhere (or SKIP) to go straight
-// in. Once per visit (not on every screen); people who ask their phone for
-// less motion never see it. preview: from Settings → Admin → Features.
+// that screen and it becomes the app. It can't be skipped (the owner's call);
+// it's under three seconds. Once per visit (not on every screen); people who
+// ask their phone for less motion never see it (an accessibility setting for
+// people made unwell by motion). preview: from Settings → Admin → Features.
 export default function DashIntro({ onDone, preview = false }) {
   const [phase, setPhase] = useState("idle"); // idle → lit → zoom → fade
   const done = useRef(false);
@@ -36,8 +37,7 @@ export default function DashIntro({ onDone, preview = false }) {
     <div
       role="dialog"
       aria-label="Welcome to TUNR"
-      onClick={finish}
-      style={{ position: "fixed", inset: 0, zIndex: 900, background: "#050608", overflow: "hidden", cursor: "pointer", opacity: phase === "fade" ? 0 : 1, transition: "opacity 0.35s ease", fontFamily: "'Barlow Condensed', sans-serif" }}
+      style={{ position: "fixed", inset: 0, zIndex: 900, background: "#050608", overflow: "hidden", opacity: phase === "fade" ? 0 : 1, transition: "opacity 0.35s ease", fontFamily: "'Barlow Condensed', sans-serif" }}
     >
       <div
         style={{
@@ -98,13 +98,6 @@ export default function DashIntro({ onDone, preview = false }) {
           <circle cx="100" cy="116" r="20" fill="#16191f" stroke="#2c313b" strokeWidth="3" />
         </svg>
       </div>
-
-      <button
-        onClick={(e) => (e.stopPropagation(), finish())}
-        style={{ position: "absolute", top: "calc(14px + env(safe-area-inset-top))", right: 16, background: "rgba(255,255,255,0.08)", border: "1px solid #2A3646", color: "#B9C2CF", borderRadius: 999, padding: "12px 18px", fontSize: 13, fontWeight: 800, letterSpacing: 1.2, cursor: "pointer", fontFamily: "inherit" }}
-      >
-        SKIP
-      </button>
     </div>
   );
 }
@@ -138,7 +131,7 @@ export function introNow(row) {
   try {
     reducedMotion = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   } catch (e) {
-    // quiet: no matchMedia (very old browser); the intro is short and skippable
+    // quiet: no matchMedia (very old browser); the intro is under three seconds
   }
   return introPlan({ row, seen: introSeen(), reducedMotion, viewer: viewerNow() });
 }
