@@ -86,7 +86,7 @@ export default function DashIntro({ onDone, preview = false }) {
             <div style={{ fontSize: "clamp(22px, 8vw, 36px)", fontWeight: 900, letterSpacing: -1, lineHeight: 0.9, textShadow: "0 0 18px rgba(0,128,240,0.6)" }}>
               TUN<span style={{ color: "#0080F0" }}>R</span>
             </div>
-            <div style={{ fontSize: "clamp(6px, 1.9vw, 9px)", letterSpacing: 2, color: "#7FBFF5", marginTop: 4, fontWeight: 800 }}>GEORGIA'S CAR SCENE</div>
+            <div style={{ fontSize: "clamp(6px, 1.9vw, 9px)", letterSpacing: 2, color: "#7FBFF5", marginTop: 4, fontWeight: 800 }}>YOUR CAR SCENE</div>
           </div>
         </div>
 
