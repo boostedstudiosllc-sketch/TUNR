@@ -135,7 +135,7 @@ export default function Garage({ user, onToast }) {
     setEditing({
       ...EMPTY,
       ...(make ? { make, model: String(prefill.model || "").slice(0, 60), year: Number.isInteger(year) && year >= 1900 && year <= 2100 ? String(year) : "" } : {}),
-      ...(prefillPhoto(prefill?.photoUrl) ? { photoUrl: prefill.photoUrl } : {}),
+      ...(prefillPhoto(prefill?.photoUrl, user?.id) ? { photoUrl: prefill.photoUrl } : {}),
     });
   }
   // The car spotter hands a car over (CarSpotter.jsx): now if the garage is

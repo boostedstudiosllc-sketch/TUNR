@@ -47,7 +47,9 @@ export default function CarSpotter({ user, onClose, onNeedAccount, onToast }) {
       setCamera({ state: "live", why: "" });
     } catch (e) {
       const why =
-        e?.name === "NotAllowedError" || e?.name === "SecurityError"
+        e?.name === "NotSupportedError"
+          ? "This browser can't use the camera here. Pick a photo instead."
+          : e?.name === "NotAllowedError" || e?.name === "SecurityError"
           ? "Camera is blocked for TUNR. Allow it in your browser's site settings, or pick a photo."
           : e?.name === "NotFoundError" || e?.name === "OverconstrainedError"
             ? "No camera found on this device. Pick a photo instead."
@@ -81,14 +83,19 @@ export default function CarSpotter({ user, onClose, onNeedAccount, onToast }) {
     if (busy) return;
     setBusy(true);
     setProblem("");
+    let part = null;
     try {
-      const part = await photoPart(file || (await grabFrame()));
-      const dropped = photos.length >= MAX_PHOTOS ? photos[0] : null;
+      part = await photoPart(file || (await grabFrame()));
       const next = [...photos, part].slice(-MAX_PHOTOS);
+      const found = await identifyCar(next);
+      // A frame with no car in it isn't kept: the next scan starts clean.
+      if (!found.is_car) throw new Error("Couldn't tell what car that is. Get the whole car in the frame and scan again.");
+      if (photos.length >= MAX_PHOTOS) URL.revokeObjectURL(photos[0].preview);
       setPhotos(next);
-      if (dropped) URL.revokeObjectURL(dropped.preview);
-      setCar(await identifyCar(next));
+      setCar(found);
+      part = null;
     } catch (err) {
+      if (part) URL.revokeObjectURL(part.preview);
       setProblem(err.message);
     } finally {
       setBusy(false);
@@ -108,7 +115,7 @@ export default function CarSpotter({ user, onClose, onNeedAccount, onToast }) {
   }
   function toGarage(photoUrl = "") {
     try {
-      sessionStorage.setItem(GARAGE_PREFILL, JSON.stringify(garagePrefill(car, photoUrl)));
+      sessionStorage.setItem(GARAGE_PREFILL, JSON.stringify(garagePrefill(car, photoUrl, user?.id)));
       localStorage.setItem("tunr.profile.tab", "garage");
     } catch (e) {
       onToast(`Couldn't pass the car to your garage. (${e.message}) Add it there by hand.`);
@@ -120,7 +127,7 @@ export default function CarSpotter({ user, onClose, onNeedAccount, onToast }) {
 
   const ask = car && viewAsk(car);
   const full = photos.length >= MAX_PHOTOS;
-  const scanLabel = busy ? "CHECKING…" : photos.length === 0 ? "SCAN" : ask && !full ? `SCAN ${ask.title.replace(/^Take one of /, "").toUpperCase()}` : full ? "NEW CAR" : "SCAN ANOTHER ANGLE";
+  const scanLabel = busy ? "CHECKING…" : !car ? "Point at a car and tap SCAN" : ask && !full ? `SCAN ${ask.title.replace(/^Take one of /, "").toUpperCase()}` : full ? "NEW CAR" : "SCAN ANOTHER ANGLE";
   const onShutter = () => (full ? startOver() : camera.state === "live" ? scan() : user ? pick.current?.click() : onNeedAccount());
 
   return (
@@ -135,7 +142,7 @@ export default function CarSpotter({ user, onClose, onNeedAccount, onToast }) {
         <button onClick={() => (user ? pick.current?.click() : onNeedAccount())} aria-label="Pick a photo instead" style={roundBtn}>🖼️</button>
       </div>
       {camera.state === "starting" && <div style={centerNote}>Starting the camera…</div>}
-      {camera.state === "off" && (
+      {camera.state === "off" && !car && !busy && !problem && (
         <div style={centerNote}>
           {camera.why}
           <button onClick={() => (user ? pick.current?.click() : onNeedAccount())} style={{ ...pill, marginTop: 12 }}>
@@ -164,7 +171,7 @@ export default function CarSpotter({ user, onClose, onNeedAccount, onToast }) {
               <img key={p.preview} src={p.preview} alt={`Scan ${i + 1}`} style={{ width: 20, height: 28, objectFit: "cover", borderRadius: 4, border: "1px solid rgba(255,255,255,0.5)" }} />
             ))}
           </div>
-          <button onClick={onShutter} disabled={busy || camera.state === "starting"} aria-label={scanLabel} style={shutter(busy)}>
+          <button onClick={onShutter} disabled={busy || camera.state === "starting"} aria-label={scanLabel} style={{ ...shutter(busy), opacity: camera.state === "starting" ? 0.5 : 1 }}>
             <span style={{ fontSize: busy ? 11 : 13, fontWeight: 900, letterSpacing: 1 }}>{busy ? "…" : full ? "NEW" : "SCAN"}</span>
           </button>
           <div style={{ width: 64 }}>
@@ -189,7 +196,7 @@ export default function CarSpotter({ user, onClose, onNeedAccount, onToast }) {
 function Finder({ busy }) {
   const c = (pos) => ({ position: "absolute", width: 34, height: 34, borderColor: busy ? "#3cabfd" : "rgba(255,255,255,0.85)", borderStyle: "solid", borderWidth: 0, ...pos });
   return (
-    <div aria-hidden style={{ position: "absolute", left: "8%", right: "8%", top: "22%", height: "34%", pointerEvents: "none" }}>
+    <div aria-hidden style={{ position: "absolute", left: "8%", right: "8%", top: "14%", height: "30%", pointerEvents: "none" }}>
       <div style={c({ left: 0, top: 0, borderLeftWidth: 3, borderTopWidth: 3, borderTopLeftRadius: 10 })} />
       <div style={c({ right: 0, top: 0, borderRightWidth: 3, borderTopWidth: 3, borderTopRightRadius: 10 })} />
       <div style={c({ left: 0, bottom: 0, borderLeftWidth: 3, borderBottomWidth: 3, borderBottomLeftRadius: 10 })} />
@@ -237,15 +244,20 @@ function SavePhoto({ user, car, photos, onToast, onCancel, onNewCar, onSaved }) 
   const img = useRef(null);
   const found = platesFor(car?.plates, idx + 1).length;
 
-  useEffect(() => {
+  const [loadFail, setLoadFail] = useState("");
+  const loadCars = () => {
+    setCars(null);
+    setLoadFail("");
     loadVehicles(user.id)
       .then(setCars)
-      .catch((e) => (setCars([]), setProblem(e.message)));
-  }, [user.id]);
+      .catch((e) => (setCars([]), setLoadFail(e.message)));
+  };
+  useEffect(loadCars, [user.id]);
   useEffect(() => setBoxes(platesFor(car?.plates, idx + 1)), [idx]);
   useEffect(() => {
     let live = true;
     let url = "";
+    setPreview((p) => ({ ...p, file: null })); // nothing saves until this blur is drawn
     blurPlates(photos[idx].preview, boxes)
       .then((file) => {
         url = URL.createObjectURL(file);
@@ -287,11 +299,11 @@ function SavePhoto({ user, car, photos, onToast, onCancel, onNewCar, onSaved }) 
   }
 
   return (
-    <div style={{ ...screen, zIndex: 2, background: "rgba(0,0,0,0.94)", overflowY: "auto", padding: "max(14px, env(safe-area-inset-top)) 16px 24px" }}>
+    <div style={{ ...screen, zIndex: 2, background: "#000", overflowY: "auto", padding: "max(14px, env(safe-area-inset-top)) 16px 24px" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <button onClick={onCancel} aria-label="Back to the scanner" style={roundBtn}>←</button>
         <div style={{ fontWeight: 900, letterSpacing: 1.4, fontSize: 13 }}>SAVE TO GARAGE</div>
-        <div style={{ width: 38 }} />
+        <div style={{ width: 44 }} />
       </div>
       {photos.length > 1 && (
         <div style={{ display: "flex", gap: 6, justifyContent: "center", marginTop: 12 }}>
@@ -304,7 +316,7 @@ function SavePhoto({ user, car, photos, onToast, onCancel, onNewCar, onSaved }) 
       )}
       <div style={{ position: "relative", marginTop: 12 }}>
         {preview.url ? (
-          <img ref={img} src={preview.url} onClick={tap} alt="The photo that will be saved, plates blurred" style={{ width: "100%", height: "auto", display: "block", borderRadius: 12, cursor: "crosshair" }} />
+          <img ref={img} src={preview.url} onClick={tap} alt="The photo that will be saved, plates blurred" style={{ maxWidth: "100%", maxHeight: "45vh", width: "auto", height: "auto", display: "block", margin: "0 auto", borderRadius: 12, cursor: "crosshair" }} />
         ) : (
           <div style={{ ...small, padding: 40, textAlign: "center" }}>Blurring plates…</div>
         )}
@@ -331,6 +343,14 @@ function SavePhoto({ user, car, photos, onToast, onCancel, onNewCar, onSaved }) 
       )}
       <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 1.4, color: "#a3a3a3", marginTop: 16 }}>WHICH CAR?</div>
       {cars === null && <div style={small}>Loading your garage…</div>}
+      {loadFail && (
+        <div role="alert" style={{ ...small, color: "#fca5a5", fontWeight: 700 }}>
+          {loadFail}{" "}
+          <button onClick={loadCars} style={{ ...linkBtn, color: "#3cabfd" }}>
+            TRY AGAIN
+          </button>
+        </div>
+      )}
       {(cars || []).map((v) => (
         <button key={v.id} disabled={!!busy || !preview.file} onClick={() => saveTo(v)} style={rowBtn}>
           🚗 {[v.year, v.make, v.model].filter(Boolean).join(" ") || "Your car"}
@@ -349,13 +369,13 @@ function SavePhoto({ user, car, photos, onToast, onCancel, onNewCar, onSaved }) 
 const screen = { position: "fixed", inset: 0, zIndex: 320, background: "#000", color: "#fff", overflow: "hidden", fontFamily: "'Barlow Condensed', 'Barlow', sans-serif" };
 const fill = { position: "absolute", inset: 0, width: "100%", height: "100%" };
 const topBar = { position: "absolute", top: 0, left: 0, right: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "max(12px, env(safe-area-inset-top)) 14px 12px", background: "linear-gradient(rgba(0,0,0,0.6), transparent)" };
-const roundBtn = { width: 38, height: 38, borderRadius: 19, border: "none", background: "rgba(0,0,0,0.55)", color: "#fff", fontSize: 17, cursor: "pointer" };
+const roundBtn = { width: 44, height: 44, borderRadius: 22, border: "none", background: "rgba(0,0,0,0.55)", color: "#fff", fontSize: 17, cursor: "pointer" };
 const centerNote = { position: "absolute", left: 24, right: 24, top: "36%", textAlign: "center", fontSize: 15, fontWeight: 700, display: "flex", flexDirection: "column", alignItems: "center", textShadow: "0 1px 4px #000" };
 const bottom = { position: "absolute", left: 0, right: 0, bottom: 0, padding: "40px 14px max(14px, env(safe-area-inset-bottom))", background: "linear-gradient(transparent, rgba(0,0,0,0.85) 30%)", maxHeight: "72%", overflowY: "auto" };
 const card = { padding: "12px 14px", background: "rgba(16,16,16,0.88)", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 14, backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", marginTop: 8 };
 const small = { fontSize: 13, color: "#a3a3a3", marginTop: 4, fontFamily: "'Barlow', sans-serif", lineHeight: 1.35 };
-const pill = { padding: "9px 14px", borderRadius: 999, border: "1px solid rgba(255,255,255,0.25)", background: "rgba(0,0,0,0.6)", color: "#fff", fontWeight: 800, fontSize: 12.5, letterSpacing: 0.8, cursor: "pointer", fontFamily: "inherit" };
-const linkBtn = { background: "none", border: "none", color: "#d4d4d4", fontWeight: 800, fontSize: 12, letterSpacing: 1, cursor: "pointer", fontFamily: "inherit" };
-const chip = { border: "none", borderRadius: 8, padding: "4px 10px", fontWeight: 800, fontSize: 12, cursor: "pointer", fontFamily: "inherit" };
+const pill = { padding: "12px 16px", borderRadius: 999, border: "1px solid rgba(255,255,255,0.25)", background: "rgba(0,0,0,0.6)", color: "#fff", fontWeight: 800, fontSize: 12.5, letterSpacing: 0.8, cursor: "pointer", fontFamily: "inherit" };
+const linkBtn = { padding: "12px 6px", background: "none", border: "none", color: "#d4d4d4", fontWeight: 800, fontSize: 12, letterSpacing: 1, cursor: "pointer", fontFamily: "inherit" };
+const chip = { border: "none", borderRadius: 8, padding: "10px 14px", minWidth: 44, fontWeight: 800, fontSize: 12, cursor: "pointer", fontFamily: "inherit" };
 const rowBtn = { display: "block", width: "100%", textAlign: "left", marginTop: 8, padding: "12px 14px", borderRadius: 12, border: "1px solid rgba(255,255,255,0.14)", background: "rgba(255,255,255,0.06)", color: "#fff", fontWeight: 800, fontSize: 14, cursor: "pointer", fontFamily: "inherit" };
 const shutter = (busy) => ({ width: 74, height: 74, borderRadius: 37, border: "4px solid #fff", background: busy ? "#3cabfd" : "rgba(255,255,255,0.18)", color: "#fff", cursor: busy ? "wait" : "pointer", boxShadow: "0 0 0 3px rgba(0,0,0,0.35)", fontFamily: "inherit" });

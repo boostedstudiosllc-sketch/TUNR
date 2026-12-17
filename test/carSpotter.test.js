@@ -284,3 +284,36 @@ test("a scanned photo only reaches the garage if it's one of our blurred uploads
     assert.equal("photoUrl" in garagePrefill(GOOD, bad), false, String(bad));
   }
 });
+
+// Security audit (2d9b461): plate words the filter misses. In Georgia a plate is
+// a "tag", and the model can be told to read one out by a sign in the photo.
+test("the answer never carries a plate called a tag or tags", () => {
+  const c = normalizeCarId({
+    ...GOOD,
+    clues: "Dealer tag on the back says SOUTHSIDE and the hood scoop",
+    modified: "Vanity tag BOOSTD, tinted windows",
+    next_view_reason: "The rear tags would show the trim",
+  });
+  const all = JSON.stringify(c);
+  assert.ok(!/BOOSTD|SOUTHSIDE/.test(all), all);
+  assert.equal(c.next_view_reason, null, "a field that mentions the tags is dropped whole");
+});
+
+// Security audit (2d9b461): the garage hand-off says "only one of our own garage
+// uploads", but any website that copies the storage path passes.
+test("a scanned photo from another website's look-alike path never reaches the garage", () => {
+  for (const bad of [
+    "https://evil.example/storage/v1/object/public/vehicle-photos/u/track.gif",
+    "https://attacker.supabase.co.evil.example/storage/v1/object/public/vehicle-photos/u/a.jpg",
+  ]) {
+    assert.equal(prefillPhoto(bad), false, bad);
+  }
+});
+
+test("a scanned photo only goes to the member's own garage folder", () => {
+  const url = "https://sfsmalrfryveghhpyqye.supabase.co/storage/v1/object/public/vehicle-photos/aaaa-1111/1765000000000.jpg";
+  assert.equal(prefillPhoto(url, "aaaa-1111"), true);
+  assert.equal(prefillPhoto(url, "bbbb-2222"), false, "someone else's upload");
+  assert.equal("photoUrl" in garagePrefill(GOOD, url, "bbbb-2222"), false);
+  assert.equal(prefillPhoto("http://127.0.0.1:54321/storage/v1/object/public/vehicle-photos/aaaa-1111/a.jpg", "aaaa-1111"), true, "local dev");
+});

@@ -67,4 +67,18 @@ select tests.eq((select vin from public.vehicle_vins), 'WBAJE7C59KWW23963', 'and
 delete from public.vehicle_vins;
 select tests.eq((select count(*) from public.vehicle_vins)::int, 0, 'the owner can delete it');
 
+-- (security audit, car scanner 2d9b461) The car's cover photo (vehicles.photo_url)
+-- is public (profiles, Guess the Car) and the scanner hands it to the garage form,
+-- so it needs the same rule as the gallery: this project's vehicle-photos bucket,
+-- the owner's own folder. Today nothing checks it.
+select tests.login(tests.id('ana'));
+select tests.fails($$ update public.vehicles set photo_url = 'https://evil.example/storage/v1/object/public/vehicle-photos/x/track.gif' where id = '00000000-0000-0000-0000-0000000000c1' $$,
+  'car_photo_not_ours', 'a car''s cover photo can''t point at another website');
+select tests.fails(format($$ update public.vehicles set photo_url = (select base from u) || %L || '/1.jpg' where id = '00000000-0000-0000-0000-0000000000c1' $$, tests.id('ben')),
+  'car_photo_not_ours', 'or at someone else''s upload');
+select tests.fails($$ insert into public.vehicles (owner_id, make, model, photo_url) values (auth.uid(), 'Mazda', 'Miata', 'https://evil.example/a.jpg') $$,
+  'car_photo_not_ours', 'not on a new car either');
+update public.vehicles set photo_url = (select base from u) || auth.uid() || '/1.jpg' where id = '00000000-0000-0000-0000-0000000000c1';
+select tests.ok((select photo_url like '%/vehicle-photos/' || auth.uid() || '/1.jpg' from public.vehicles where id = '00000000-0000-0000-0000-0000000000c1'), 'the owner''s own upload is fine');
+
 rollback;

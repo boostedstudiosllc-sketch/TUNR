@@ -59,7 +59,7 @@ const clampYear = (y) => (Number.isInteger(y) && y >= 1886 && y <= new Date().ge
 // Plates and VINs never reach the screen, even when the photo itself tells
 // the model to read them out: a field that mentions one, or holds a 17-character
 // VIN, is dropped whole.
-const PRIVATE = /\b(plates?|licen[cs]e|registration|reg(istration)?\.? ?(no|number)|vins?)\b|\b(?=[A-HJ-NPR-Z0-9]*\d)[A-HJ-NPR-Z0-9]{17}\b/i;
+const PRIVATE = /\b(plates?|tags?|licen[cs]e|registration|reg(istration)?\.? ?(no|number)|vins?)\b|\b(?=[A-HJ-NPR-Z0-9]*\d)[A-HJ-NPR-Z0-9]{17}\b/i;
 const text = (s, n) => {
   if (typeof s !== "string" || !s.trim()) return null;
   const t = s.trim().replace(/\s+/g, " ");

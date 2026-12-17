@@ -39,17 +39,21 @@ export function sureText(confidence) {
 }
 
 // What "Add to my garage" fills in: the year only when the photos pin it down.
-export function garagePrefill(car, photoUrl = "") {
+export function garagePrefill(car, photoUrl = "", userId = "") {
   if (!car?.is_car || !car.make) return null;
   const p = { make: car.make, model: car.model || "", year: car.year_from && car.year_from === car.year_to ? car.year_from : "" };
-  if (prefillPhoto(photoUrl)) p.photoUrl = photoUrl;
+  if (prefillPhoto(photoUrl, userId)) p.photoUrl = photoUrl;
   return p;
 }
 
 // The photo a spotter scan hands the garage: only one of our own garage
 // uploads (vehicle-photos bucket, plates already blurred), never any link.
-export function prefillPhoto(url) {
-  return typeof url === "string" && url.length < 500 && /^https:\/\/[a-z0-9.-]+\/storage\/v1\/object\/public\/vehicle-photos\/[\w-]+\/[\w.-]+$/i.test(url);
+// Same rule the database holds the cover photo to (vehicle_photo_ok, 111/172):
+// this kind of Supabase host, and the member's own folder when we know it.
+export function prefillPhoto(url, userId = "") {
+  if (typeof url !== "string" || url.length > 500) return false;
+  const m = /^(?:https:\/\/[a-z0-9]{20}\.supabase\.co|http:\/\/(?:127\.0\.0\.1|localhost):\d+)\/storage\/v1\/object\/public\/vehicle-photos\/([A-Za-z0-9-]+)\/[A-Za-z0-9._-]+$/.exec(url);
+  return !!m && (!userId || m[1] === userId);
 }
 
 const ERRORS = {
@@ -65,7 +69,7 @@ const ERRORS = {
   no_model: "The car spotter is switched off for now. (TUNR's server is having trouble) Try again later.",
   ai_failed: "Couldn't check that car. (the answer didn't come through) Try again.",
   log_failed: "Couldn't check that car. (TUNR's server is having trouble) Try again in a minute.",
-  status_413: "Those photos are too big to check together. Tap START OVER and try again.",
+  status_413: "Those photos are too big to check together. Tap RESET and try again.",
 };
 export const spotError = (code, what = "Couldn't check that car.") => ERRORS[code] || `${what} (${String(code || "unknown").replace(/_/g, " ")})`;
 
