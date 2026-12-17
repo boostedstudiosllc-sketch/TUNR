@@ -39,9 +39,17 @@ export function sureText(confidence) {
 }
 
 // What "Add to my garage" fills in: the year only when the photos pin it down.
-export function garagePrefill(car) {
+export function garagePrefill(car, photoUrl = "") {
   if (!car?.is_car || !car.make) return null;
-  return { make: car.make, model: car.model || "", year: car.year_from && car.year_from === car.year_to ? car.year_from : "" };
+  const p = { make: car.make, model: car.model || "", year: car.year_from && car.year_from === car.year_to ? car.year_from : "" };
+  if (prefillPhoto(photoUrl)) p.photoUrl = photoUrl;
+  return p;
+}
+
+// The photo a spotter scan hands the garage: only one of our own garage
+// uploads (vehicle-photos bucket, plates already blurred), never any link.
+export function prefillPhoto(url) {
+  return typeof url === "string" && url.length < 500 && /^https:\/\/[a-z0-9.-]+\/storage\/v1\/object\/public\/vehicle-photos\/[\w-]+\/[\w.-]+$/i.test(url);
 }
 
 const ERRORS = {

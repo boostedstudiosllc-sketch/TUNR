@@ -109,7 +109,7 @@ export function createHandler({ env = process.env, fetchImpl = fetch } = {}) {
       const status = { busy: 503, unreadable: 422 }[r.error] || 502;
       return res.status(status).json({ error: r.error, detail: r.detail || null });
     }
-    return res.status(200).json({ car: normalizeCarId(r.result) });
+    return res.status(200).json({ car: normalizeCarId(r.result, images.length) });
   };
 }
 

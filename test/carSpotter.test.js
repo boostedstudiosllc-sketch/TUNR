@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHandler, readImages } from "../api/_routes/identify-car.js";
-import { normalizeCarId, identifyCarWithGemini } from "../api/_lib/carSpotter.js";
+import { normalizeCarId, normalizePlates, identifyCarWithGemini, MAX_PLATES_PER_PHOTO } from "../api/_lib/carSpotter.js";
 import { ROUTE_NAMES } from "../api/[route].js";
-import { viewAsk, yearsText, carName, sureText, garagePrefill, spotError, matchMake, MAX_PHOTO_BYTES } from "../src/lib/carSpotterRules.js";
+import { viewAsk, yearsText, carName, sureText, garagePrefill, prefillPhoto, spotError, matchMake, MAX_PHOTO_BYTES } from "../src/lib/carSpotterRules.js";
+import { plateRect, tapBox, boxAt, blockSize, platesFor } from "../src/lib/plateBlur.js";
 
 const env = { VITE_SUPABASE_URL: "https://p.supabase.co", VITE_SUPABASE_ANON_KEY: "anon", GEMINI_API_KEY: "g" };
 // Real image headers (just enough bytes for the size to be read).
@@ -64,7 +65,7 @@ test("photos: 1-3 real images, not too big", () => {
   assert.equal(readImages({ images: [{ mime: "image/jpeg", data: "A".repeat(2.1 * 1024 * 1024) }] }), null, "over 1.5 MB");
 });
 
-test("a check: counted as the member first, then Gemini sees every photo; plates never asked for", async () => {
+test("a check: counted as the member first, then Gemini sees every photo; plates only located, never read", async () => {
   const f = fetchFor();
   const r = res();
   await createHandler({ env, fetchImpl: f })(post({ images: [IMG, IMG] }), r);
@@ -77,7 +78,11 @@ test("a check: counted as the member first, then Gemini sees every photo; plates
   const g = JSON.parse(f.calls[1].init.body);
   assert.equal(g.contents[0].parts.filter((p) => p.inlineData).length, 2, "both photos together");
   assert.match(g.systemInstruction.parts[0].text, /Never read out, transcribe or mention license plates/);
-  assert.ok(!JSON.stringify(g.generationConfig.responseSchema).match(/plate|vin/i), "nothing in the answer for a plate or VIN");
+  const schema = g.generationConfig.responseSchema;
+  const { plates, ...rest } = schema.properties;
+  assert.ok(!JSON.stringify(rest).match(/plate|vin/i), "nothing else in the answer for a plate or VIN");
+  assert.deepEqual(Object.keys(plates.items.properties).sort(), ["box", "photo"], "plates: only where they are, never what they say");
+  assert.equal(plates.items.properties.box.items.type.toLowerCase(), "integer", "a box is numbers, no room for text");
 });
 
 test("refusals say why, and nothing is spent", async () => {
@@ -200,4 +205,82 @@ test("the spotter's make is matched to the garage's list", () => {
   assert.equal(matchMake("Mercedes Benz", makes), "Mercedes-Benz");
   assert.equal(matchMake("Chevy", makes), "Chevrolet");
   assert.equal(matchMake("Bugatti<script>", makes), "", "not on the list: picked by hand");
+});
+
+test("plates: the AI says where they are (never what they say), cleaned up for the blur", () => {
+  const plates = normalizePlates(
+    [
+      { photo: 1, box: [600, 400, 680, 560] },
+      { photo: 2, box: [700, 900, 650, 800] }, // backwards: turned round
+      { photo: 3, box: [1, 1, 2, 2] }, // only 2 photos were checked
+      { photo: 1, box: [0, 0, 1000, 1000] }, // the whole photo isn't a plate
+      { photo: 1, box: [10, 10, 10, 50] }, // empty
+      { photo: 1, box: [-50, 990, 40, 1200] }, // off the edge: kept on the photo
+      { photo: 1, box: ["a", 1, 2, 3] },
+      { photo: 1.5, box: [1, 1, 50, 50] },
+      { box: [1, 1, 50, 50] },
+      "AB12 CDE",
+    ],
+    2,
+  );
+  assert.deepEqual(plates, [
+    { photo: 1, box: [600, 400, 680, 560] },
+    { photo: 2, box: [650, 800, 700, 900] },
+    { photo: 1, box: [0, 990, 40, 1000] },
+  ]);
+  assert.ok(plates.every((p) => Object.keys(p).join() === "photo,box"), "no plate text can ride along");
+  const many = normalizePlates(Array.from({ length: 20 }, () => ({ photo: 1, box: [1, 1, 20, 40] })), 1);
+  assert.equal(many.length, MAX_PLATES_PER_PHOTO);
+  assert.deepEqual(normalizePlates(undefined), []);
+  assert.deepEqual(normalizeCarId(GOOD).plates, [], "no plates seen: empty list");
+  assert.deepEqual(normalizeCarId({ ...GOOD, plates: [{ photo: 2, box: [1, 1, 30, 60] }] }, 3).plates, [{ photo: 2, box: [1, 1, 30, 60] }]);
+  assert.deepEqual(normalizeCarId({ ...GOOD, plates: [{ photo: 2, box: [1, 1, 30, 60] }] }).plates, [], "one photo checked: no photo 2");
+});
+
+test("the route hands the plate boxes back with the car", async () => {
+  const body = { ...GOOD, plates: [{ photo: 1, box: [600, 400, 680, 560] }] };
+  const r = res();
+  await createHandler({ env, fetchImpl: fetchFor({ gemini: [200, { candidates: [{ content: { parts: [{ text: JSON.stringify(body) }] }, finishReason: "STOP" }] }] }) })(post({ images: [IMG] }), r);
+  assert.equal(r.code, 200);
+  assert.deepEqual(r.body.car.plates, [{ photo: 1, box: [600, 400, 680, 560] }]);
+});
+
+test("plate blur: boxes become padded pixel areas kept on the photo", () => {
+  assert.deepEqual(plateRect([500, 250, 600, 750], 1000, 800, 0), { x: 250, y: 400, w: 500, h: 80 });
+  const r = plateRect([500, 250, 600, 750], 1000, 800, 0.2);
+  assert.deepEqual(r, { x: 150, y: 384, w: 700, h: 112 }, "grown 20% each side");
+  const edge = plateRect([950, 950, 1000, 1000], 400, 300, 0.5);
+  assert.ok(edge.x + edge.w <= 400 && edge.y + edge.h <= 300 && edge.x >= 0 && edge.y >= 0, "never off the photo");
+});
+
+test("plate blur: a tap makes a plate-shaped box; tapping a blur finds it", () => {
+  const b = tapBox(0.5, 0.5, 1000, 500);
+  const [y0, x0, y1, x1] = b;
+  assert.equal(x1 - x0, 200, "a fifth of the photo wide");
+  assert.equal(((y1 - y0) / 1000) * 500, 100, "half as tall as wide (2:1, like a plate)");
+  assert.ok(x0 <= 500 && x1 >= 500 && y0 <= 500 && y1 >= 500, "around the tap");
+  const corner = tapBox(1, 1, 1000, 500);
+  assert.deepEqual([corner[2], corner[3]], [1000, 1000], "a tap at the corner stays on the photo");
+  assert.ok(tapBox(0.5, 0.5, 1000, 500, 2)[3] - tapBox(0.5, 0.5, 1000, 500, 2)[1] > x1 - x0, "L is bigger");
+  assert.equal(boxAt([b], 0.5, 0.5), 0);
+  assert.equal(boxAt([b], 0.05, 0.05), -1);
+});
+
+test("plate blur: blocks are too big to keep a letter, and boxes go to the right photo", () => {
+  assert.ok(blockSize(500, 100) >= 100, "at most 5 blocks across a plate");
+  assert.ok(blockSize(100, 100) >= 50, "at most 2 down");
+  assert.ok(blockSize(4, 2) >= 4);
+  const plates = [{ photo: 1, box: [1, 1, 2, 2] }, { photo: 2, box: [3, 3, 4, 4] }];
+  assert.deepEqual(platesFor(plates, 2), [[3, 3, 4, 4]]);
+  assert.deepEqual(platesFor(undefined, 1), []);
+});
+
+test("a scanned photo only reaches the garage if it's one of our blurred uploads", () => {
+  const ok = "https://sfsmalrfryveghhpyqye.supabase.co/storage/v1/object/public/vehicle-photos/7d0c-uuid/1765000000000.jpg";
+  assert.equal(prefillPhoto(ok), true);
+  assert.equal(garagePrefill(GOOD, ok).photoUrl, ok);
+  for (const bad of ["https://evil.example/x.jpg", "javascript:alert(1)", "https://x.supabase.co/storage/v1/object/public/avatars/u/a.jpg", ok + "?x=1", ok.replace("https", "http"), "", null, 5]) {
+    assert.equal(prefillPhoto(bad), false, String(bad));
+    assert.equal("photoUrl" in garagePrefill(GOOD, bad), false, String(bad));
+  }
 });

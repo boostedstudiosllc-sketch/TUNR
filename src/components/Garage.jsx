@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { GARAGE_PREFILL, matchMake } from "../lib/carSpotterRules.js";
+import { GARAGE_PREFILL, matchMake, prefillPhoto } from "../lib/carSpotterRules.js";
 import BuildSheetForm, { sheetOf } from "./BuildSheetForm.jsx";
 import { isOn } from "../lib/features.js";
 import { modelsFor } from "../data/carModels.js";
@@ -132,7 +132,11 @@ export default function Garage({ user, onToast }) {
     // save too); otherwise the member picks it, and the model, by hand.
     const make = prefill ? matchMake(prefill.make, makes) : "";
     const year = Number(prefill?.year);
-    setEditing({ ...EMPTY, ...(make ? { make, model: String(prefill.model || "").slice(0, 60), year: Number.isInteger(year) && year >= 1900 && year <= 2100 ? String(year) : "" } : {}) });
+    setEditing({
+      ...EMPTY,
+      ...(make ? { make, model: String(prefill.model || "").slice(0, 60), year: Number.isInteger(year) && year >= 1900 && year <= 2100 ? String(year) : "" } : {}),
+      ...(prefillPhoto(prefill?.photoUrl) ? { photoUrl: prefill.photoUrl } : {}),
+    });
   }
   // The car spotter hands a car over (CarSpotter.jsx): now if the garage is
   // open, or when it next opens.
@@ -275,8 +279,8 @@ export default function Garage({ user, onToast }) {
         >
           <span aria-hidden="true" style={{ fontSize: 22 }}>📷</span>
           <span style={{ flex: 1 }}>
-            <span style={{ display: "block", fontSize: 15, fontWeight: 900 }}>WHAT CAR IS THAT?</span>
-            <span style={{ display: "block", fontSize: 12, color: "var(--n-888888)", fontFamily: "'Barlow', sans-serif" }}>Snap any car and TUNR tells you what it is.</span>
+            <span style={{ display: "block", fontSize: 15, fontWeight: 900 }}>SCAN A CAR</span>
+            <span style={{ display: "block", fontSize: 12, color: "var(--n-888888)", fontFamily: "'Barlow', sans-serif" }}>Point your camera at any car and TUNR tells you what it is. Scans aren't saved.</span>
           </span>
           <span aria-hidden="true" style={{ color: "var(--n-666666)" }}>›</span>
         </button>
