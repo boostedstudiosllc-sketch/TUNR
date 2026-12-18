@@ -108,6 +108,7 @@ test("sign-in errors say what actually happened", async () => {
 test("a meet photo that isn't a TUNR upload says so (151)", () => {
   assert.match(friendlyWriteError({ message: "bad_photo_url" }, "Couldn't add that photo."), /uploaded from your phone/);
   assert.match(friendlyWriteError({ message: "car_photo_not_ours" }, "Couldn't save that car."), /one you uploaded to TUNR/);
+  assert.match(friendlyWriteError({ message: "event_photo_not_ours" }, "Couldn't save that meet."), /uploaded to TUNR, not linked/);
 });
 
 test("a story photo that's been removed says it's gone, not 'Object not found'", () => {

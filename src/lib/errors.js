@@ -17,6 +17,7 @@ const WRITE_ERROR_COPY = {
   photo_limit_per_meet: "That's the photo limit for one meet.",
   bad_photo_url: "That photo has to be uploaded from your phone, not linked from another site.",
   car_photo_not_ours: "A car's photo has to be one you uploaded to TUNR, not a link to another site.",
+  event_photo_not_ours: "A meet's picture or flyer has to be uploaded to TUNR, not linked from another site.",
   rate_limit_requests:
     "We've had several requests about this recently. Email us instead and we'll sort it out.",
   not_listable:
