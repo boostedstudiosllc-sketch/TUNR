@@ -53,6 +53,10 @@ const themeable = (h) => isNeutral(h) || lightness(h) < 0.2;
 const brightText = (h) => !themeable(h) && lightness(h) > 0.55;
 const hex = (ch) => "#" + ch.map((c) => Math.round(Math.max(0, Math.min(1, c)) * 255).toString(16).padStart(2, "0")).join("");
 
+// Accents the formula leaves too pale for small text on the light page
+// (gold at ~2.9:1); these get a hand-picked darker value (≥ 4.5:1).
+export const ACCENT_LIGHT = { facc15: "#7a6300" };
+
 export function darkTextFor(h) {
   const [r, g, b] = rgb(h);
   const l = lightness(h);
@@ -182,7 +186,7 @@ ${alist.map((h) => `  --a-${h}: #${h};`).join("\n")}
   --ink: 15, 23, 42;
   --base: 244, 244, 244;
 ${list.map((h) => `  --n-${h}: ${lightValue(h)};`).join("\n")}
-${alist.map((h) => `  --a-${h}: ${darkTextFor(h)};`).join("\n")}
+${alist.map((h) => `  --a-${h}: ${ACCENT_LIGHT[h] || darkTextFor(h)};`).join("\n")}
 }
 `;
 fs.writeFileSync(path.join(ROOT, "src/theme.css"), css);

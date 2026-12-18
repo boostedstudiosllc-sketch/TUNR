@@ -6,6 +6,12 @@
 // meet. Posts that aren't meets are skipped; ones missing a date, time or
 // findable place are held for an admin (076, 077 migrations).
 //
+// Only @tunr.app's own meets list themselves. Meets read from other
+// accounts (known Georgia hosts in instagram_sources) wait in Settings →
+// Admin → Found meets as unverified, with the flyer and a link to the post,
+// until an admin checks and adds them (174). A few accounts are checked per
+// run, the least recently checked first, to stay inside the time limit.
+//
 // INSTAGRAM_ACCESS_TOKEN in Vercel can be either kind of token:
 //   * Instagram login ("IG…"): @tunr.app's own posts only. Renewed weekly.
 //   * Facebook login ("EA…", from Meta's Graph API Explorer, with
@@ -28,6 +34,7 @@ const REFRESH_EVERY_MS = 7 * 864e5; // tokens last 60 days; renew weekly
 const LOOKBACK_MS = 21 * 864e5; // posts older than this aren't new meets
 const PER_RUN = 4; // flyers read per run (each takes a few seconds)
 const MAX_TRIES = 3; // a post that failed (AI busy, image gone) is retried this many times
+const SOURCES_PER_RUN = 8; // other accounts checked per run (every two hours, so ~50 accounts are each checked about twice a day)
 const FIELDS = "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{media_type,media_url,thumbnail_url}";
 // Business Discovery (other accounts) doesn't give video covers.
 const OTHER_FIELDS = "id,caption,media_type,media_url,permalink,timestamp,children{media_type,media_url}";
@@ -67,6 +74,44 @@ export function judgeFlyer(flyer, now = new Date()) {
   if (!flyer.startTime) return { list: false, status: "needs_review", reason: "Couldn't tell the start time." };
   if (!flyer.venue && !flyer.address) return { list: false, status: "needs_review", reason: "Couldn't tell where it is." };
   return { list: true };
+}
+
+// The Found meets item for a meet read from another account's post: never
+// published, flagged for an admin to check (import_found_meets, 173/174).
+export const IG_FLAG = "From Instagram: read by AI from the host's post, not checked yet. Open the post before adding.";
+export function foundMeetItem(flyer, post) {
+  let endDate = flyer.date;
+  if (flyer.endTime && flyer.startTime && flyer.endTime <= flyer.startTime) {
+    // Runs past midnight: the end is on the next day.
+    const d = new Date(`${flyer.date}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + 1);
+    endDate = d.toISOString().slice(0, 10);
+  }
+  const account = String(post.account || "").replace(/^@+/, "");
+  const host = String(flyer.hosts?.[0] || "").replace(/^@+/, "").trim().slice(0, 80) || account || null;
+  return {
+    title: flyer.title || `${flyer.venue || "Car"} meet`,
+    kind: "meet",
+    starts_local: `${flyer.date}T${flyer.startTime}`,
+    ends_local: flyer.endTime ? `${endDate}T${flyer.endTime}` : null,
+    location: [flyer.venue, flyer.address].filter(Boolean).join(", ").slice(0, 200),
+    city: flyer.city || null,
+    host,
+    instagram: account || null,
+    details: flyer.description || null,
+    source_url: post.permalink,
+    source_name: `Instagram @${account}`.slice(0, 80),
+    flyer_url: post.imageUrl || null,
+    flag: IG_FLAG,
+  };
+}
+
+// What import_found_meets said about one item → the post's status.
+export function queuedStatus(r) {
+  if (Number(r?.new) > 0) return { status: "queued", reason: "Waiting in Found meets for an admin to check." };
+  if (Number(r?.already_on_tunr) > 0) return { status: "duplicate", reason: "Looks like a meet already on TUNR; it's in Found meets under \"maybe already on TUNR\"." };
+  if (Number(r?.seen_before) > 0) return { status: "duplicate", reason: "Already waiting in Found meets." };
+  return { status: "needs_review", reason: "Found meets didn't take it (the date is more than 70 days out, or a detail broke a rule)." };
 }
 
 // The events row for a meet read from a post.
@@ -276,6 +321,21 @@ export function createInstagramImport({ service, env = process.env, fetchImpl = 
       return verdict.status;
     }
 
+    // Another account's meet: into Found meets for an admin, never listed.
+    if (media.fromHost) {
+      if (!media.permalink) {
+        await record(media, { status: "needs_review", image_url: imageUrl, reason: "The post has no link to credit." }, seen);
+        return "needs_review";
+      }
+      const r = await rpc("import_found_meets", {
+        p_items: [foundMeetItem(flyer, { permalink: media.permalink, imageUrl, account: media.account })],
+        p_batch: `instagram-${georgiaDay(now())}`,
+      });
+      const q = queuedStatus(r);
+      await record(media, { status: q.status, image_url: imageUrl, reason: q.reason }, seen);
+      return q.status;
+    }
+
     const token = env.VITE_MAPBOX_TOKEN || env.MAPBOX_TOKEN;
     const where = [flyer.venue, flyer.address].filter(Boolean).join(", ");
     let place = await geocodeLocation(where, flyer.city || "", { token, fetchImpl });
@@ -305,7 +365,7 @@ export function createInstagramImport({ service, env = process.env, fetchImpl = 
   // The whole run. Returns counts for the logs and the admin page.
   async function run() {
     const started = now();
-    const result = { checked: 0, imported: 0, held: 0, skipped: 0, failed: 0, left: 0 };
+    const result = { checked: 0, imported: 0, queued: 0, held: 0, skipped: 0, failed: 0, left: 0 };
     try {
       if (!env.GEMINI_API_KEY) {
         const err = new Error("The flyer reader isn't set up: GEMINI_API_KEY is not set in Vercel.");
@@ -318,7 +378,8 @@ export function createInstagramImport({ service, env = process.env, fetchImpl = 
 
       // Other accounts that said yes. One that fails (renamed, went private)
       // is noted on the admin page and the rest carry on.
-      const sources = (await service.rest("/rest/v1/instagram_sources?select=username&active=eq.true")) || [];
+      const sources =
+        (await service.rest(`/rest/v1/instagram_sources?select=username&active=eq.true&order=last_checked_at.asc.nullsfirst&limit=${SOURCES_PER_RUN}`)) || [];
       result.accounts = [];
       for (const { username } of sources) {
         const at = started.toISOString();
@@ -329,7 +390,7 @@ export function createInstagramImport({ service, env = process.env, fetchImpl = 
         }
         try {
           const posts = await otherPosts(tok, username);
-          posts.forEach((m) => all.push({ ...m, account: username }));
+          posts.forEach((m) => all.push({ ...m, account: username, fromHost: true }));
           await saveSource(username, { last_checked_at: at, last_count: posts.length, last_error: null });
           result.accounts.push({ username, posts: posts.length });
         } catch (e) {
@@ -355,12 +416,16 @@ export function createInstagramImport({ service, env = process.env, fetchImpl = 
       result.left = Math.max(0, todo.length - PER_RUN);
 
       const imported = [];
+      const queued = [];
       let held = 0;
       for (const media of todo.slice(0, PER_RUN)) {
         const status = await importOne(media, seen.get(media.id));
         if (status === "imported") {
           result.imported += 1;
           imported.push(media);
+        } else if (status === "queued") {
+          result.queued += 1;
+          queued.push(media);
         } else if (status === "needs_review") {
           result.held += 1;
           held += 1;
@@ -377,6 +442,14 @@ export function createInstagramImport({ service, env = process.env, fetchImpl = 
           p_title: `📸 ${imported.length} meet${imported.length === 1 ? "" : "s"} added from Instagram`,
           p_body: `Listed from ${[...new Set(imported.map((m) => "@" + m.account))].join(", ")}. Settings → Admin → Instagram import to see them.`,
           p_dedupe: `ig_imported:${imported.map((m) => m.id).join(",")}`.slice(0, 200),
+        });
+      }
+      if (queued.length) {
+        await rpc("notify_admins", {
+          p_kind: "instagram_import",
+          p_title: `📸 ${queued.length} Instagram meet${queued.length === 1 ? "" : "s"} to check`,
+          p_body: `From ${[...new Set(queued.map((m) => "@" + m.account))].join(", ")}. Settings → Admin → Found meets to check and add them.`,
+          p_dedupe: `ig_queued:${queued.map((m) => m.id).join(",")}`.slice(0, 200),
         });
       }
       if (held) {

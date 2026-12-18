@@ -27,6 +27,29 @@ export default function FoundMeetsAdmin({ onToast, onOpenLink }) {
     refresh();
   }, []);
 
+  // While a flyer is zoomed, Escape or the phone's back closes just the
+  // flyer, not the whole page (Settings listens for both too). Capture-phase
+  // listeners on window run before Settings' own.
+  useEffect(() => {
+    if (!zoom) return;
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      e.stopImmediatePropagation();
+      setZoom(null);
+    };
+    const onPop = (e) => {
+      e.stopImmediatePropagation();
+      setZoom(null);
+      window.history.pushState({ tunrSettings: true }, ""); // put back the entry back just used
+    };
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("popstate", onPop, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("popstate", onPop, true);
+    };
+  }, [zoom]);
+
   const act = async (id, fn) => {
     setBusy(id);
     setError("");
@@ -86,7 +109,7 @@ export default function FoundMeetsAdmin({ onToast, onOpenLink }) {
         Source: {f.source_name || new URL(f.source_url).hostname} ↗
       </a>
       {f.status === "duplicate" && f.event_id && (
-        <button onClick={() => onOpenLink?.(`meet:${f.event_id}`)} style={{ display: "block", background: "none", border: "none", padding: "4px 0", color: "#FACC15", fontWeight: 800, fontSize: 13, cursor: "pointer" }}>
+        <button onClick={() => onOpenLink?.(`meet:${f.event_id}`)} style={{ display: "block", background: "none", border: "none", padding: "4px 0", color: "var(--a-facc15)", fontWeight: 800, fontSize: 13, cursor: "pointer" }}>
           Maybe already on TUNR: see that meet ›
         </button>
       )}
@@ -133,7 +156,15 @@ export default function FoundMeetsAdmin({ onToast, onOpenLink }) {
       {maybe.map(card)}
       {zoom && (
         <div role="dialog" aria-label={`Flyer for ${zoom.title}`} onClick={() => setZoom(null)} style={{ position: "fixed", inset: 0, zIndex: 400, background: "rgba(0,0,0,0.92)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, cursor: "zoom-out" }}>
-          <img src={zoom.flyer_url} alt={`Flyer for ${zoom.title}`} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", borderRadius: 8 }} />
+          <img src={zoom.flyer_url} alt={`Flyer for ${zoom.title}`} style={{ maxWidth: "100%", maxHeight: "calc(100% - 40px)", objectFit: "contain", borderRadius: 8 }} />
+          <button
+            onClick={() => setZoom(null)}
+            aria-label="Close the flyer"
+            style={{ position: "absolute", top: 12, right: 12, width: 44, height: 44, borderRadius: 22, border: "none", background: "rgba(0,0,0,0.55)", color: "white", fontSize: 22, fontWeight: 900, cursor: "pointer" }}
+          >
+            ✕
+          </button>
+          <div style={{ position: "absolute", bottom: 14, left: 0, right: 0, textAlign: "center", color: "white", opacity: 0.75, fontSize: 12 }}>Tap anywhere to close</div>
         </div>
       )}
     </div>

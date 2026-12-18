@@ -11,6 +11,7 @@ import { muted, label, field, bigButton, quietButton } from "./Sheet.jsx";
 
 const STATUS = {
   imported: { text: "Listed", color: "#10B981" },
+  queued: { text: "In Found meets", color: "#FACC15" },
   needs_review: { text: "Needs a look", color: "#FACC15" },
   duplicate: { text: "Already listed", color: "var(--a-3cabfd)" },
   not_a_meet: { text: "Not a meet", color: "var(--n-777777)" },
@@ -21,7 +22,8 @@ const STATUS = {
 const when = (iso) => (iso ? new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "never");
 
 // Admin: meets from Instagram (api/_lib/instagram.js): @tunr.app plus other
-// accounts that said yes. Setup steps until it's connected; then the last
+// Georgia hosts watched through Business Discovery (174: their meets wait in
+// Found meets, unverified, never listed by themselves). Setup steps until it's connected; then the last
 // run, a Check now, the accounts watched, and every post looked at with what
 // came of it.
 export default function InstagramImportAdmin({ onToast, onOpenLink }) {
@@ -57,7 +59,7 @@ export default function InstagramImportAdmin({ onToast, onOpenLink }) {
       onToast(
         r.checked === 0
           ? "No posts from the last 3 weeks"
-          : `Checked ${r.checked} posts: ${r.imported} listed${r.held ? `, ${r.held} need a look` : ""}${r.left ? `, ${r.left} more next run` : ""}`
+          : `Checked ${r.checked} posts: ${r.imported} listed${r.queued ? `, ${r.queued} sent to Found meets` : ""}${r.held ? `, ${r.held} need a look` : ""}${r.left ? `, ${r.left} more next run` : ""}`
       );
     } catch (e) {
       setError(e.message);
@@ -80,7 +82,7 @@ export default function InstagramImportAdmin({ onToast, onOpenLink }) {
   }
 
   async function removeSource(username) {
-    if (!window.confirm(`Stop importing meets from @${username}? Meets already listed stay.`)) return;
+    if (!window.confirm(`Stop watching @${username}? Meets already found stay.`)) return;
     try {
       await removeInstagramSource(username);
       onToast(`Stopped watching @${username}`);
@@ -96,9 +98,9 @@ export default function InstagramImportAdmin({ onToast, onOpenLink }) {
   return (
     <div>
       <div style={muted}>
-        New meet flyers posted on @tunr.app, and on the accounts you watch below, show up in TUNR by themselves. Every couple of hours the app reads the account's
-        new posts, reads each flyer with the same AI as “Post a meet”, and lists the meet. Car photos and recaps are skipped;
-        a flyer missing its date, time or place is held here for you.
+        New meet flyers posted on @tunr.app show up in TUNR by themselves. Meets posted by the hosts you watch below go to Found meets instead,
+        marked unverified with their flyer, and wait for you to check and add them. Every couple of hours the app reads new posts and reads each
+        flyer with the same AI as “Post a meet”. Car photos and recaps are skipped; a flyer missing its date, time or place is held here for you.
       </div>
       {error && <div role="alert" style={{ ...muted, color: "var(--a-f87171)", marginTop: 8 }}>{error}</div>}
 
@@ -133,7 +135,7 @@ export default function InstagramImportAdmin({ onToast, onOpenLink }) {
           </div>
           <div style={{ ...muted, fontSize: 12.5, marginTop: 4 }}>
             Last check {when(status.last_run_at)}
-            {status.last_run_at && !status.last_error ? ` · ${last.imported || 0} listed, ${last.held || 0} held, ${last.skipped || 0} skipped` : ""}
+            {status.last_run_at && !status.last_error ? ` · ${last.imported || 0} listed, ${last.queued || 0} to Found meets, ${last.held || 0} held, ${last.skipped || 0} skipped` : ""}
           </div>
           {status.last_error && <div style={{ ...muted, fontSize: 12.5, marginTop: 4, color: "var(--a-f87171)" }}>Last run failed: {status.last_error}</div>}
         </div>
@@ -145,7 +147,8 @@ export default function InstagramImportAdmin({ onToast, onOpenLink }) {
 
       <div style={{ ...label, marginTop: 20, color: "var(--n-8a8a8a)" }}>OTHER ACCOUNTS TO WATCH</div>
       <div style={{ ...muted, fontSize: 12.5 }}>
-        Only add accounts that said it's OK. They need to be public Business or Creator accounts. Their meets credit them and link to their post.
+        Georgia meet hosts, checked a few at a time (about twice a day each). They need to be public Business or Creator accounts. Their meets go to
+        Found meets, credited to them with a link to their post; nothing is listed until you add it.
       </div>
       {sources.map((w) => (
         <div key={w.username} style={{ ...box, display: "flex", alignItems: "center", gap: 10 }}>

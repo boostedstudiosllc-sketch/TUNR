@@ -1,11 +1,12 @@
 // GET/POST /api/instagram-sync — import new meets from @tunr.app's Instagram
+// (hosts' meets go to Found meets, 174)
 // (api/_lib/instagram.js). Started by a schedule (vercel.json once a day,
 // .github/workflows/instagram.yml every two hours) or by an admin's
 // "Check now". If CRON_SECRET is set in Vercel, only the schedule (with that
 // secret) or a signed-in admin can start it; without it, anyone can, but at
 // most one run every 5 minutes (an admin can always run it).
 //
-// Returns { ok, checked, imported, held, skipped, failed, left } or
+// Returns { ok, checked, imported, queued, held, skipped, failed, left } or
 // { ok: false, error, detail }. Errors: not_allowed, too_soon,
 // instagram_not_connected, instagram_token_expired, instagram_failed,
 // not_configured, push_not_configured.

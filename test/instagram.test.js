@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pickImage, judgeFlyer, eventRow, createInstagramImport, tokenKind, cleanUsername } from "../api/_lib/instagram.js";
+import { pickImage, judgeFlyer, eventRow, foundMeetItem, queuedStatus, IG_FLAG, createInstagramImport, tokenKind, cleanUsername } from "../api/_lib/instagram.js";
+import { checkFoundMeets } from "../scripts/check-found-meets.mjs";
 
 const NOW = new Date("2026-10-26T16:00:00Z"); // Monday, noon in Atlanta
 
@@ -53,7 +54,7 @@ test("the meet row: Georgia times, past-midnight end, host from the flyer", () =
 });
 
 // A fake Supabase (service) and a fake internet (Instagram, storage, Gemini, Mapbox).
-function world({ posts, ai, dup = null, stored = {}, sources = [], other = {}, link = { access_token: "tok", seed_hash: null, refreshed_at: NOW.toISOString() } }) {
+function world({ posts, ai, dup = null, stored = {}, sources = [], other = {}, found = { new: 1, skipped: 0, seen_before: 0, already_on_tunr: 0 }, link = { access_token: "tok", seed_hash: null, refreshed_at: NOW.toISOString() } }) {
   const calls = [];
   const rest = async (path, init = {}) => {
     const body = init.body ? JSON.parse(init.body) : null;
@@ -66,6 +67,7 @@ function world({ posts, ai, dup = null, stored = {}, sources = [], other = {}, l
     if (path.startsWith("/rest/v1/instagram_sources")) return null;
     if (path === "/rest/v1/rpc/instagram_duplicate") return dup;
     if (path === "/rest/v1/rpc/notify_admins") return null;
+    if (path === "/rest/v1/rpc/import_found_meets") return found;
     if (path === "/rest/v1/events") return [{ id: "ev1" }];
     throw new Error(`unexpected ${path}`);
   };
@@ -197,7 +199,7 @@ test("token kinds and account names", () => {
   assert.equal(cleanUsername("not a name!"), null);
 });
 
-test("the Facebook connection reads @tunr.app and watched accounts, crediting each", async () => {
+test("the Facebook connection reads @tunr.app and watched hosts; hosts' meets wait in Found meets, never listed", async () => {
   const w = world({
     posts: [post("own1", 5)],
     ai: [aiNotMeet, { ...aiMeet, hosts: [] }],
@@ -208,17 +210,58 @@ test("the Facebook connection reads @tunr.app and watched accounts, crediting ea
   const fbEnv = { ...env, INSTAGRAM_ACCESS_TOKEN: "EAAshort", FACEBOOK_APP_ID: "1", FACEBOOK_APP_SECRET: "s" };
   const out = await createInstagramImport({ service: w.service, env: fbEnv, fetchImpl: w.fetchImpl, now: () => NOW }).run();
   assert.equal(out.ok, true);
-  assert.equal(out.imported, 1);
+  assert.equal(out.imported, 0);
+  assert.equal(out.queued, 1);
   const saved = w.calls.find((c) => c.path === "/rest/v1/instagram_link?id=eq.true").body;
   assert.deepEqual([saved.access_token, saved.token_kind, saved.ig_user_id], ["EAApage", "facebook", "1784"]);
-  const event = w.calls.find((c) => c.path === "/rest/v1/events").body;
-  assert.equal(event.host, "nawfside.tm"); // no host on the flyer: the account that posted it
-  assert.match(event.description, /Flyer from @nawfside.tm/);
+  assert.equal(w.calls.some((c) => c.path === "/rest/v1/events"), false, "nothing is published");
+  assert.equal(w.calls.some((c) => (c.url || "").startsWith("https://api.mapbox.com/")), false, "no map lookup needed for the queue");
+  const q = w.calls.find((c) => c.path === "/rest/v1/rpc/import_found_meets").body;
+  assert.equal(q.p_batch, "instagram-2026-10-26");
+  const item = q.p_items[0];
+  assert.equal(item.host, "nawfside.tm"); // no host on the flyer: the account that posted it
+  assert.equal(item.instagram, "nawfside.tm");
+  assert.equal(item.source_url, "https://instagram.com/p/nf1");
+  assert.match(item.flyer_url, /^https:\/\/db\.test\/storage\/v1\/object\/public\/event-photos\/instagram\/nf1\.jpg$/);
+  assert.match(item.flag, /not checked yet/);
+  // The least recently checked accounts first, a few per run.
+  assert.match(w.calls.find((c) => (c.path || "").startsWith("/rest/v1/instagram_sources?select")).path, /order=last_checked_at\.asc\.nullsfirst&limit=8$/);
   const notes = w.calls.filter((c) => (c.path || "").startsWith("/rest/v1/instagram_sources?username")).map((c) => [c.path.split("=eq.")[1], c.body.last_count, Boolean(c.body.last_error)]);
   assert.deepEqual(notes, [["nawfside.tm", 1, false], ["gone.account", null, true]]);
-  const rec = w.calls.filter((c) => (c.path || "").startsWith("/rest/v1/instagram_posts?on_conflict")).map((c) => [c.body.media_id, c.body.account]);
-  assert.deepEqual(rec, [["own1", "tunr.app"], ["nf1", "nawfside.tm"]]);
-  assert.match(w.calls.find((c) => c.path === "/rest/v1/rpc/notify_admins").body.p_body, /@nawfside\.tm/);
+  const rec = w.calls.filter((c) => (c.path || "").startsWith("/rest/v1/instagram_posts?on_conflict")).map((c) => [c.body.media_id, c.body.account, c.body.status]);
+  assert.deepEqual(rec, [["own1", "tunr.app", "not_a_meet"], ["nf1", "nawfside.tm", "queued"]]);
+  const note = w.calls.find((c) => c.path === "/rest/v1/rpc/notify_admins").body;
+  assert.match(note.p_title, /1 Instagram meet to check/);
+  assert.match(note.p_body, /@nawfside\.tm.*Found meets/);
+});
+
+test("a host's meet already in Found meets or on TUNR is marked, not queued twice", async () => {
+  for (const [found, reason] of [
+    [{ new: 0, seen_before: 1, already_on_tunr: 0, skipped: 0 }, /Already waiting/],
+    [{ new: 0, seen_before: 0, already_on_tunr: 1, skipped: 0 }, /already on TUNR/],
+  ]) {
+    const w = world({ posts: [], ai: [aiMeet], sources: ["nawfside.tm"], other: { "nawfside.tm": [post("nf2", 2)] }, found,
+      link: { access_token: "EAApage", token_kind: "facebook", ig_user_id: "1784", username: "tunr.app" } });
+    const out = await createInstagramImport({ service: w.service, env, fetchImpl: w.fetchImpl, now: () => NOW }).run();
+    assert.equal(out.queued, 0);
+    const rec = w.calls.find((c) => (c.path || "").startsWith("/rest/v1/instagram_posts?on_conflict")).body;
+    assert.equal(rec.status, "duplicate");
+    assert.match(rec.reason, reason);
+  }
+});
+
+test("the Found meets item: exact local times, past-midnight end, the flyer and a flag", () => {
+  const item = foundMeetItem(flyer({ startTime: "21:00", endTime: "00:30" }), { permalink: "https://instagram.com/p/y", imageUrl: "https://s/i.jpg", account: "@eurosouth" });
+  assert.equal(item.starts_local, "2026-10-31T21:00");
+  assert.equal(item.ends_local, "2026-11-01T00:30");
+  assert.equal(item.instagram, "eurosouth");
+  assert.equal(item.source_name, "Instagram @eurosouth");
+  assert.equal(item.flyer_url, "https://s/i.jpg");
+  assert.equal(item.flag, IG_FLAG);
+  assert.equal(foundMeetItem(flyer({ endTime: null }), { permalink: "p", account: "a" }).ends_local, null);
+  assert.deepEqual(checkFoundMeets({ meets: [item] }), [], "passes the same checks as Muse's files");
+  assert.equal(queuedStatus({ new: 1 }).status, "queued");
+  assert.equal(queuedStatus({ skipped: 1 }).status, "needs_review");
 });
 
 test("watched accounts with an Instagram-login token say they need the Facebook connection", async () => {
