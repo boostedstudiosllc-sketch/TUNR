@@ -18,7 +18,9 @@ function precacheList() {
     apply: "build",
     generateBundle(_options, bundle) {
       const built = Object.keys(bundle).map((f) => "/" + f);
-      const extra = publicFiles("public").filter((f) => !/(^\/sw\.js|robots\.txt|sitemap\.xml)$/.test(f));
+      // Found-meet flyers (public/flyers) are for the admins' review queue
+      // and grow every week; members' phones don't need a copy.
+      const extra = publicFiles("public").filter((f) => !/(^\/sw\.js|robots\.txt|sitemap\.xml)$/.test(f) && !f.startsWith("/flyers/"));
       const files = [...new Set([...built, ...extra])].filter((f) => f !== "/index.html").sort();
       this.emitFile({ type: "asset", fileName: "precache.json", source: JSON.stringify({ files }) });
     },

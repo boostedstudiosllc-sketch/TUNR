@@ -4,10 +4,19 @@ import { supabase } from "./supabase.js";
 import { withReason } from "./errors.js";
 import { geocodeLocation } from "./geocode.js";
 import { MAPBOX_TOKEN } from "./mapboxLoader.js";
-export { whenLabel } from "./foundMeetRules.js";
+import { queueFrom } from "./foundMeetRules.js";
+export { whenLabel, queueFrom, flagText } from "./foundMeetRules.js";
 
-export async function loadFoundMeets() {
-  const { data, error } = await supabase.from("found_meets").select("*").in("status", ["new", "duplicate"]).order("starts_local").limit(200);
+// Meets still to come (from earlier today on), soonest first. Past ones stay
+// in the table but there's nothing left to decide about them.
+export async function loadFoundMeets(now = new Date()) {
+  const { data, error } = await supabase
+    .from("found_meets")
+    .select("*")
+    .in("status", ["new", "duplicate"])
+    .gte("starts_local", queueFrom(now))
+    .order("starts_local")
+    .limit(600);
   if (error) throw new Error(withReason("Couldn't load the meets found online.", error));
   return data || [];
 }

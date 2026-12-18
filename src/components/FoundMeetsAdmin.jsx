@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { loadFoundMeets, addFoundMeet, dismissFoundMeet, whenLabel } from "../lib/foundMeets.js";
+import { loadFoundMeets, addFoundMeet, dismissFoundMeet, whenLabel, flagText } from "../lib/foundMeets.js";
 import { muted, label, field, bigButton, quietButton } from "./Sheet.jsx";
 
 const VIBES = ["JDM", "Euro", "Exotic", "Domestic", "Truck"];
@@ -8,12 +8,16 @@ const KIND = { meet: "🚗 Meet", show: "🏆 Car show", cruise: "🛣️ Cruise
 // Settings → Admin → Found meets (125_found_meets.sql): meets and shows the
 // daily finder found on public event sites. ADD lists one (credited to its
 // source and host); DISMISS hides it. "Maybe already on TUNR" ones are shown
-// last, in case the match was wrong.
+// last, in case the match was wrong. Each card shows the meet's flyer when
+// the sweep had one, and a yellow UNVERIFIED line (173) when the sweep
+// couldn't confirm it; adding one of those asks first.
 export default function FoundMeetsAdmin({ onToast, onOpenLink }) {
   const [list, setList] = useState(null);
   const [vibes, setVibes] = useState({});
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState("");
+  const [zoom, setZoom] = useState(null); // a flyer shown full size
+  const [broken, setBroken] = useState({}); // flyers that didn't load
 
   const refresh = () =>
     loadFoundMeets()
@@ -39,10 +43,30 @@ export default function FoundMeetsAdmin({ onToast, onOpenLink }) {
   const fresh = (list || []).filter((f) => f.status === "new");
   const maybe = (list || []).filter((f) => f.status === "duplicate");
 
-  const card = (f) => (
+  const card = (f) => {
+    const warn = flagText(f);
+    return (
     <div key={f.id} style={{ padding: "12px 0", borderBottom: "1px solid var(--n-1e1e1e)" }}>
       <div style={{ fontSize: 12, fontWeight: 800, color: "var(--n-888888)", letterSpacing: 0.6 }}>{KIND[f.kind] || KIND.other}</div>
       <div style={{ fontSize: 17, fontWeight: 900 }}>{f.title}</div>
+      {warn && (
+        <div role="note" style={{ margin: "6px 0", padding: "8px 10px", borderRadius: 10, background: "rgba(250, 204, 21, 0.12)", border: "1px solid rgba(250, 204, 21, 0.5)", color: "var(--a-facc15)", fontSize: 13, fontWeight: 700, lineHeight: 1.35 }}>
+          ⚠️ {warn}
+        </div>
+      )}
+      {f.flyer_url && !broken[f.id] ? (
+        <button onClick={() => setZoom(f)} aria-label={`See the flyer for ${f.title}`} style={{ display: "block", padding: 0, margin: "8px 0", border: "none", background: "none", cursor: "zoom-in" }}>
+          <img
+            src={f.flyer_url}
+            alt={`Flyer for ${f.title}`}
+            loading="lazy"
+            onError={() => setBroken((b) => ({ ...b, [f.id]: true }))}
+            style={{ display: "block", width: 132, maxHeight: 176, objectFit: "cover", borderRadius: 10, border: "1px solid var(--n-2a2a2a)" }}
+          />
+        </button>
+      ) : (
+        <div style={{ ...muted, fontSize: 12, margin: "4px 0" }}>{f.flyer_url ? "🖼️ The flyer picture didn't load. Open the source to see it." : "🖼️ No flyer picture yet."}</div>
+      )}
       <div style={{ ...muted, color: "var(--n-cccccc)" }}>
         {whenLabel(f.starts_local)}
         {f.ends_local ? ` to ${whenLabel(f.ends_local).split(" · ")[1]}` : ""}
@@ -75,6 +99,7 @@ export default function FoundMeetsAdmin({ onToast, onOpenLink }) {
         <button
           disabled={busy !== null}
           onClick={() =>
+            (!warn || window.confirm(`“${f.title}” isn't confirmed.\n\n${warn}\n\nAdd it to TUNR anyway?`)) &&
             act(f.id, async () => {
               const r = await addFoundMeet(f, vibes[f.id] || "JDM");
               onToast?.(r.pinned ? `Added “${f.title}”` : `Added “${f.title}”. Couldn't find the spot on the map; edit the meet to pin it.`);
@@ -89,7 +114,8 @@ export default function FoundMeetsAdmin({ onToast, onOpenLink }) {
         </button>
       </div>
     </div>
-  );
+    );
+  };
 
   return (
     <div>
@@ -105,6 +131,11 @@ export default function FoundMeetsAdmin({ onToast, onOpenLink }) {
       {fresh.map(card)}
       {maybe.length > 0 && <div style={{ ...label, marginTop: 18 }}>MAYBE ALREADY ON TUNR ({maybe.length})</div>}
       {maybe.map(card)}
+      {zoom && (
+        <div role="dialog" aria-label={`Flyer for ${zoom.title}`} onClick={() => setZoom(null)} style={{ position: "fixed", inset: 0, zIndex: 400, background: "rgba(0,0,0,0.92)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, cursor: "zoom-out" }}>
+          <img src={zoom.flyer_url} alt={`Flyer for ${zoom.title}`} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", borderRadius: 8 }} />
+        </div>
+      )}
     </div>
   );
 }
