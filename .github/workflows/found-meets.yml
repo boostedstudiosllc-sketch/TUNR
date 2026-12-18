@@ -24,6 +24,18 @@ jobs:
       - uses: actions/checkout@v5
       - name: Check the file
         run: node scripts/check-found-meets.mjs data/found-meets/latest.json
+      - name: What's queued already
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then echo "SUPABASE_DB_URL isn't set"; exit 1; fi
+          sudo apt-get install -y -qq postgresql-client > /dev/null
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -At -F ' | ' <<'SQL'
+          select status, count(*) from public.found_meets group by status order by status;
+          select status, starts_local, title from public.found_meets
+           where starts_local >= to_char(now() at time zone 'America/New_York', 'YYYY-MM-DD')
+           order by starts_local, title;
+          SQL
       - name: Load it
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
