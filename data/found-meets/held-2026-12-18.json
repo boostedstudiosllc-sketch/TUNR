@@ -1,0 +1,122 @@
+{
+  "found_at": "2026-12-18",
+  "note": "Entries from Muse's Dec 13–18 checks, the December remaining sweep and the December metro deep-dive that were not loaded into Found meets, and why. Past dates (before Dec 18) are left out. Items Muse marked hold/flag but with a full date, time and place were loaded with a ⚠️ flag instead.",
+  "held": [
+    {
+      "title": "Atlanta INC December Meet Cruise (Sat Dec 19, Southlake Mall, Morrow → Twin Peaks Buckhead)",
+      "why": "Informal club cruise with no permit or venue permission, and a commenter mentions past traffic-blocking. Source: https://www.facebook.com/groups/ATL.INC/permalink/29625424020407145/"
+    },
+    {
+      "title": "BimmerLife ATL Meet & Cars & Coffee (Sat Dec 19, Perimeter Mall)",
+      "why": "Revyn marks it unconfirmed with 0 confirmations; nothing else lists it. Muse: do not load."
+    },
+    {
+      "title": "The Battery Atlanta Cars & Coffee (Sun Dec 27)",
+      "why": "Stale, unconfirmed Revyn listing; Revyn carries 4 conflicting Battery series. Muse: do not load."
+    },
+    {
+      "title": "\"Caffeine & Octane – Atlanta Motor Speedway\" (Sun Dec 20)",
+      "why": "Likely false: Caffeine & Octane has no Dec 18–31 edition (next is Jan 3 at Town Center at Cobb, already queued)."
+    },
+    {
+      "title": "\"Caffeine and Octane Lanier Raceway\" (Fri Dec 25)",
+      "why": "Likely stale: Lanier Raceway was sold and its final event was Nov 23."
+    },
+    {
+      "title": "Tuned Ladies Trunk Challenge (Dec 19–20 stops)",
+      "why": "Stops unconfirmed; only the Dec 18 stop is loaded, flagged."
+    },
+    {
+      "title": "Georgia CarMeets Christmas Cruise (Sat Dec 19)",
+      "why": "Private, approved-only; no public location."
+    },
+    {
+      "title": "RoadMasters (McDonald's, 3101 Roswell Rd, Marietta) and ROMEOs (4475 Roswell Rd, Marietta), Sat Dec 19",
+      "why": "Series candidates from a Nov 28 newsletter; Dec 19 only from a community-calendar flyer. Woodland's still has name/date only."
+    },
+    {
+      "title": "Quattro Collective Helen cruise (Wed Dec 23)",
+      "why": "No time; meet-up address is DM-only."
+    },
+    {
+      "title": "Jolly Ol' Park N Chill (Wed Dec 23)",
+      "why": "Location to be announced, no time."
+    },
+    {
+      "title": "Motors & Ministry (Thu Dec 24)",
+      "why": "Olde Rope Mill Park, Woodstock area, but no street address or time."
+    },
+    {
+      "title": "Locals & Legends (Dec 24 and Dec 31)",
+      "why": "Projections only; Dec 17 was the season closer and listings say confirm first."
+    },
+    {
+      "title": "Benchwarmers (Dec 25)",
+      "why": "Projection only."
+    },
+    {
+      "title": "Xmas Day Car Show Atlanta (Fri Dec 25)",
+      "why": "Hold until verified (single unconfirmed source)."
+    },
+    {
+      "title": "Ju n Woo Augusta (Fri Dec 25)",
+      "why": "Hold per Muse."
+    },
+    {
+      "title": "houseofsummer Christmas Night",
+      "why": "No public details."
+    },
+    {
+      "title": "Fuel & Fellowship (Sat Dec 26, Calhoun)",
+      "why": "Time now known (8–11 AM, DriveShare) but still no venue or street address."
+    },
+    {
+      "title": "Bulldogs Bar & Grill (Sat Dec 26, Macon)",
+      "why": "No time."
+    },
+    {
+      "title": "Last Saturday Cruise In (Sat Dec 26, Newnan)",
+      "why": "No venue."
+    },
+    {
+      "title": "Corner Cafe Zebulon, DQ Pharoahs, Car/Motorcycle Pop-Up Cartersville (Dec 22–26)",
+      "why": "Not enough detail (time or address missing) in the check files."
+    },
+    {
+      "title": "Ellijay Classic Wheels (Dec 20) and American Auto Showcase Expo Ellijay (Dec 26–27)",
+      "why": "Eventbrite listings that look like spam; unverified."
+    },
+    {
+      "title": "ATL Jeep Life (Sat Dec 19)",
+      "why": "Not a car meet."
+    },
+    {
+      "title": "NYE Party (Thu Dec 31, Thomasville)",
+      "why": "A motorcycle-shop party, borderline."
+    },
+    {
+      "title": "Covington and Lake Country Classic Cruisers (Sat Dec 19, Milledgeville)",
+      "why": "No time. (Covington Cars & Coffee itself is loaded.)"
+    },
+    {
+      "title": "Cold Crank Canton (Sun Dec 20)",
+      "why": "No details on file."
+    },
+    {
+      "title": "Brave and Bold + Summit Racing (Mon Dec 21)",
+      "why": "No details on file."
+    },
+    {
+      "title": "Ride Out (Fri Dec 18)",
+      "why": "Informal, unpermitted ride."
+    },
+    {
+      "title": "SGCCC Christmas party",
+      "why": "Members only."
+    },
+    {
+      "title": "@m_addicts DIY Sundays",
+      "why": "Not a meet."
+    }
+  ]
+}

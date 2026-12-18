@@ -1,1139 +1,803 @@
 {
-  "found_at": "2026-12-13",
-  "source": "Muse meet checks Dec 3 evening – Dec 12 evening (emails of Dec 5 and Dec 13, label TUNR Meet Checks)",
+  "found_at": "2026-12-18",
+  "source": "Muse meet checks Dec 13 morning – Dec 18 morning, December remaining sweep Dec 18–31, and December metro deep-dive (emails of Dec 13–18, label TUNR Meet Checks)",
   "meets": [
     {
-      "title": "Roo Mountain Winery Cars and Coffee",
+      "title": "Loud Culture Park & Chill (Athens)",
+      "kind": "meet",
+      "starts_local": "2026-12-18T20:00",
+      "ends_local": "2026-12-18T23:00",
+      "location": "Wing Stop, 122 Alps Rd Unit A, Athens, GA",
+      "city": "Athens, GA",
+      "host": null,
+      "instagram": "loud_culture",
+      "details": "Also listed on RoaringShifts: https://roaringshifts.com/public-meets/wing-stop-athens-car-meet-mxozmrmgvlt4cnjx2x",
+      "source_url": "https://www.instagram.com/p/Dg-QwvyEQnB/",
+      "source_name": "Instagram via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/loud-culture-athens-dec18.jpg"
+    },
+    {
+      "title": "In Loving Memory of Kayra",
+      "kind": "meet",
+      "starts_local": "2026-12-18T18:00",
+      "ends_local": null,
+      "location": "Parking deck, 1056 Alpharetta St, Roswell, GA 30075",
+      "city": "Roswell, GA",
+      "host": "Georgia CarMeets",
+      "instagram": "georgia.carmeets",
+      "details": "Memorial meet. No end time posted.",
+      "source_url": "https://www.instagram.com/p/DhCh7r7gp5k/",
+      "source_name": "Instagram via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/kayra-memorial-dec18.jpg"
+    },
+    {
+      "title": "Final Lap Friday (Peachtree Corners)",
+      "kind": "meet",
+      "starts_local": "2026-12-18T15:00",
+      "ends_local": "2026-12-18T17:00",
+      "location": "Ride Lounge, 5250 Triangle Pkwy NW, Suite 500, Peachtree Corners, GA 30092",
+      "city": "Peachtree Corners, GA",
+      "host": "Ride Lounge",
+      "instagram": "theridelounge",
+      "details": "Confirmed again in Muse's Dec 18 metro sweep. Venue: https://ride-lounge.com/",
+      "source_url": "https://roaringshifts.com/public-meets/final-lap-friday-peachtree-corners-mxmcskf24ue7967zyhg",
+      "source_name": "roaringshifts.com via Muse"
+    },
+    {
+      "title": "Final Lap Friday (Midtown)",
+      "kind": "meet",
+      "starts_local": "2026-12-18T18:00",
+      "ends_local": null,
+      "location": "Ride Lounge Midtown, 125 Ottley Dr NE, Suite B, Atlanta, GA 30324",
+      "city": "Atlanta, GA",
+      "host": "Ride Lounge",
+      "instagram": "theridelounge",
+      "details": "End time not published (don't assume Dec 11's 6–8 PM). The source post is a weekend roundup, so there's no flyer picture for this one.",
+      "source_url": "https://www.instagram.com/p/DhGNLPuEa9Q/",
+      "source_name": "Instagram via Muse"
+    },
+    {
+      "title": "Tuned Ladies Trunk Challenge (Lawrenceville stop)",
+      "kind": "meet",
+      "starts_local": "2026-12-18T13:00",
+      "ends_local": "2026-12-18T16:00",
+      "location": "Tint World, 884 Buford Drive, Lawrenceville, GA",
+      "city": "Lawrenceville, GA",
+      "host": null,
+      "instagram": null,
+      "details": null,
+      "source_url": "https://www.instagram.com/p/DhEow_4tXPT/",
+      "source_name": "Instagram via Muse",
+      "flag": "CONFLICT: the post's caption says \"tomorrow night\", which doesn't match a Fri 1–4 PM stop. The Dec 19–20 stops are held."
+    },
+    {
+      "title": "Cruise to Avengers: Doomsday",
+      "kind": "cruise",
+      "starts_local": "2026-12-18T20:15",
+      "ends_local": "2026-12-18T22:15",
+      "location": "BP, 2898 Clairmont Rd NE, Atlanta, GA 30329",
+      "city": "Atlanta, GA",
+      "host": "Precision Driven",
+      "instagram": "precisiondrivenatl",
+      "details": "Cruise to a movie screening (AMC Phipps). Also on AutoLNK: https://autolnk.autolnkusa.com/e/cruise-to-avengers-doomsday-movie-screening",
+      "source_url": "https://www.instagram.com/p/DhDTCxIG0CB/",
+      "source_name": "Instagram via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/avengers-doomsday-dec18.jpg",
+      "flag": "CONFLICT: @atl_motor_society gives 6:15/6:45 PM instead of 8:15 PM."
+    },
+    {
+      "title": "Men's Night (Douglasville)",
+      "kind": "meet",
+      "starts_local": "2026-12-18T16:00",
+      "ends_local": "2026-12-18T20:00",
+      "location": "Atlanta West Jewelry, Douglasville, GA",
+      "city": "Douglasville, GA",
+      "host": null,
+      "instagram": null,
+      "details": null,
+      "source_url": "https://mycarculture.com/car-shows/georgia",
+      "source_name": "mycarculture.com via Muse",
+      "flag": "No street address in the listing."
+    },
+    {
+      "title": "Gearbox Gears & Grinds",
       "kind": "meet",
       "starts_local": "2026-12-19T08:00",
-      "ends_local": "2026-12-19T12:00",
-      "location": "Roo Mountain Winery, Blue Ridge, GA",
-      "city": "Blue Ridge, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
+      "ends_local": "2026-12-19T10:00",
+      "location": "Gearbox Paddock Club (front patio), 440 Interstate N Pkwy, Atlanta, GA 30339",
+      "city": "Atlanta, GA",
+      "host": "Gearbox Paddock Club",
+      "instagram": "gearboxpaddockclub",
+      "details": "Free. Last Gears & Grinds of 2026. https://www.gearboxpaddock.club/events/monthly-gears-and-grinds-dec26",
+      "source_url": "https://www.instagram.com/p/Dg71_B9qQT-/",
+      "source_name": "Instagram via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/gearbox-gears-grinds-dec19.jpg"
     },
     {
-      "title": "Runabout in the Royal District Auto Show",
-      "kind": "show",
-      "starts_local": "2026-12-19T09:00",
-      "ends_local": "2026-12-19T15:00",
-      "location": "The Lawn Event Grounds, Kingsland, GA",
-      "city": "Kingsland, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
-    },
-    {
-      "title": "Golden City Cruisers Cruise-In",
-      "kind": "meet",
-      "starts_local": "2026-12-19T17:00",
-      "ends_local": "2026-12-19T20:00",
-      "location": "The Mill, Villa Rica, GA",
-      "city": "Villa Rica, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
-    },
-    {
-      "title": "PoBoys Fundraising Cruise-In",
+      "title": "Full Throttle Society: 2026 One Last Link-Up",
       "kind": "meet",
       "starts_local": "2026-12-19T18:00",
+      "ends_local": "2026-12-19T21:00",
+      "location": "50 Ivan Allen Jr Blvd NW, Atlanta, GA 30308",
+      "city": "Atlanta, GA",
+      "host": "Full Throttle Society",
+      "instagram": "throttlesociety96",
+      "details": null,
+      "source_url": "https://www.instagram.com/p/DhGbO6Hy-7W/",
+      "source_name": "Instagram via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/full-throttle-last-link-up-dec19.jpg"
+    },
+    {
+      "title": "Limitless Presents Content Meet",
+      "kind": "meet",
+      "starts_local": "2026-12-19T16:00",
+      "ends_local": "2026-12-19T19:00",
+      "location": "3295 Lanier Beach South Rd, Cumming, GA 30041",
+      "city": "Cumming, GA",
+      "host": "Limitless",
+      "instagram": "limitless.tm_",
+      "details": null,
+      "source_url": "https://autolnk.autolnkusa.com/e/limitless-presents-content-meet",
+      "source_name": "autolnkusa.com via Muse"
+    },
+    {
+      "title": "Toys for Tots Car Meet (Newnan)",
+      "kind": "meet",
+      "starts_local": "2026-12-19T18:00",
+      "ends_local": "2026-12-19T23:00",
+      "location": "Carrillo Automotive Solutions, Newnan, GA",
+      "city": "Newnan, GA",
+      "host": null,
+      "instagram": "yo.jace",
+      "details": "Bring a toy for Toys for Tots. Promo post: https://www.instagram.com/p/DhBGnxOMMMs/",
+      "source_url": "https://www.instagram.com/p/Dg-qdUGMoeD/",
+      "source_name": "Instagram via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/toys-for-tots-carrillo-dec19.jpg",
+      "flag": "No street address for Carrillo Automotive Solutions in the posts."
+    },
+    {
+      "title": "Legends & Lady Legends: Saturday Night Lights",
+      "kind": "meet",
+      "starts_local": "2026-12-19T20:00",
       "ends_local": "2026-12-19T22:00",
-      "location": "Riverstone Plaza, Canton, GA",
-      "city": "Canton, GA",
-      "host": null,
-      "instagram": null,
+      "location": "Milan's Lounge, 5531 N Henry Blvd #4, Stockbridge, GA",
+      "city": "Stockbridge, GA",
+      "host": "ATL Legends",
+      "instagram": "atl_legends",
       "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
+      "source_url": "https://www.instagram.com/p/DhEAixURUYN/",
+      "source_name": "Instagram via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/legends-saturday-night-lights-dec19.jpg"
     },
     {
-      "title": "Peachtree Chapter BMW CCA Cars and Coffee",
+      "title": "Southside Christmas Car Meet & Toy Drive",
       "kind": "meet",
-      "starts_local": "2026-12-20T10:00",
-      "ends_local": "2026-12-20T12:00",
-      "location": "Fuel Coffee Roasters, Alpharetta, GA",
-      "city": "Alpharetta, GA",
-      "host": "BMW CCA Peachtree Chapter",
-      "instagram": null,
+      "starts_local": "2026-12-19T19:00",
+      "ends_local": "2026-12-19T23:00",
+      "location": "Rancheros Mexican, 11175 Tara Blvd, Hampton, GA 30228",
+      "city": "Hampton, GA",
+      "host": "Southside Meets Club",
+      "instagram": "southside_meets_club",
       "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
+      "source_url": "https://www.instagram.com/p/DhBXES7hVyG/",
+      "source_name": "Instagram via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/southside-christmas-meet-hampton-dec19.jpg"
     },
     {
-      "title": "Cars and Coffee Rincon",
-      "kind": "meet",
-      "starts_local": "2026-12-26T08:00",
-      "ends_local": "2026-12-26T17:00",
-      "location": "Riley's, Rincon, GA",
-      "city": "Rincon, GA",
-      "host": null,
-      "instagram": null,
-      "details": "⚠️ CHECK: the listing says it runs until 5 PM, which is unusually long for a cars & coffee.",
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
-    },
-    {
-      "title": "Cool Cars at Briscoe Park",
-      "kind": "meet",
-      "starts_local": "2026-12-26T11:00",
-      "ends_local": "2026-12-26T15:00",
-      "location": "Briscoe Park, Snellville, GA",
-      "city": "Snellville, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
-    },
-    {
-      "title": "Georgia Classic Rides Monthly Cruise",
+      "title": "Fuel For Families Mountain Drive (HP Collective charity rally)",
       "kind": "cruise",
-      "starts_local": "2026-12-26T15:00",
-      "ends_local": "2026-12-26T19:00",
-      "location": "Watson Government Complex, Dallas, GA",
-      "city": "Dallas, GA",
+      "starts_local": "2026-12-19T08:30",
+      "ends_local": null,
+      "location": "Walmart, 5200 Windward Pkwy, Alpharetta, GA",
+      "city": "Alpharetta, GA",
+      "host": "HP Collective (Horsepower Philanthropy)",
+      "instagram": "hpcollectiveatl",
+      "details": "Meet 8:30 AM, roll out 9:00 AM on a charity cruise to Highlands, NC. Bring a gas gift card for local families. Sign-up link on the post. Dec 18 reel: https://www.instagram.com/reel/DhGHEBLvMnx/ Also on CarCruiseFinder: https://carcruisefinder.com/car-show/fuel-for-families-mountain-drive/",
+      "source_url": "https://www.instagram.com/p/DhA8Y4TxIkc/",
+      "source_name": "Instagram via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/fuel-for-families-dec19.jpg"
+    },
+    {
+      "title": "Cars and Coffee Dawsonville",
+      "kind": "meet",
+      "starts_local": "2026-12-19T08:00",
+      "ends_local": "2026-12-19T11:00",
+      "location": "Because Coffee, 240 Dawson Village Way N, Dawsonville, GA 30534",
+      "city": "Dawsonville, GA",
       "host": null,
       "instagram": null,
       "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
+      "source_url": "https://mycarculture.com/car-shows/georgia",
+      "source_name": "mycarculture.com via Muse",
+      "flag": "CONFLICT: listings disagree on the time (8–11 AM vs 9 AM)."
     },
     {
-      "title": "Pickens Freedom Cruisers Monthly Cruise-In",
+      "title": "Cars and Coffee at GMP Performance (8th anniversary)",
       "kind": "meet",
-      "starts_local": "2026-12-26T16:00",
-      "ends_local": "2026-12-26T19:00",
-      "location": "The Lodge at Stephens Lake, Jasper, GA",
-      "city": "Jasper, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
-    },
-    {
-      "title": "Urban Hardware Cruise-In",
-      "kind": "meet",
-      "starts_local": "2026-12-27T08:00",
-      "ends_local": "2026-12-27T10:00",
-      "location": "Urban Hardware, Alpharetta, GA",
-      "city": "Alpharetta, GA",
-      "host": null,
-      "instagram": null,
-      "details": "Last-Sunday monthly cruise-in.",
-      "source_url": "https://mycarculture.com/car-cruises/georgia",
-      "source_name": "mycarculture.com via Muse"
-    },
-    {
-      "title": "Urban Hardware Cruise-In",
-      "kind": "meet",
-      "starts_local": "2027-01-31T08:00",
-      "ends_local": "2027-01-31T10:00",
-      "location": "Urban Hardware, Alpharetta, GA",
-      "city": "Alpharetta, GA",
-      "host": null,
-      "instagram": null,
-      "details": "Last-Sunday monthly cruise-in.",
-      "source_url": "https://mycarculture.com/car-cruises/georgia",
-      "source_name": "mycarculture.com via Muse"
-    },
-    {
-      "title": "Cruise in at Hot Rods Diner",
-      "kind": "meet",
-      "starts_local": "2027-01-02T16:00",
-      "ends_local": "2027-01-02T19:00",
-      "location": "Hot Rods Diner, 294 N Cherokee Rd, Social Circle, GA",
-      "city": "Social Circle, GA",
-      "host": "Doug Jones / Michelle McMillian",
-      "instagram": null,
-      "details": "First-Saturday monthly cruise-in; proceeds to the local food bank.",
-      "source_url": "https://mycarculture.com/car-cruises/georgia",
-      "source_name": "mycarculture.com via Muse"
-    },
-    {
-      "title": "Cruise in at Hot Rods Diner",
-      "kind": "meet",
-      "starts_local": "2027-02-06T16:00",
-      "ends_local": "2027-02-06T19:00",
-      "location": "Hot Rods Diner, 294 N Cherokee Rd, Social Circle, GA",
-      "city": "Social Circle, GA",
-      "host": "Doug Jones / Michelle McMillian",
-      "instagram": null,
-      "details": "First-Saturday monthly cruise-in; proceeds to the local food bank.",
-      "source_url": "https://mycarculture.com/car-cruises/georgia",
-      "source_name": "mycarculture.com via Muse"
-    },
-    {
-      "title": "Crossroads of the South Car and Motorcycle Show",
-      "kind": "show",
-      "starts_local": "2027-01-16T08:00",
-      "location": "Swainsboro High School, 689 S Main St, Swainsboro, GA",
-      "city": "Swainsboro, GA",
-      "host": null,
-      "instagram": null,
-      "details": "First annual. Registration 8–11 AM, $25 entry (discount for 2+ vehicles), 50+ trophies.",
-      "source_url": "https://carlinkhq.com/shows/state/georgia",
-      "source_name": "carlinkhq.com via Muse"
+      "starts_local": "2026-12-19T10:00",
+      "ends_local": "2026-12-19T12:00",
+      "location": "GMP Performance, 435 Dividend Dr, Suite D, Peachtree City, GA 30269",
+      "city": "Peachtree City, GA",
+      "host": "GMP Performance – South Atlanta",
+      "instagram": "roadhousemarketing",
+      "details": "Classic, modern and bikes welcome. Not the same as the Peachtree City Cruise-In that evening. Also on a Dec 16 community calendar: https://www.facebook.com/groups/GeorgiaCruiseInsAndCarShows/permalink/29739397812338712/",
+      "source_url": "https://www.instagram.com/p/Dgt_1H2DyHE/",
+      "source_name": "Instagram via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/gmp-cars-coffee-dec19.jpg"
     },
     {
       "title": "Covington Cars & Coffee",
       "kind": "meet",
-      "starts_local": "2027-01-16T07:30",
-      "ends_local": "2027-01-16T10:00",
-      "location": "Street parking near Patience Coffee, 4128 Carroll St NW, Covington, GA",
+      "starts_local": "2026-12-19T07:30",
+      "ends_local": "2026-12-19T10:00",
+      "location": "Street parking near Patience Coffee, 4128 Carroll St NW, Covington, GA 30014",
       "city": "Covington, GA",
       "host": null,
       "instagram": null,
       "details": null,
       "source_url": "https://events.driveshare.com/locations/georgia",
-      "source_name": "driveshare.com via Muse"
+      "source_name": "driveshare.com via Muse",
+      "flag": "Minor CONFLICT: one listing says it starts at 7:00 AM."
     },
     {
-      "title": "Dixie Classic Chevy Club Meeting",
+      "title": "Rigs & Coffee Atlanta",
       "kind": "meet",
-      "starts_local": "2027-01-07T18:30",
-      "ends_local": "2027-01-07T20:30",
-      "location": "IHOP Restaurant, Marietta, GA",
-      "city": "Marietta, GA",
+      "starts_local": "2026-12-19T10:00",
+      "ends_local": "2026-12-19T12:00",
+      "location": "Rack Attack Atlanta, 1776 Northeast Expressway NE, Atlanta, GA 30329",
+      "city": "Atlanta, GA",
       "host": null,
       "instagram": null,
-      "details": "Classic Chevy club meeting. No street address in the listing.",
-      "source_url": "https://roaringshifts.com/car-meets/georgia",
+      "details": null,
+      "source_url": "https://motorevents.net/events?lat=33.9526&lng=-84.5499&radius=50&loc=Marietta%2C+GA",
+      "source_name": "motorevents.net via Muse",
+      "flag": "Aggregator only: a third-Saturday projection with no organizer post for Dec 19. Address taken from the series' other listings."
+    },
+    {
+      "title": "Keys to the City Winter Pop-Up Showcase",
+      "kind": "show",
+      "starts_local": "2026-12-20T14:00",
+      "ends_local": "2026-12-20T18:00",
+      "location": "1995 Windy Hill Rd, Smyrna, GA",
+      "city": "Smyrna, GA",
+      "host": null,
+      "instagram": "hugo.revolutions",
+      "details": null,
+      "source_url": "https://www.instagram.com/p/Dg8y7VpPAV-/",
+      "source_name": "Instagram via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/keys-to-the-city-dec20.jpg"
+    },
+    {
+      "title": "Nawfside Mountain Christmas Cruise to Helen",
+      "kind": "cruise",
+      "starts_local": "2026-12-20T14:00",
+      "ends_local": null,
+      "location": "6001 Cumming Hwy NE (meet-up; city not printed), rolling out to Helen, GA",
+      "city": "Helen, GA",
+      "host": "Nawfside",
+      "instagram": "nawfside.tm_",
+      "details": "Meet 2:00 PM, roll out 3:00 PM. Co-posted with @cxtyroll__usa, @georgia.carmeets, @ynwa.tm_, @limitless.tm_ and @moonlightsocietyatl. The post is login-only, so its flyer couldn't be saved.",
+      "source_url": "https://www.instagram.com/p/Dg8p45ij_fp/",
+      "source_name": "Instagram via Muse"
+    },
+    {
+      "title": "Lifts & Lagers Christmas Toy Drive",
+      "kind": "meet",
+      "starts_local": "2026-12-20T12:30",
+      "ends_local": "2026-12-20T16:00",
+      "location": "Drowned Valley Brewing Co., 4 S Tennessee St, Cartersville, GA 30120",
+      "city": "Cartersville, GA",
+      "host": "Expedition Georgia",
+      "instagram": "expeditiongeorgia",
+      "details": "Hosts: @expeditiongeorgia and @drownedvalleybrewingco. Bring a toy.",
+      "source_url": "https://autolnk.autolnkusa.com/e/lifts-lagers-christmas-toy-drive",
+      "source_name": "autolnkusa.com via Muse"
+    },
+    {
+      "title": "Nine Line Cars & Coffee",
+      "kind": "meet",
+      "starts_local": "2026-12-20T09:00",
+      "ends_local": "2026-12-20T11:00",
+      "location": "Nine Line Apparel HQ, 450 Fort Argyle Rd, Savannah, GA 31419",
+      "city": "Savannah, GA",
+      "host": "Nine Line Apparel",
+      "instagram": null,
+      "details": null,
+      "source_url": "https://stayhappening.com/e/cars-andamp-coffee-E2IT06M0I5C",
+      "source_name": "stayhappening.com via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/nine-line-cars-coffee-dec20.jpg"
+    },
+    {
+      "title": "A Christmas Miracle Truck Show",
+      "kind": "show",
+      "starts_local": "2026-12-20T16:00",
+      "ends_local": null,
+      "location": "Heaven Is Here Church, 4753 Bill Arp Rd, Douglasville, GA 30135",
+      "city": "Douglasville, GA",
+      "host": "Heaven Is Here Church",
+      "instagram": null,
+      "details": "Free community Christmas event (toys, dinner, giveaways) with a truck show in the parking lot before and after.",
+      "source_url": "https://happeningnext.com/event/a-christmas-miracle-hosted-by-heaven-is-here-church-eid3a0ef437rh",
+      "source_name": "happeningnext.com via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/christmas-miracle-dec20.jpg",
+      "flag": "Borderline: a church Christmas event with a truck show as one part; no end time. Add only if it fits TUNR."
+    },
+    {
+      "title": "Roswell Cars & Coffee",
+      "kind": "meet",
+      "starts_local": "2026-12-20T08:00",
+      "ends_local": "2026-12-20T11:00",
+      "location": "11235 Alpharetta Hwy #100, Roswell, GA 30076",
+      "city": "Roswell, GA",
+      "host": "Rocco's European Garage & 967 Coffee Co.",
+      "instagram": null,
+      "details": "Third-Sunday series. Not the CGCC @ Worship Roswell events (different hosts).",
+      "source_url": "https://www.autolnkusa.com/cars_coffee_events/58215094-015b-412d-9769-dfabbb4ce54f",
+      "source_name": "autolnkusa.com via Muse",
+      "flag": "Single AutoLNK listing, not confirmed by the hosts; another source says Dec 19 instead of Dec 20."
+    },
+    {
+      "title": "Roswell Cars & Coffee",
+      "kind": "meet",
+      "starts_local": "2027-01-17T08:00",
+      "ends_local": "2027-01-17T11:00",
+      "location": "11235 Alpharetta Hwy #100, Roswell, GA 30076",
+      "city": "Roswell, GA",
+      "host": "Rocco's European Garage & 967 Coffee Co.",
+      "instagram": null,
+      "details": "Third-Sunday series. Not the CGCC @ Worship Roswell events (different hosts).",
+      "source_url": "https://www.autolnkusa.com/cars_coffee_events/58215094-015b-412d-9769-dfabbb4ce54f",
+      "source_name": "autolnkusa.com via Muse",
+      "flag": "Single AutoLNK listing, not confirmed by the hosts."
+    },
+    {
+      "title": "Roswell Cars & Coffee",
+      "kind": "meet",
+      "starts_local": "2027-02-21T08:00",
+      "ends_local": "2027-02-21T11:00",
+      "location": "11235 Alpharetta Hwy #100, Roswell, GA 30076",
+      "city": "Roswell, GA",
+      "host": "Rocco's European Garage & 967 Coffee Co.",
+      "instagram": null,
+      "details": "Third-Sunday series. Not the CGCC @ Worship Roswell events (different hosts).",
+      "source_url": "https://www.autolnkusa.com/cars_coffee_events/58215094-015b-412d-9769-dfabbb4ce54f",
+      "source_name": "autolnkusa.com via Muse",
+      "flag": "Single AutoLNK listing, not confirmed by the hosts."
+    },
+    {
+      "title": "Car Talk Cruise-In at AG Steakhouse",
+      "kind": "meet",
+      "starts_local": "2026-12-22T17:00",
+      "ends_local": "2026-12-22T21:00",
+      "location": "AG Steakhouse, 5989 Groovers Landing Road SE, Acworth, GA 30102",
+      "city": "Acworth, GA",
+      "host": "Car Community Connection",
+      "instagram": null,
+      "details": null,
+      "source_url": "https://www.getoutgarage.com/events/cruise-nights/ga/acworth/car-talk-cruise-in-at-ag-steakhouse-acworth-ga",
+      "source_name": "getoutgarage.com via Muse",
+      "flag": "Weekly-Tuesday projection; the holiday-week date isn't confirmed by the organizer."
+    },
+    {
+      "title": "Car Talk Cruise-In at AG Steakhouse",
+      "kind": "meet",
+      "starts_local": "2026-12-29T17:00",
+      "ends_local": "2026-12-29T21:00",
+      "location": "AG Steakhouse, 5989 Groovers Landing Road SE, Acworth, GA 30102",
+      "city": "Acworth, GA",
+      "host": "Car Community Connection",
+      "instagram": null,
+      "details": null,
+      "source_url": "https://www.getoutgarage.com/events/cruise-nights/ga/acworth/car-talk-cruise-in-at-ag-steakhouse-acworth-ga",
+      "source_name": "getoutgarage.com via Muse",
+      "flag": "Weekly-Tuesday projection; the holiday-week date isn't confirmed by the organizer."
+    },
+    {
+      "title": "The Wednesday Pit Stop (Midtown)",
+      "kind": "meet",
+      "starts_local": "2026-12-23T12:00",
+      "ends_local": "2026-12-23T13:00",
+      "location": "Ride Lounge Midtown, 125 Ottley Dr NE, Suite B, Atlanta, GA 30324",
+      "city": "Atlanta, GA",
+      "host": "Ride Lounge",
+      "instagram": "theridelounge",
+      "details": "Free lunch. Confirmed by the organizer: https://ride-lounge.com/",
+      "source_url": "https://roaringshifts.com/public-meets/the-wednesday-pit-stop-midtown-atlanta-mxqv780hn4fkebz454b",
+      "source_name": "roaringshifts.com via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/wednesday-pit-stop-dec23.jpg"
+    },
+    {
+      "title": "The Wednesday Pit Stop (Midtown)",
+      "kind": "meet",
+      "starts_local": "2026-12-30T12:00",
+      "ends_local": "2026-12-30T13:00",
+      "location": "Ride Lounge Midtown, 125 Ottley Dr NE, Suite B, Atlanta, GA 30324",
+      "city": "Atlanta, GA",
+      "host": "Ride Lounge",
+      "instagram": "theridelounge",
+      "details": "Free lunch. Confirmed by the organizer: https://ride-lounge.com/",
+      "source_url": "https://roaringshifts.com/public-meets/the-wednesday-pit-stop-midtown-atlanta-mxqv7beb55ejtxpc13d",
       "source_name": "roaringshifts.com via Muse"
     },
     {
-      "title": "North Georgia Street Heaters: West Georgia Division",
+      "title": "Thursday Night Cruise-In at The Outlet Shoppes at Atlanta",
       "kind": "meet",
-      "starts_local": "2027-01-02T20:00",
-      "location": "1929 N Main St, LaFayette, GA",
-      "city": "LaFayette, GA",
-      "host": null,
+      "starts_local": "2026-12-24T18:00",
+      "ends_local": "2026-12-24T21:00",
+      "location": "The Outlet Shoppes at Atlanta, 915 Ridgewalk Pkwy, Woodstock, GA 30188",
+      "city": "Woodstock, GA",
+      "host": "Car Community Connection",
       "instagram": null,
-      "details": "Free. Every other Saturday.",
-      "source_url": "https://www.thecarshowsapp.com/car-shows-in-georgia",
-      "source_name": "thecarshowsapp.com via Muse"
+      "details": null,
+      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
+      "source_name": "spottedmeets.com via Muse",
+      "flag": "Christmas Eve weekly projection, and CONFLICT: the same listing site also puts it at Guston's Grille, Woodstock at the same time."
     },
     {
-      "title": "North Georgia Street Heaters: West Georgia Division",
+      "title": "End of the Year Car Meet (Statesboro)",
       "kind": "meet",
-      "starts_local": "2027-01-16T20:00",
-      "location": "1929 N Main St, LaFayette, GA",
-      "city": "LaFayette, GA",
+      "starts_local": "2026-12-26T19:00",
+      "ends_local": null,
+      "location": "17067 HWY 67 Suite F, Statesboro, GA 30458",
+      "city": "Statesboro, GA",
       "host": null,
-      "instagram": null,
-      "details": "Free. Every other Saturday.",
-      "source_url": "https://www.thecarshowsapp.com/car-shows-in-georgia",
-      "source_name": "thecarshowsapp.com via Muse"
+      "instagram": "ugon_hemi_",
+      "details": null,
+      "source_url": "https://www.instagram.com/p/DgwL4PsRHUm/",
+      "source_name": "Instagram via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/end-of-year-statesboro-dec26.jpg",
+      "flag": "No end time, and only one source."
     },
     {
-      "title": "North Georgia Street Heaters: West Georgia Division",
+      "title": "Cars and Coffee Alpharetta (Gateway Classic Cars)",
       "kind": "meet",
-      "starts_local": "2027-02-06T20:00",
-      "location": "1929 N Main St, LaFayette, GA",
-      "city": "LaFayette, GA",
+      "starts_local": "2026-12-26T09:00",
+      "ends_local": "2026-12-26T12:00",
+      "location": "Gateway Classic Cars, Cumming, GA",
+      "city": "Cumming, GA",
       "host": null,
       "instagram": null,
-      "details": "⚠️ CHECK: the every-other-week pattern points to Jan 30, but this date is listed as Feb 6. Free.",
-      "source_url": "https://www.thecarshowsapp.com/car-shows-in-georgia",
-      "source_name": "thecarshowsapp.com via Muse"
-    },
-    {
-      "title": "Exotics Sunrise Saturday",
-      "kind": "meet",
-      "starts_local": "2027-02-13T09:00",
-      "ends_local": "2027-02-13T12:00",
-      "location": "Northeast Georgia Bank, 5045 Hwy 53, Braselton, GA",
-      "city": "Braselton, GA",
-      "host": null,
-      "instagram": null,
-      "details": "Free monthly exotics meet.",
+      "details": null,
       "source_url": "https://carlinkhq.com/shows/state/georgia",
-      "source_name": "carlinkhq.com via Muse"
+      "source_name": "carlinkhq.com via Muse",
+      "flag": "No street address in the listing."
     },
     {
-      "title": "SGCCC Second Saturday Cruise In",
+      "title": "Bar Takeover Car Meet Sunday",
       "kind": "meet",
-      "starts_local": "2027-01-09T12:00",
-      "location": "Five Guys, 1701B Norman Dr, Valdosta, GA",
-      "city": "Valdosta, GA",
-      "host": "South Georgia Classic Car Club",
-      "instagram": "sgccc1984",
-      "details": "⚠️ CHECK: listings say 12 PM, but the club's own December flyer said 5 PM.",
-      "source_url": "https://mycarculture.com/car-cruises/georgia",
-      "source_name": "mycarculture.com via Muse"
-    },
-    {
-      "title": "SGCCC Second Saturday Cruise In",
-      "kind": "meet",
-      "starts_local": "2027-02-13T12:00",
-      "location": "Five Guys, 1701B Norman Dr, Valdosta, GA",
-      "city": "Valdosta, GA",
-      "host": "South Georgia Classic Car Club",
-      "instagram": "sgccc1984",
-      "details": "⚠️ CHECK: listings say 12 PM, but the club's own December flyer said 5 PM.",
-      "source_url": "https://mycarculture.com/car-cruises/georgia",
-      "source_name": "mycarculture.com via Muse"
-    },
-    {
-      "title": "Gilmer Street Rodder's Monthly Cruise-In",
-      "kind": "meet",
-      "starts_local": "2027-01-08T16:00",
-      "ends_local": "2027-01-08T18:00",
-      "location": "Shane's Rib Shack, East Ellijay, GA",
-      "city": "East Ellijay, GA",
+      "starts_local": "2026-12-27T13:00",
+      "ends_local": null,
+      "location": "Red Crab, Peach Orchard Rd, Augusta, GA",
+      "city": "Augusta, GA",
       "host": null,
-      "instagram": null,
-      "details": "⚠️ CHECK: four listings say 4–6 PM; Spotted says 5–8 PM.",
-      "source_url": "https://mycarculture.com/car-cruises/georgia",
-      "source_name": "mycarculture.com via Muse"
-    },
-    {
-      "title": "Gilmer Street Rodder's Monthly Cruise-In",
-      "kind": "meet",
-      "starts_local": "2027-02-12T16:00",
-      "ends_local": "2027-02-12T18:00",
-      "location": "Shane's Rib Shack, East Ellijay, GA",
-      "city": "East Ellijay, GA",
-      "host": null,
-      "instagram": null,
-      "details": "⚠️ CHECK: four listings say 4–6 PM; Spotted says 5–8 PM.",
-      "source_url": "https://mycarculture.com/car-cruises/georgia",
-      "source_name": "mycarculture.com via Muse"
-    },
-    {
-      "title": "Krystal Hamburgers Cruise-In",
-      "kind": "meet",
-      "starts_local": "2027-01-08T18:30",
-      "ends_local": "2027-01-08T21:00",
-      "location": "Krystal, 5412 Veterans Pkwy, Columbus, GA",
-      "city": "Columbus, GA",
-      "host": null,
-      "instagram": null,
+      "instagram": "whereis_kb",
       "details": null,
-      "source_url": "https://mycarculture.com/car-cruises/georgia",
-      "source_name": "mycarculture.com via Muse"
+      "source_url": "https://www.instagram.com/p/Dgn5AK9oGQY/",
+      "source_name": "Instagram via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/bar-takeover-augusta-dec27.jpg",
+      "flag": "No street number or end time."
     },
     {
-      "title": "Krystal Hamburgers Cruise-In",
-      "kind": "meet",
-      "starts_local": "2027-02-12T18:30",
-      "ends_local": "2027-02-12T21:00",
-      "location": "Krystal, 5412 Veterans Pkwy, Columbus, GA",
-      "city": "Columbus, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://mycarculture.com/car-cruises/georgia",
-      "source_name": "mycarculture.com via Muse"
-    },
-    {
-      "title": "First Baptist Ludowici Monthly Cruise In",
-      "kind": "meet",
-      "starts_local": "2027-01-13T17:30",
-      "ends_local": "2027-01-13T20:30",
-      "location": "First Baptist Ludowici, 807 Cecil Nobles Hwy, Ludowici, GA",
-      "city": "Ludowici, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://mycarculture.com/car-cruises/georgia",
-      "source_name": "mycarculture.com via Muse"
-    },
-    {
-      "title": "First Baptist Ludowici Monthly Cruise In",
-      "kind": "meet",
-      "starts_local": "2027-02-10T17:30",
-      "ends_local": "2027-02-10T20:30",
-      "location": "First Baptist Ludowici, 807 Cecil Nobles Hwy, Ludowici, GA",
-      "city": "Ludowici, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://mycarculture.com/car-cruises/georgia",
-      "source_name": "mycarculture.com via Muse"
-    },
-    {
-      "title": "Shiny Toys Cruise-In",
-      "kind": "meet",
-      "starts_local": "2027-01-16T18:00",
-      "location": "1863 Battlefield Pkwy, Fort Oglethorpe, GA",
-      "city": "Fort Oglethorpe, GA",
-      "host": null,
-      "instagram": null,
-      "details": "Third-Saturday cruise-in. (A Sun Jan 17 listing is a misdated copy.)",
-      "source_url": "https://www.thecarshowsapp.com/car-shows-in-georgia",
-      "source_name": "thecarshowsapp.com via Muse"
-    },
-    {
-      "title": "Sunday Funday: 2 Meets",
-      "kind": "meet",
-      "starts_local": "2026-12-13T20:00",
-      "ends_local": "2026-12-13T22:00",
-      "location": "123 Marietta St, Atlanta, GA",
+      "title": "Moonlight Society: New Years Final Lap",
+      "kind": "cruise",
+      "starts_local": "2026-12-30T20:00",
+      "ends_local": null,
+      "location": "5565 Northside Dr NW, Atlanta, GA 30327",
       "city": "Atlanta, GA",
-      "host": "@stinger.ghost",
-      "instagram": "stinger.ghost",
-      "details": "Downtown content/vibe meet. No revving, no burnouts. (The private rooftop meet after it is DM-only and not listed.)",
-      "source_url": "https://www.instagram.com/p/DgjbzAgEYMs/",
-      "source_name": "instagram.com via Muse"
+      "host": "Moonlight Society ATL",
+      "instagram": "moonlightsocietyatl",
+      "details": "Flyer reads \"12/30 8-12PM 5565 NORTHSIDE DR\". Co-hosts CXTYROLL USA, IIM and Nawfside. AutoLNK: https://autolnk.autolnkusa.com/e/new-years-final-lap",
+      "source_url": "https://www.instagram.com/p/Dg0skT_utHh/",
+      "source_name": "Instagram via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/moonlight-final-lap-dec30.jpg",
+      "flag": "CONFLICT: the flyer's \"8-12PM\" end is ambiguous (not assumed to be midnight) and the route is still to be announced."
     },
     {
-      "title": "Southern Cruisers Mid-Month Cruise-In",
+      "title": "M Addicts Motors & Mimosas",
       "kind": "meet",
-      "starts_local": "2026-12-19T16:00",
-      "ends_local": "2026-12-19T20:00",
-      "location": "Statesboro Mall, Statesboro, GA",
+      "starts_local": "2027-01-03T12:00",
+      "ends_local": "2027-01-03T17:00",
+      "location": "Sivas Sunset Lounge, 780 Cobb Place Blvd NW, Kennesaw, GA 30144",
+      "city": "Kennesaw, GA",
+      "host": "M Addicts",
+      "instagram": "m_addicts",
+      "details": null,
+      "source_url": "https://www.instagram.com/reel/DhEvhQlR-0k/",
+      "source_name": "Instagram via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/motors-mimosas-jan3.jpg"
+    },
+    {
+      "title": "Ride Lounge Cars + Coffee (Midtown)",
+      "kind": "meet",
+      "starts_local": "2027-01-09T08:00",
+      "ends_local": "2027-01-09T11:00",
+      "location": "Ride Lounge Midtown, 125 Ottley Drive NE, Atlanta, GA",
+      "city": "Atlanta, GA",
+      "host": "Ride Lounge",
+      "instagram": "theridelounge",
+      "details": null,
+      "source_url": "https://roaringshifts.com/public-meets/cars-coffee-ride-lounge-midtown-atlanta-mxqws08h83uajkyx4un",
+      "source_name": "roaringshifts.com via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/ride-lounge-cars-coffee-jan9.jpg"
+    },
+    {
+      "title": "Octane & Oak",
+      "kind": "meet",
+      "starts_local": "2027-01-09T16:00",
+      "ends_local": "2027-01-09T21:00",
+      "location": "The Cigar Bar Gwinnett, Snellville, GA (probably 1350 Scenic Hwy N, Snellville, GA 30078)",
+      "city": "Snellville, GA",
+      "host": "Precision Driven & Bavarian Autobahn Society",
+      "instagram": "precisiondrivenatl",
+      "details": null,
+      "source_url": "https://www.instagram.com/p/Dg-aPOQOa7K/",
+      "source_name": "Instagram via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/octane-oak-jan9.jpg",
+      "flag": "The street address isn't printed on the flyer; 1350 Scenic Hwy N is a likely match, not confirmed."
+    },
+    {
+      "title": "Cars & Coffee at Jacky Jones CDJR",
+      "kind": "meet",
+      "starts_local": "2027-01-16T08:00",
+      "ends_local": "2027-01-16T11:00",
+      "location": "Jacky Jones CDJR, 2840 US-129, Cleveland, GA",
+      "city": "Cleveland, GA",
+      "host": null,
+      "instagram": null,
+      "details": null,
+      "source_url": "https://autolnk.autolnkusa.com/e/cars-coffee-at-jacky-jones-cdjr",
+      "source_name": "autolnkusa.com via Muse",
+      "flag": "Single AutoLNK listing, not confirmed by the dealership."
+    },
+    {
+      "title": "Statesboro Showdown 4.0",
+      "kind": "show",
+      "starts_local": "2027-01-23T12:00",
+      "ends_local": "2027-01-23T17:00",
+      "location": "Bulloch County Agricultural Complex, 44 Arena Blvd, Statesboro, GA 30458",
       "city": "Statesboro, GA",
       "host": null,
       "instagram": null,
       "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
+      "source_url": "https://www.eventbrite.com/e/statesboro-showdown-40-tickets-2004082649152",
+      "source_name": "eventbrite.com via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/statesboro-showdown-jan23.jpg",
+      "flag": "Ticket listing only; who runs it isn't confirmed."
     },
     {
-      "title": "First Friday Car Show: Downtown Macon",
+      "title": "Petrol & Pastries",
+      "kind": "meet",
+      "starts_local": "2027-01-31T10:00",
+      "ends_local": "2027-01-31T14:00",
+      "location": "147 Hodges St, Cornelia, GA",
+      "city": "Cornelia, GA",
+      "host": null,
+      "instagram": null,
+      "details": null,
+      "source_url": "https://carcruisefinder.com/car-shows/category/georgia/",
+      "source_name": "carcruisefinder.com via Muse",
+      "flag": "Projected from the series; no organizer post for this date."
+    },
+    {
+      "title": "Low N Clean Georgia",
       "kind": "show",
-      "starts_local": "2027-01-01T17:00",
-      "ends_local": "2027-01-01T21:00",
-      "location": "567 Venue – Gallery Stage, Macon, GA",
-      "city": "Macon, GA",
+      "starts_local": "2027-02-20T13:00",
+      "ends_local": "2027-02-20T19:00",
+      "location": "The Historic Columbus Ironworks, 801 Front Ave, Columbus, GA 31901",
+      "city": "Columbus, GA",
       "host": null,
       "instagram": null,
-      "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
+      "details": "Time changed from 10 AM–4 PM to 1–7 PM on AutoLNK (Dec 16). Tickets: https://tickets.thefoat.com/lowncleanevents/Low+N+Clean+Georgia+2/tickets/id-qHn1AHg-0XuX/",
+      "source_url": "https://autolnk.autolnkusa.com/e/low-n-clean-georgia",
+      "source_name": "autolnkusa.com via Muse",
+      "flyer_url": "https://tunr-gules.vercel.app/flyers/low-n-clean-feb20.jpg"
     },
     {
-      "title": "Augusta First Friday Concert And Car Show",
+      "title": "Driving Out Domestic Violence Car Show",
       "kind": "show",
-      "starts_local": "2027-01-01T18:00",
-      "ends_local": "2027-01-01T22:00",
-      "location": "Augusta Common, Augusta, GA",
-      "city": "Augusta, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
-    },
-    {
-      "title": "Macon Parking Garage Meet",
-      "kind": "meet",
-      "starts_local": "2027-01-01T18:00",
-      "ends_local": "2027-01-01T21:00",
-      "location": "Mulberry Street Parking Garage, Macon, GA",
-      "city": "Macon, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
-    },
-    {
-      "title": "Georgia Triumph Association 27th Polar Bear Charity Run",
-      "kind": "cruise",
-      "starts_local": "2027-01-02T09:00",
-      "ends_local": "2027-01-02T14:30",
-      "location": "Atlanta Motorsports Park, Duck Thurmond Rd, Dawsonville, GA",
-      "city": "Dawsonville, GA",
-      "host": "Georgia Triumph Association",
-      "instagram": null,
-      "details": "$10 per person donation to ALS United of Georgia. Open to all metro Atlanta car clubs.",
-      "source_url": "https://roaringshifts.com/public-meets/georgia-triumph-association-27th-polar-bear-charity-run-mw62egn8porub5cds5f",
-      "source_name": "roaringshifts.com via Muse"
-    },
-    {
-      "title": "Piedmont Church Cruise In",
-      "kind": "meet",
-      "starts_local": "2027-02-06T08:00",
-      "ends_local": "2027-02-06T11:00",
-      "location": "Piedmont Church, 570 Piedmont Rd, Marietta, GA",
-      "city": "Marietta, GA",
-      "host": null,
-      "instagram": null,
-      "details": "First-Saturday monthly cruise-in.",
-      "source_url": "https://carlinkhq.com/shows/state/georgia",
-      "source_name": "carlinkhq.com via Muse"
-    },
-    {
-      "title": "CGCC @ Worship Monthly Car Event",
-      "kind": "meet",
-      "starts_local": "2027-02-07T08:00",
-      "ends_local": "2027-02-07T11:00",
-      "location": "1195 Woodstock Rd, Roswell, GA (Panera/Target lot)",
-      "city": "Roswell, GA",
+      "starts_local": "2027-02-20T09:00",
+      "ends_local": null,
+      "location": "Hollywood Connection, 2643 Winchester Drive, Columbus, GA 31904",
+      "city": "Columbus, GA",
       "host": null,
       "instagram": null,
       "details": null,
       "source_url": "https://carlinkhq.com/shows/state/georgia",
-      "source_name": "carlinkhq.com via Muse"
-    },
-    {
-      "title": "Tuesday Night Street Drags & Car Meet (Chip's Cars & Coffee)",
-      "kind": "meet",
-      "starts_local": "2027-01-05T19:00",
-      "ends_local": "2027-01-05T22:00",
-      "location": "Brainerd Motorsports Park, 745 Scruggs Rd, Ringgold, GA",
-      "city": "Ringgold, GA",
-      "host": null,
-      "instagram": null,
-      "details": "Spectators $10, racers $30, kids 10 and under free.",
-      "source_url": "https://carlinkhq.com/shows/state/georgia",
-      "source_name": "carlinkhq.com via Muse"
-    },
-    {
-      "title": "Tuesday Night Street Drags & Car Meet (Chip's Cars & Coffee)",
-      "kind": "meet",
-      "starts_local": "2027-01-12T19:00",
-      "ends_local": "2027-01-12T22:00",
-      "location": "Brainerd Motorsports Park, 745 Scruggs Rd, Ringgold, GA",
-      "city": "Ringgold, GA",
-      "host": null,
-      "instagram": null,
-      "details": "Spectators $10, racers $30, kids 10 and under free.",
-      "source_url": "https://carlinkhq.com/shows/state/georgia",
-      "source_name": "carlinkhq.com via Muse"
-    },
-    {
-      "title": "Tuesday Night Street Drags & Car Meet (Chip's Cars & Coffee)",
-      "kind": "meet",
-      "starts_local": "2027-01-19T19:00",
-      "ends_local": "2027-01-19T22:00",
-      "location": "Brainerd Motorsports Park, 745 Scruggs Rd, Ringgold, GA",
-      "city": "Ringgold, GA",
-      "host": null,
-      "instagram": null,
-      "details": "Spectators $10, racers $30, kids 10 and under free.",
-      "source_url": "https://carlinkhq.com/shows/state/georgia",
-      "source_name": "carlinkhq.com via Muse"
-    },
-    {
-      "title": "Tuesday Night Street Drags & Car Meet (Chip's Cars & Coffee)",
-      "kind": "meet",
-      "starts_local": "2027-01-26T19:00",
-      "ends_local": "2027-01-26T22:00",
-      "location": "Brainerd Motorsports Park, 745 Scruggs Rd, Ringgold, GA",
-      "city": "Ringgold, GA",
-      "host": null,
-      "instagram": null,
-      "details": "Spectators $10, racers $30, kids 10 and under free.",
-      "source_url": "https://carlinkhq.com/shows/state/georgia",
-      "source_name": "carlinkhq.com via Muse"
-    },
-    {
-      "title": "Tuesday Night Street Drags & Car Meet (Chip's Cars & Coffee)",
-      "kind": "meet",
-      "starts_local": "2027-02-02T19:00",
-      "ends_local": "2027-02-02T22:00",
-      "location": "Brainerd Motorsports Park, 745 Scruggs Rd, Ringgold, GA",
-      "city": "Ringgold, GA",
-      "host": null,
-      "instagram": null,
-      "details": "Spectators $10, racers $30, kids 10 and under free.",
-      "source_url": "https://carlinkhq.com/shows/state/georgia",
-      "source_name": "carlinkhq.com via Muse"
-    },
-    {
-      "title": "Tuesday Night Street Drags & Car Meet (Chip's Cars & Coffee)",
-      "kind": "meet",
-      "starts_local": "2027-02-09T19:00",
-      "ends_local": "2027-02-09T22:00",
-      "location": "Brainerd Motorsports Park, 745 Scruggs Rd, Ringgold, GA",
-      "city": "Ringgold, GA",
-      "host": null,
-      "instagram": null,
-      "details": "Spectators $10, racers $30, kids 10 and under free.",
-      "source_url": "https://carlinkhq.com/shows/state/georgia",
-      "source_name": "carlinkhq.com via Muse"
-    },
-    {
-      "title": "Chick-fil-A Lassiter Cruise-In",
-      "kind": "meet",
-      "starts_local": "2027-01-09T08:00",
-      "ends_local": "2027-01-09T10:00",
-      "location": "Chick-fil-A, 3046 Shallowford Rd, Marietta, GA",
-      "city": "Marietta, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://mycarculture.com/car-cruises/georgia",
-      "source_name": "mycarculture.com via Muse"
-    },
-    {
-      "title": "Chick-fil-A Lassiter Cruise-In",
-      "kind": "meet",
-      "starts_local": "2027-02-13T08:00",
-      "ends_local": "2027-02-13T10:00",
-      "location": "Chick-fil-A, 3046 Shallowford Rd, Marietta, GA",
-      "city": "Marietta, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://mycarculture.com/car-cruises/georgia",
-      "source_name": "mycarculture.com via Muse"
-    },
-    {
-      "title": "GSRA Membership Meeting and 50th Year Celebration",
-      "kind": "meet",
-      "starts_local": "2027-01-16T10:00",
-      "location": "Streetside Classics, 213 Thornton Rd, Lithia Springs, GA",
-      "city": "Lithia Springs, GA",
-      "host": "GSRA",
-      "instagram": null,
-      "details": "Free coffee & doughnuts, Car of the Month, 50/50 raffle. Meeting starts 11 AM.",
-      "source_url": "https://roaringshifts.com/public-meets/gsra-membership-meeting-and-50th-year-celebration-mw4xikofotmlim9gn6n",
-      "source_name": "roaringshifts.com via Muse"
-    },
-    {
-      "title": "Car Nuts And Donuts Cruise-In",
-      "kind": "meet",
-      "starts_local": "2027-02-20T08:30",
-      "ends_local": "2027-02-20T10:30",
-      "location": "Dunkin', 4691 Woodstock Rd, Roswell, GA",
-      "city": "Roswell, GA",
-      "host": null,
-      "instagram": null,
-      "details": "Free. Third-Saturday cruise-in.",
-      "source_url": "https://events.driveshare.com/events/0a25d02b-bd59-428e-adcd-fe96cda9e98b",
-      "source_name": "driveshare.com via Muse"
+      "source_name": "carlinkhq.com via Muse",
+      "flag": "CONFLICT: other listings give 1683 Whittlesey Rd or \"TBD\"; start time from one source only."
     },
     {
       "title": "Vintage Class Car Meet (Black Cloud Battalion)",
       "kind": "meet",
-      "starts_local": "2027-01-17T11:00",
-      "ends_local": "2027-01-17T14:00",
-      "location": "Pinckneyville Park (hockey rink), Peachtree Corners, GA",
+      "starts_local": "2027-02-21T11:00",
+      "ends_local": "2027-02-21T14:00",
+      "location": "Pinckneyville Park Hockey Rink, 4758 S Old Peachtree Rd, Peachtree Corners, GA 30071",
       "city": "Peachtree Corners, GA",
       "host": null,
       "instagram": null,
       "details": null,
-      "source_url": "https://events.driveshare.com/locations/georgia",
-      "source_name": "driveshare.com via Muse"
-    },
-    {
-      "title": "Car Nuts and Donuts Cruise-In (Alpharetta)",
-      "kind": "meet",
-      "starts_local": "2027-01-23T08:00",
-      "ends_local": "2027-01-23T10:00",
-      "location": "Dunkin', 670 N Main St, Alpharetta, GA",
-      "city": "Alpharetta, GA",
-      "host": null,
-      "instagram": null,
-      "details": "Free.",
-      "source_url": "https://mycarculture.com/car-cruises/georgia",
-      "source_name": "mycarculture.com via Muse"
-    },
-    {
-      "title": "Cars & Coffee Savannah",
-      "kind": "meet",
-      "starts_local": "2027-01-02T07:30",
-      "ends_local": "2027-01-02T10:00",
-      "location": "Habersham Village parking area (near The 5 Spot), Savannah, GA",
-      "city": "Savannah, GA",
-      "host": null,
-      "instagram": null,
-      "details": "⚠️ CHECK: another listing says 8–11 AM (same gathering).",
-      "source_url": "https://events.driveshare.com/events/d9a96942-c749-4560-a398-7939a148068d",
-      "source_name": "driveshare.com via Muse"
-    },
-    {
-      "title": "Cars and Coffee Richmond Hill",
-      "kind": "meet",
-      "starts_local": "2027-01-02T08:00",
-      "ends_local": "2027-01-02T11:00",
-      "location": "Richmond Hill Historical Society & Museum, 11460 Ford Ave, Richmond Hill, GA",
-      "city": "Richmond Hill, GA",
-      "host": null,
-      "instagram": null,
-      "details": "⚠️ CHECK: monthly, but which Saturday it runs isn't confirmed.",
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
-    },
-    {
-      "title": "Cars and Coffee Villa Rica",
-      "kind": "meet",
-      "starts_local": "2027-01-02T08:00",
-      "ends_local": "2027-01-02T12:00",
-      "location": "Sprinkle's Donuts & Coffee Co, Villa Rica, GA",
-      "city": "Villa Rica, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
-    },
-    {
-      "title": "Blairsville Cruisers Monthly Cruise-In at Farmers Market",
-      "kind": "meet",
-      "starts_local": "2027-01-02T15:00",
-      "ends_local": "2027-01-02T18:00",
-      "location": "Union County Farmers Market, Blairsville, GA",
-      "city": "Blairsville, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
-    },
-    {
-      "title": "Buchanan Cruise-In",
-      "kind": "meet",
-      "starts_local": "2027-01-02T15:00",
-      "ends_local": "2027-01-02T18:00",
-      "location": "Historic Buchanan Square, Buchanan, GA",
-      "city": "Buchanan, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
-    },
-    {
-      "title": "Flag City Mustang Club Cruise-In",
-      "kind": "meet",
-      "starts_local": "2027-01-02T17:00",
-      "ends_local": "2027-01-02T20:00",
-      "location": "Southside Baptist Church, Warner Robins, GA",
-      "city": "Warner Robins, GA",
-      "host": "Flag City Mustang Club",
-      "instagram": null,
-      "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
-    },
-    {
-      "title": "Cruisin' Dalton Cruise-In",
-      "kind": "meet",
-      "starts_local": "2027-01-02T17:00",
-      "ends_local": "2027-01-02T20:00",
-      "location": "Tractor Supply, Dalton, GA",
-      "city": "Dalton, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
-    },
-    {
-      "title": "The Barn Market Car & Bike Show at Deer Creek Farms",
-      "kind": "show",
-      "starts_local": "2027-01-02T18:00",
-      "ends_local": "2027-01-02T22:00",
-      "location": "Deer Creek Farms, 32 Lane Rd, Ringgold, GA",
-      "city": "Ringgold, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
-    },
-    {
-      "title": "1st Saturday Monthly Cruise (Tifton)",
-      "kind": "meet",
-      "starts_local": "2027-01-02T17:30",
-      "ends_local": "2027-01-02T21:00",
-      "location": "Harbor Freight, Tifton, GA",
-      "city": "Tifton, GA",
-      "host": null,
-      "instagram": null,
-      "details": "⚠️ CHECK: probably the Southern Gearheads Cruise-In (same lot, same night) under another name.",
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
-    },
-    {
-      "title": "STARS and Coffee (MBCA Peachtree)",
-      "kind": "meet",
-      "starts_local": "2027-01-03T10:00",
-      "ends_local": "2027-01-03T13:00",
-      "location": "RBM of Alpharetta, 345 McFarland Pkwy, Alpharetta, GA",
-      "city": "Alpharetta, GA",
-      "host": "Mercedes-Benz Club of America, Peachtree Section",
-      "instagram": null,
-      "details": "Free, Mercedes-Benz only. First-Sunday monthly; dates from the organizer's MotorsportReg page.",
-      "source_url": "https://www.motorsportreg.com/events/mbca-stars-coffee-september-2026-rbm-of-alpharetta-peachtree-730073",
-      "source_name": "motorsportreg.com via Muse"
-    },
-    {
-      "title": "STARS and Coffee (MBCA Peachtree)",
-      "kind": "meet",
-      "starts_local": "2027-02-07T10:00",
-      "ends_local": "2027-02-07T13:00",
-      "location": "RBM of Alpharetta, 345 McFarland Pkwy, Alpharetta, GA",
-      "city": "Alpharetta, GA",
-      "host": "Mercedes-Benz Club of America, Peachtree Section",
-      "instagram": null,
-      "details": "Free, Mercedes-Benz only. First-Sunday monthly; dates from the organizer's MotorsportReg page.",
-      "source_url": "https://www.motorsportreg.com/events/mbca-stars-coffee-september-2026-rbm-of-alpharetta-peachtree-730073",
-      "source_name": "motorsportreg.com via Muse"
-    },
-    {
-      "title": "Whitemarsh Island Cars & Coffee",
-      "kind": "meet",
-      "starts_local": "2026-12-19T08:00",
-      "ends_local": "2026-12-19T11:00",
-      "location": "Papas BBQ & Seafood, 119 Charlotte Rd, Savannah, GA",
-      "city": "Savannah, GA",
-      "host": null,
-      "instagram": null,
-      "details": "⚠️ CHECK: third-Saturday monthly per a May flyer; not re-confirmed for December. All classic cars welcome.",
-      "source_url": "https://www.instagram.com/p/DYS3OK_OSJR/",
-      "source_name": "instagram.com via Muse"
+      "source_url": "https://carcruisefinder.com/car-show/vintage-class-car-meet-black-cloud-battalion/2027-02-21/",
+      "source_name": "carcruisefinder.com via Muse",
+      "flag": "Only on one series-generated listing; DriveShare's series skips February."
     },
     {
       "title": "Pints & Pistons",
       "kind": "meet",
-      "starts_local": "2026-12-20T11:45",
-      "ends_local": "2026-12-20T14:45",
-      "location": "Round Trip Brewing, 1289 Seaboard Industrial Blvd NW, Atlanta, GA",
+      "starts_local": "2027-02-21T11:45",
+      "ends_local": "2027-02-21T14:45",
+      "location": "Round Trip Brewing, 1289 Seaboard Industrial Blvd NW, Atlanta, GA 30318",
       "city": "Atlanta, GA",
       "host": null,
       "instagram": "pintsandpistonsatl",
-      "details": "⚠️ CHECK: one listing gives 1279 Seaboard Industrial Blvd instead of 1289. Free cars & coffee at the brewery.",
-      "source_url": "https://shiftatlanta.org/atlanta-car-events/",
-      "source_name": "shiftatlanta.org via Muse"
+      "details": null,
+      "source_url": "https://popsnbangs.com/guides/best-car-meets-atlanta",
+      "source_name": "popsnbangs.com via Muse",
+      "flag": "Projected from the third-Sunday pattern only; no February post anywhere. One source gives 1279 Seaboard Industrial Blvd."
     },
     {
-      "title": "Smoke & Mirrors Truck & Car Show",
+      "title": "Hoods Up! Weekend: Soap Box Derby Champions",
       "kind": "show",
-      "starts_local": "2027-02-20T09:00",
-      "ends_local": "2027-02-20T13:00",
-      "location": "Sweet Auburn BBQ, 1828 Jonesboro Rd, McDonough, GA",
-      "city": "McDonough, GA",
-      "host": null,
-      "instagram": "smokeandmirrorscars",
-      "details": "⚠️ CHECK: DriveShare says it ends 2 PM and gives 1840 Jonesboro Rd. Free monthly show.",
-      "source_url": "https://events.driveshare.com/events/e3a57bdc-9991-45ae-b437-dc3cc8d49017",
-      "source_name": "driveshare.com via Muse"
-    },
-    {
-      "title": "Georgia Cool Cruisers Sweetheart Cruise-In",
-      "kind": "meet",
-      "starts_local": "2027-02-13T11:00",
-      "ends_local": "2027-02-13T15:00",
-      "location": "Smoke Rise Baptist Church, 5901 Hugh Howell Rd, Stone Mountain, GA",
-      "city": "Stone Mountain, GA",
-      "host": "Georgia Cool Cruisers",
-      "instagram": null,
-      "details": "\"I'm Sick of Winter\" Sweetheart Cruise-in. 2027 cost not posted (past years $20 for a breast cancer charity).",
-      "source_url": "https://carshowcollective.com/shows/georgia-cool-cruisers-sweetheart-cruise-in-stone-mountain-2027-02-13",
-      "source_name": "carshowcollective.com via Muse"
-    },
-    {
-      "title": "Freddy's Cruise Night (Newnan)",
-      "kind": "meet",
-      "starts_local": "2026-12-17T16:30",
-      "ends_local": "2026-12-17T19:30",
-      "location": "Freddy's Frozen Custard & Steakburgers, Newnan, GA",
-      "city": "Newnan, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://mycarculture.com/car-cruises/georgia",
-      "source_name": "mycarculture.com via Muse"
-    },
-    {
-      "title": "Peachtree City Cruise-In",
-      "kind": "meet",
-      "starts_local": "2026-12-19T18:00",
-      "ends_local": "2026-12-19T21:00",
-      "location": "800 Commerce Dr, Peachtree City, GA",
-      "city": "Peachtree City, GA",
-      "host": "Atlanta Speed Society",
-      "instagram": null,
-      "details": "Third-Saturday cruise-in.",
-      "source_url": "https://cyphervehicledesign.com/pages/atlanta-atl-surrounding-areas-car-events-calendar",
-      "source_name": "cyphervehicledesign.com via Muse"
-    },
-    {
-      "title": "3rd Saturday Cruise-In & Sip + Stroll",
-      "kind": "meet",
-      "starts_local": "2026-12-19T17:00",
-      "ends_local": "2026-12-19T21:00",
-      "location": "Downtown Boston, GA",
-      "city": "Boston, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://events.driveshare.com/locations/georgia",
-      "source_name": "driveshare.com via Muse"
-    },
-    {
-      "title": "Thursday Night Cruise-Ins at The Outlet Shoppes at Atlanta",
-      "kind": "meet",
-      "starts_local": "2026-12-17T18:00",
-      "ends_local": "2026-12-17T21:00",
-      "location": "The Outlet Shoppes at Atlanta, Woodstock, GA",
-      "city": "Woodstock, GA",
-      "host": null,
-      "instagram": null,
-      "details": "Weekly Thursday cruise-in.",
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
-    },
-    {
-      "title": "Cars & Christ ATL",
-      "kind": "meet",
-      "starts_local": "2027-01-09T10:00",
-      "ends_local": "2027-01-09T12:00",
-      "location": "The Church of Jesus Christ of Latter-day Saints, 2021 Redwine Rd, Fayetteville, GA",
-      "city": "Fayetteville, GA",
-      "host": null,
-      "instagram": null,
-      "details": "Monthly cruise-in.",
-      "source_url": "https://mycarculture.com/car-cruises/georgia",
-      "source_name": "mycarculture.com via Muse"
-    },
-    {
-      "title": "Cars & Coffee Atlanta",
-      "kind": "meet",
-      "starts_local": "2027-01-31T08:00",
-      "location": "Behind PERC Coffee East Lake, 2380 Hosea L Williams Dr NE, Atlanta, GA",
-      "city": "Atlanta, GA",
-      "host": null,
-      "instagram": null,
-      "details": "Last-Sunday monthly cars & coffee.",
-      "source_url": "https://drivenlife.co/events/atlanta/",
-      "source_name": "drivenlife.co via Muse"
-    },
-    {
-      "title": "The Brave and Bold Veteran Motor Show",
-      "kind": "show",
-      "starts_local": "2026-12-14T09:00",
-      "ends_local": "2026-12-14T17:00",
-      "location": "Rock N Roll Sushi, Stockbridge, GA",
-      "city": "Stockbridge, GA",
-      "host": null,
-      "instagram": null,
-      "details": null,
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
-    },
-    {
-      "title": "Summit Racing Monday Night Cruise",
-      "kind": "meet",
-      "starts_local": "2026-12-14T18:00",
-      "ends_local": "2026-12-14T20:00",
-      "location": "Summit Racing Equipment, 20 King Mill Rd, McDonough, GA",
-      "city": "McDonough, GA",
-      "host": null,
-      "instagram": null,
-      "details": "Weekly Monday cruise.",
-      "source_url": "https://www.spottedmeets.com/car-meets/georgia",
-      "source_name": "spottedmeets.com via Muse"
-    },
-    {
-      "title": "Loud Culture Sunday Athens Meet",
-      "kind": "meet",
-      "starts_local": "2026-12-13T19:00",
-      "ends_local": "2026-12-13T22:00",
-      "location": "Wing Stop, 122 Alps Rd Unit A, Athens, GA",
-      "city": "Athens, GA",
-      "host": "Loud Culture",
-      "instagram": "loud_culture_",
-      "details": null,
-      "source_url": "https://www.instagram.com/p/DgsVwXvkeZL/",
-      "source_name": "instagram.com via Muse"
-    },
-    {
-      "title": "The German Affair",
-      "kind": "meet",
-      "starts_local": "2027-01-05T19:00",
-      "ends_local": "2027-01-05T22:00",
-      "location": "La Pura Vida Tacos & Tequila, 1650 Pleasant Hill Rd, Duluth, GA",
-      "city": "Duluth, GA",
-      "host": "Bavarian Autobahn Society with Precision Driven ATL, Quattro C ATL, Georgia CarMeets",
-      "instagram": "b.a.society",
-      "details": "German-car meet (BMW / Mercedes / Audi). Respect the spot.",
-      "source_url": "https://www.instagram.com/p/Dgv4M7UOJs3/",
-      "source_name": "instagram.com via Muse"
-    },
-    {
-      "title": "Hoods Up! Weekend: Founder's Favorites",
-      "kind": "show",
-      "starts_local": "2027-01-29T10:00",
-      "ends_local": "2027-01-29T17:00",
-      "location": "Savoy Automobile Museum, 3 Savoy Lane, Cartersville, GA",
+      "starts_local": "2027-02-26T10:00",
+      "ends_local": "2027-02-26T17:00",
+      "location": "Savoy Automobile Museum, 3 Savoy Lane, Cartersville, GA 30120",
       "city": "Cartersville, GA",
       "host": "Savoy Automobile Museum",
       "instagram": null,
-      "details": "Runs Fri Jan 29 – Sun Jan 31, 10 AM–5 PM each day.",
-      "source_url": "https://roaringshifts.com/public-meets/hoods-up-weekend-founders-favorites-2027-mxdx5hcxtyk1iq0u24g",
+      "details": null,
+      "source_url": "https://roaringshifts.com/public-meets/hoods-up-weekend-soap-box-derby-champions-at-savoy-automobile",
       "source_name": "roaringshifts.com via Muse"
-    },
-    {
-      "title": "Solo Motorsports Car Meet: Back at the Shop",
-      "kind": "meet",
-      "starts_local": "2026-12-16T19:00",
-      "ends_local": "2026-12-16T22:00",
-      "location": "Solo Motorsports, 11255 State Bridge Rd, Alpharetta, GA",
-      "city": "Alpharetta, GA",
-      "host": "Solo Motorsports",
-      "instagram": null,
-      "details": "Free, all makes. DJ, food truck, free tune (no unlock) and merch giveaway. No burnouts or revving.",
-      "source_url": "https://www.instagram.com/p/Dgxv7B6yzLZ/",
-      "source_name": "instagram.com via Muse"
-    },
-    {
-      "title": "Pies & Pistons (Apex x Nameless)",
-      "kind": "meet",
-      "starts_local": "2026-12-14T19:00",
-      "ends_local": "2026-12-14T23:00",
-      "location": "Solar Slice Pizza, 497 Cobb Pkwy SE, Marietta, GA",
-      "city": "Marietta, GA",
-      "host": "Apex, Nameless and Georgia CarMeets",
-      "instagram": "apex.atl",
-      "details": "Every Monday at the original Solar Slice. No burnouts, drifting or hooning. (Flyer gives \"497 Cobb Parkway\"; Marietta is from earlier listings.)",
-      "source_url": "https://www.instagram.com/p/Dgye-PsAQ3c/",
-      "source_name": "instagram.com via Muse"
-    },
-    {
-      "title": "Tiftarea Auto Club Monthly Cruise-In",
-      "kind": "meet",
-      "starts_local": "2027-02-20T17:00",
-      "location": "Steak 'n Shake, Tifton, GA",
-      "city": "Tifton, GA",
-      "host": null,
-      "instagram": null,
-      "details": "⚠️ CHECK: no street address; the end time on the listing is garbled.",
-      "source_url": "https://mycarculture.com/car-cruises/georgia",
-      "source_name": "mycarculture.com via Muse"
     }
   ],
   "corrections": [
     {
+      "title": "Warm the Homeless: Clothing Drive & Ride Out",
+      "starts_local": "2026-12-19T09:00",
+      "fields": {
+        "dismiss": true,
+        "note": "Postponed by the host: https://www.instagram.com/p/DhDfFfghcMt/"
+      }
+    },
+    {
+      "title": "Toys and Torque Truck & Car Show",
+      "starts_local": "2026-12-19T11:00",
+      "fields": {
+        "ends_local": "2026-12-19T15:00",
+        "location": "Georgia Square Mall, 3700 Atlanta Hwy, Athens, GA 30606",
+        "note": "Flyer from the host's post (slide 2). RoaringShifts: https://roaringshifts.com/public-meets/athens-car-show-at-georgia-square-mall-2026-mxozo85om6e1bsdheh",
+        "flyer_url": "https://tunr-gules.vercel.app/flyers/toys-and-torque-dec19.jpg"
+      }
+    },
+    {
       "title": "Holiday Toy Wonderland: Free Toys & Exotic Car Show",
       "starts_local": "2026-12-19T17:00",
       "fields": {
-        "location": "Euro 1 Performance, 1185 Buford Hwy NE, Sugar Hill, GA",
-        "note": "Date confirmed as Sat Dec 19 (a Dec 20 listing was removed). Free toys for ages 1–17."
-      }
-    },
-    {
-      "title": "Smoke & Mirrors Truck & Car Show",
-      "starts_local": "2026-12-19T09:00",
-      "fields": {
-        "location": "Sweet Auburn BBQ, 1828 Jonesboro Rd, McDonough, GA",
-        "ends_local": "2026-12-19T13:00",
-        "note": "Toys for Tots show with 5 Star Corvettes: bring a new unwrapped toy (ages 3–15). One listing says it ends 2 PM."
-      }
-    },
-    {
-      "title": "Smoke & Mirrors Truck & Car Show",
-      "starts_local": "2027-01-16T09:00",
-      "fields": {
-        "location": "Sweet Auburn BBQ, 1828 Jonesboro Rd, McDonough, GA",
-        "ends_local": "2027-01-16T13:00"
-      }
-    },
-    {
-      "title": "1st Annual Five Star Ford Car Show & Toy Drive",
-      "starts_local": "2026-12-19T09:00",
-      "fields": {
-        "location": "Five Star Ford, 900 Russell Pkwy, Warner Robins, GA",
-        "ends_local": "2026-12-19T14:00"
-      }
-    },
-    {
-      "title": "NL After Dark Vol. 1 (Savannah)",
-      "starts_local": "2026-12-19T17:00",
-      "fields": {
-        "location": "Dillard's at Savannah Mall, Savannah, GA",
-        "note": "TheCarShowsApp names it \"NZ After Dark Vol. 1\" (not NL)."
-      }
-    },
-    {
-      "title": "Vintage Class Car Meet (Black Cloud Battalion)",
-      "starts_local": "2026-12-20T11:00",
-      "fields": {
-        "location": "Pinckneyville Park (hockey rink), Peachtree Corners, GA",
-        "ends_local": "2026-12-20T14:00"
-      }
-    },
-    {
-      "title": "Car Nuts and Donuts Cruise-In (Alpharetta)",
-      "starts_local": "2026-12-26T08:00",
-      "fields": {
-        "location": "Dunkin', 670 N Main St, Alpharetta, GA",
-        "ends_local": "2026-12-26T10:00"
-      }
-    },
-    {
-      "title": "Car Nuts And Donuts Cruise-In",
-      "starts_local": "2026-12-19T08:30",
-      "fields": {
-        "note": "TheCarShowsApp says 8:00 AM; four other listings say 8:30–10:30 AM at 4691 Woodstock Rd."
-      }
-    },
-    {
-      "title": "Barrow County Cruisers – Martin Strong Benefit",
-      "starts_local": "2026-12-19T11:00",
-      "fields": {
-        "note": "End time conflict: 3 PM at 1598 Carl-Bethlehem Rd, Auburn (TheCarShowsApp, DriveShare) vs 2 PM at \"First Baptist Carl\" (ShiftAtlanta). $20 plus a toy."
-      }
-    },
-    {
-      "title": "Fundraiser Car Show at Banks County Elementary",
-      "starts_local": "2026-12-19T12:00",
-      "fields": {
-        "ends_local": "2026-12-19T15:00",
-        "note": "$25 per car. Address conflict: 180 Highway 51 S, Homer (CarLinkHQ) vs a garbled address on TheCarShowsApp."
-      }
-    },
-    {
-      "title": "Texas Roadhouse First Ever Car Show",
-      "starts_local": "2026-12-14T17:00",
-      "fields": {
-        "ends_local": "2026-12-14T19:00"
-      }
-    },
-    {
-      "title": "Shiny Toys Cruise-In",
-      "starts_local": "2026-12-19T18:00",
-      "fields": {
-        "ends_local": "2026-12-19T21:00"
-      }
-    },
-    {
-      "title": "Tiftarea Auto Club Monthly Cruise-In",
-      "starts_local": "2026-12-19T17:00",
-      "fields": {
-        "location": "Steak 'n Shake, Tifton, GA"
+        "flag": "CONFLICT: one listing says 12–4 PM, another 5–9 PM.",
+        "flyer_url": "https://tunr-gules.vercel.app/flyers/holiday-toy-wonderland-dec19.jpg"
       }
     },
     {
       "title": "The Invitational: Holiday Edition Supercar Showcase",
       "starts_local": "2026-12-19T11:00",
       "fields": {
-        "note": "Free, but a ticket is required (tickets.theinvtl.com). Toy drive for Children's Healthcare of Atlanta: bring a new unwrapped toy."
+        "ends_local": "2026-12-19T14:00",
+        "location": "Campus 244, 244 Perimeter Center Pkwy NE, Dunwoody, GA",
+        "note": "Ticket required. CHOA toy drive. Muse's top pick for Dec 19 metro. https://theinvtl.com/",
+        "flyer_url": "https://tunr-gules.vercel.app/flyers/invitational-holiday-dec19.jpg"
       }
     },
     {
-      "title": "Locals & Legends",
-      "starts_local": "2026-12-17T19:00",
+      "title": "NL After Dark Vol. 1 (Savannah)",
+      "starts_local": "2026-12-19T17:00",
       "fields": {
-        "note": "The host calls Dec 17 the season closer; no Dec 24/31 meets are confirmed."
+        "flyer_url": "https://tunr-gules.vercel.app/flyers/nl-after-dark-dec19.jpg"
       }
     },
     {
-      "title": "Wicked Wednesdays (Apex x Nameless)",
-      "starts_local": "2026-12-16T19:00",
+      "title": "Whitemarsh Island Cars & Coffee",
+      "starts_local": "2026-12-19T08:00",
       "fields": {
-        "note": "Location changed: Apex moved the Wednesday meet to a \"new Solar Slice\" (no address published) and now also meets Mondays at Solar Slice, 497 Cobb Pkwy SE, Marietta. Check @apex.atl before approving at the old Kennesaw spot."
+        "flyer_url": "https://tunr-gules.vercel.app/flyers/whitemarsh-cars-coffee-dec19.jpg"
+      }
+    },
+    {
+      "title": "Car Nuts And Donuts Cruise-In",
+      "starts_local": "2026-12-19T08:30",
+      "fields": {
+        "flag": "CONFLICT: listings disagree on the start (8:00 vs 8:30 AM)."
+      }
+    },
+    {
+      "title": "Barrow County Cruisers – Martin Strong Benefit",
+      "starts_local": "2026-12-19T11:00",
+      "fields": {
+        "flag": "CONFLICT: end time (2 vs 3 PM) and venue differ between listings."
+      }
+    },
+    {
+      "title": "Smoke & Mirrors Truck & Car Show",
+      "starts_local": "2026-12-19T09:00",
+      "fields": {
+        "confirmed": true,
+        "ends_local": "2026-12-19T13:00",
+        "location": "Sweet Auburn BBQ, 1828 Jonesboro Rd, McDonough, GA 30253",
+        "note": "Organizer confirmed 9 AM–1 PM at 1828 Jonesboro Rd (the 1840 address is wrong). Toys for Tots. @smokeandmirrorscars, https://www.smokeandmirrorscars.com/"
+      }
+    },
+    {
+      "title": "Fundraiser Car Show at Banks County Elementary",
+      "starts_local": "2026-12-19T12:00",
+      "fields": {
+        "confirmed": true,
+        "ends_local": "2026-12-19T15:00",
+        "location": "Banks County Elementary School, 180 Highway 51 S, Homer, GA 30547",
+        "note": "Address and end time confirmed in Muse's Dec 18 metro sweep."
+      }
+    },
+    {
+      "title": "Peachtree City Cruise-In",
+      "starts_local": "2026-12-19T18:00",
+      "fields": {
+        "flag": "CONFLICT: another source puts it on Jan 17. Not the same as the GMP Performance Cars and Coffee that morning."
+      }
+    },
+    {
+      "title": "Carshow Brothers Cruise-In",
+      "starts_local": "2026-12-22T18:00",
+      "fields": {
+        "flag": "CONFLICT: listings disagree on the times."
+      }
+    },
+    {
+      "title": "Carshow Brothers Cruise-In",
+      "starts_local": "2026-12-29T18:00",
+      "fields": {
+        "flag": "CONFLICT: listings disagree on the times."
+      }
+    },
+    {
+      "title": "Tuesday Night Street Drags & Car Meet (Chip's Cars & Coffee)",
+      "starts_local": "2026-12-22T19:00",
+      "fields": {
+        "flag": "Muse: drag racing at a track, out of TUNR's scope."
+      }
+    },
+    {
+      "title": "Tuesday Night Street Drags & Car Meet (Chip's Cars & Coffee)",
+      "starts_local": "2026-12-29T19:00",
+      "fields": {
+        "flag": "Muse: drag racing at a track, out of TUNR's scope."
+      }
+    },
+    {
+      "title": "Cars & Coffee Atlanta",
+      "starts_local": "2026-12-27T08:00",
+      "fields": {
+        "location": "PERC Coffee East Lake, 2380 Hosea L Williams Dr NE, Atlanta, GA 30317",
+        "flag": "CONFLICT: end time given as 10, 11 AM or 12 PM. Organizer rule is 8 AM on the last Sunday."
+      }
+    },
+    {
+      "title": "Petrol & Pastries",
+      "starts_local": "2026-12-27T10:00",
+      "fields": {
+        "location": "147 Hodges St, Cornelia, GA",
+        "ends_local": "2026-12-27T14:00"
+      }
+    },
+    {
+      "title": "Benchwarmers x MMCC Cars and Karaoke",
+      "starts_local": "2026-12-18T19:00",
+      "fields": {
+        "ends_local": "2026-12-18T22:00",
+        "note": "Address candidate in Sautee: 5012 Helen Hwy."
       }
     },
     {
       "title": "Caffeine and Octane ATL",
       "starts_local": "2027-01-03T09:00",
       "fields": {
-        "note": "Probably the same event as \"Caffeine & Octane\" (Jan 3, 9–11:30 AM, Town Center at Cobb). Approve only one."
+        "note": "This edition features a Classic JDM display. Town Center at Cobb; https://www.kennesaw.com/caffeine-and-octane/",
+        "flyer_url": "https://tunr-gules.vercel.app/flyers/caffeine-octane-jdm-jan3.jpg"
       }
     }
   ]
