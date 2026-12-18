@@ -59,11 +59,12 @@ test("the intro can't be skipped: no SKIP button and no tap-to-skip", async () =
   assert.doesNotMatch(src, /onClick=\{finish\}|onClick=\{\(e\) => \(e\.stopPropagation\(\), finish\(\)\)\}/);
 });
 
-test("the intro and welcome screen don't tie TUNR to one state (room to grow past Georgia)", async () => {
+test("the intro and welcome screen credit Boosted Studios and don't tie TUNR to one state", async () => {
   const { readFileSync } = await import("node:fs");
   for (const f of ["DashIntro.jsx", "Welcome.jsx"]) {
     const src = readFileSync(new URL(`../src/components/${f}`, import.meta.url), "utf8");
-    assert.match(src, />YOUR CAR SCENE</, f);
+    assert.match(src, />BY BOOSTED STUDIOS</, f);
+    assert.doesNotMatch(src, /YOUR CAR SCENE/, f);
     assert.doesNotMatch(src, /GEORGIA'S CAR SCENE/i, f);
   }
 });
