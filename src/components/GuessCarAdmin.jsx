@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { webLink } from "../lib/safeUrl.js";
 import { loadCarPuzzles, addCarPuzzle, updateCarPuzzle, deleteCarPuzzle } from "../lib/guessCar.js";
 import { uploadVehiclePhoto } from "../lib/store.js";
 import { CAR_LIST, findCarPhoto } from "../lib/wikimediaCars.js";
@@ -151,8 +152,8 @@ export default function GuessCarAdmin({ user, onToast }) {
                 {r.make} {r.model}
               </div>
               <div style={{ ...muted, fontSize: 12 }}>
-                {r.source_url ? (
-                  <a href={r.source_url} target="_blank" rel="noreferrer" style={{ color: "var(--a-93c5fd)" }}>
+                {webLink(r.source_url) ? (
+                  <a href={webLink(r.source_url)} target="_blank" rel="noreferrer" style={{ color: "var(--a-93c5fd)" }}>
                     {r.credit || "Source"}
                   </a>
                 ) : (

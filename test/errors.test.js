@@ -109,8 +109,18 @@ test("a meet photo that isn't a TUNR upload says so (151)", () => {
   assert.match(friendlyWriteError({ message: "bad_photo_url" }, "Couldn't add that photo."), /uploaded from your phone/);
   assert.match(friendlyWriteError({ message: "car_photo_not_ours" }, "Couldn't save that car."), /one you uploaded to TUNR/);
   assert.match(friendlyWriteError({ message: "event_photo_not_ours" }, "Couldn't save that meet."), /uploaded to TUNR, not linked/);
+  assert.match(friendlyWriteError({ message: "event_not_found" }, "Couldn't save the flyer."), /meet no longer exists/);
 });
 
 test("a story photo that's been removed says it's gone, not 'Object not found'", () => {
   assert.equal(withReason("Couldn't load that story.", { message: "Object not found" }), "Couldn't load that story. (it isn't there any more)");
+});
+
+test("the report limit (178) says what happened", () => {
+  assert.match(friendlyWriteError({ message: "rate_limit_reports" }, FALLBACK), /a lot of reports/);
+});
+
+test("storage's size and file-type limits (178) are said in plain words", () => {
+  assert.equal(withReason("Upload failed.", { message: "The object exceeded the maximum allowed size" }), "Upload failed. (that file is too big)");
+  assert.equal(withReason("Upload failed.", { message: "mime type image/svg+xml is not supported" }), "Upload failed. (that type of file can't be uploaded. Use a photo)");
 });

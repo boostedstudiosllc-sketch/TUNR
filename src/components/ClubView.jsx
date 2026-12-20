@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { webLink } from "../lib/safeUrl.js";
 import {
   kindLabel,
   joinClub,
@@ -31,7 +32,7 @@ function socials(club) {
   return [
     club.instagram && ["📸", "Instagram", `https://instagram.com/${club.instagram}`],
     club.tiktok && ["🎵", "TikTok", `https://www.tiktok.com/@${club.tiktok}`],
-    club.website && ["🌐", "Website", club.website],
+    webLink(club.website) && ["🌐", "Website", webLink(club.website)],
   ].filter(Boolean);
 }
 

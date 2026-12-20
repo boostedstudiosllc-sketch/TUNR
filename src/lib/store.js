@@ -1083,6 +1083,14 @@ export async function cancelMeet(eventId, reason = "", undo = false) {
   kickPush();
 }
 
+// Admins: put a flyer picture on any meet, including imported ones nobody
+// owns (179). url: a TUNR upload (uploadEventPhoto) or null to clear it.
+export async function adminSetEventFlyer(eventId, url) {
+  if (!supabase) throw new Error("Not connected.");
+  const { error } = await supabase.rpc("admin_set_event_flyer", { p_event: eventId, p_url: url || null });
+  if (error) throw new Error(friendlyWriteError(error, "Couldn't save the flyer."));
+}
+
 export async function updateEvent(eventId, fields) {
   if (!supabase) throw new Error("Backend not configured");
   const payload = {};
@@ -1853,7 +1861,7 @@ export async function submitReport(eventId, reason, note, userId, suggested = ""
   });
   if (error) {
     if (error.code === "23505") throw new Error("You already reported this meet — thanks.");
-    throw new Error(withReason("Couldn't submit the report. Try again.", error));
+    throw new Error(friendlyWriteError(error, "Couldn't submit the report. Try again."));
   }
 }
 

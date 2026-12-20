@@ -3,6 +3,8 @@
 // This is the link that gets pasted into an Instagram DM, so the preview card
 // is doing as much work as the page. Same approach as /m/:slug: fetch the
 // built index.html, strip the generic tags, inject host-specific ones.
+import { requestOrigin } from "../_lib/seo.js";
+import { pageSource } from "../_lib/origin.js";
 
 const FALLBACK_HTML =
   '<!doctype html><html><head><meta charset="utf-8"><title>TUNR</title></head><body></body></html>';
@@ -16,9 +18,8 @@ function escapeHtml(value) {
 }
 
 export default async function handler(req, res) {
-  const proto = req.headers["x-forwarded-proto"] || "https";
-  const host = req.headers["x-forwarded-host"] || req.headers.host;
-  const pageUrl = `${proto}://${host}/hosts`;
+  const origin = requestOrigin(req);
+  const pageUrl = `${origin}/hosts`;
 
   const title = "Post your meets on TUNR";
   const description =
@@ -26,7 +27,7 @@ export default async function handler(req, res) {
 
   let indexHtml;
   try {
-    const selfRes = await fetch(`${proto}://${host}/index.html`);
+    const selfRes = await fetch(`${pageSource(origin)}/index.html`); // never a forged host (origin.js)
     indexHtml = selfRes.ok ? await selfRes.text() : FALLBACK_HTML;
   } catch {
     indexHtml = FALLBACK_HTML;
@@ -42,16 +43,16 @@ export default async function handler(req, res) {
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
     <meta property="og:url" content="${escapeHtml(pageUrl)}" />
-    <meta property="og:image" content="${escapeHtml(`${proto}://${host}/icon-512.png`)}" />
+    <meta property="og:image" content="${escapeHtml(`${origin}/icon-512.png`)}" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />
-    <meta name="twitter:image" content="${escapeHtml(`${proto}://${host}/icon-512.png`)}" />
+    <meta name="twitter:image" content="${escapeHtml(`${origin}/icon-512.png`)}" />
   `;
 
   const html = indexHtml
-    .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`)
-    .replace("</head>", `${metaTags}\n  </head>`);
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
+    .replace("</head>", () => `${metaTags}\n  </head>`);
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "public, max-age=300, s-maxage=300, stale-while-revalidate=600");

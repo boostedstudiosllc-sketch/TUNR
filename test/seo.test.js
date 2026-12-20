@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { citySlug, cityName, upcoming, eventJsonLd, meetBody, meetsPage, sitemapXml, injectPage, escapeHtml } from "../api/_lib/seo.js";
+import { citySlug, cityName, upcoming, eventJsonLd, meetBody, meetsPage, sitemapXml, injectPage, escapeHtml, requestOrigin } from "../api/_lib/seo.js";
 
 const origin = "https://tunr.test";
 const now = new Date("2026-11-24T17:00:00Z"); // Tue Nov 24, noon in Atlanta
@@ -113,4 +113,53 @@ test("meet pages and /meets say who makes TUNR, and don't claim to list every me
   const all = meetsPage([meet()], { origin, now, city: "alpharetta" });
   assert.ok(all.body.includes("TUNR by Boosted Studios"));
   assert.ok(!/All car meets in Georgia/.test(all.body + page));
+});
+
+test("a meet's words can't break out of the page (XSS)", () => {
+  const evil = meet({
+    title: `</script><script>alert(1)</script>"><img src=x onerror=alert(2)>`,
+    description: `</title><script>alert(3)</script>`,
+    host: `"><svg onload=alert(4)>`,
+    location: `1 Main St</p><iframe src="javascript:alert(5)">`,
+    vibe: "<b>JDM</b>",
+    cancel_reason: "<script>alert(6)</script>",
+    photo_url: `https://x.example/a.jpg" onerror="alert(7)`,
+  });
+  const index = `<html><head><title>TUNR</title><script>theme()</script></head><body><div id="root"></div></body></html>`;
+  const html = injectPage(index, { title: evil.title, description: evil.description, url: `${origin}/m/x`, image: evil.photo_url, jsonLd: eventJsonLd(evil, { origin, now }), body: meetBody(evil, { origin, now }) });
+  // Only the page's own script and the JSON-LD block are script tags.
+  assert.equal((html.match(/<script/gi) || []).length, 2, html);
+  for (const tag of ["<img", "<svg", "<iframe", "<b>", "<script>alert"]) assert.ok(!html.includes(tag), `no raw ${tag}`);
+  // Quoted attribute values can hold the (escaped) words; outside them, no tag gets an onerror= or similar.
+  assert.ok(!/<[^>]*\son\w+=/i.test(html.replace(/"[^"]*"/g, '""')), "no event-handler attribute made it into a tag");
+  assert.ok(!html.includes('" onerror="'), "the picture link can't add attributes");
+});
+
+test("$ patterns in a meet's title or description are written as they are", () => {
+  const index = `<html><head><title>TUNR</title><script>theme()</script></head><body><div id="root"></div></body></html>`;
+  for (const s of ["Win $' cash", "Cars $` coffee", "Meet $& greet", "$1 tacos $$"]) {
+    const html = injectPage(index, { title: s, description: s, url: `${origin}/m/x`, jsonLd: [{ name: s }], body: "<main>x</main>" });
+    assert.equal((html.match(/<head>/g) || []).length, 1, `${s}: the page isn't copied into itself`);
+    assert.equal((html.match(/<\/head>/g) || []).length, 1, `${s}: one </head>`);
+    assert.equal((html.match(/theme\(\)/g) || []).length, 1, `${s}: the page's own script appears once`);
+    assert.ok(html.includes(`<title>${escapeHtml(s)}</title>`), `${s}: title kept as typed`);
+  }
+});
+
+test("only web pictures go in share previews", () => {
+  const index = `<html><head><title>TUNR</title></head><body><div id="root"></div></body></html>`;
+  for (const image of ["javascript:alert(1)", "data:image/svg+xml,<svg onload=alert(1)>"]) {
+    assert.ok(!injectPage(index, { title: "t", description: "d", url: origin, image }).includes("og:image"), image);
+  }
+  assert.ok(injectPage(index, { title: "t", description: "d", url: origin, image: "https://x.supabase.co/a.jpg" }).includes('og:image" content="https://x.supabase.co/a.jpg"'));
+});
+
+test("the page's own address comes from a well-formed host only", () => {
+  const req = (host, proto = "https") => ({ headers: { host, "x-forwarded-proto": proto } });
+  assert.equal(requestOrigin(req("tunr-gules.vercel.app")), "https://tunr-gules.vercel.app");
+  assert.equal(requestOrigin(req("localhost:5173", "http")), "http://localhost:5173");
+  assert.equal(requestOrigin(req(`evil.example"><script>alert(1)</script>`)), "https://tunr-gules.vercel.app");
+  assert.equal(requestOrigin(req("evil.example/path")), "https://tunr-gules.vercel.app");
+  assert.equal(requestOrigin(req("tunr.test", "javascript")), "https://tunr.test");
+  assert.equal(requestOrigin({ headers: { "x-forwarded-host": "tunr.test, other.example", host: "x" } }), "https://tunr-gules.vercel.app");
 });

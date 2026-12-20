@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import LocalShops from "./LocalShops.jsx";
+import { webLink } from "../lib/safeUrl.js";
 import { loadPerks, recordRedemption, loadProfile, track } from "../lib/store.js";
 import { loadMyPoints, hasPendingCard, takePendingCard } from "../lib/points.js";
 import { RewardsSheet } from "./Rewards.jsx";
@@ -473,9 +474,9 @@ export function PerkCard({ perk, revealed, onReveal, user, onNeedAccount, onRequ
         )}
       </div>
 
-      {!locked && revealed && perk.redemption_type === "link" && perk.url && (
+      {!locked && revealed && perk.redemption_type === "link" && webLink(perk.url) && (
         <a
-          href={perk.url}
+          href={webLink(perk.url)}
           target="_blank"
           rel="noreferrer"
           style={{ ...unlockButton, display: "block", textAlign: "center", textDecoration: "none", marginTop: 8 }}

@@ -9,6 +9,7 @@ test("the daily job runs recaps, the weekly digest and ticket refunds, and keeps
     paths.push(path);
     if (path.endsWith("/rpc/send_weekly_digests")) return new Response(JSON.stringify({ message: "boom" }), { status: 500 });
     if (path.endsWith("/rpc/tickets_to_refund")) return new Response("[]", { status: 200 });
+    if (path.endsWith("/rpc/recovery_take")) return new Response("true", { status: 200 }); // the open-run limiter (no CRON_SECRET here)
     return new Response(path.includes("/rpc/") ? "0" : "[]", { status: 200 });
   };
   const env = { VITE_SUPABASE_URL: "https://p.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "service", VAPID_PUBLIC_KEY: "x", VAPID_PRIVATE_KEY: "y" };

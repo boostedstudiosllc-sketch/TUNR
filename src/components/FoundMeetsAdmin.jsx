@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { webLink } from "../lib/safeUrl.js";
 import { loadFoundMeets, addFoundMeet, dismissFoundMeet, whenLabel, flagText } from "../lib/foundMeets.js";
 import { muted, label, field, bigButton, quietButton } from "./Sheet.jsx";
 
@@ -105,9 +106,11 @@ export default function FoundMeetsAdmin({ onToast, onOpenLink }) {
         </div>
       )}
       {f.details && <div style={{ ...muted, fontSize: 12.5 }}>{f.details}</div>}
-      <a href={f.source_url} target="_blank" rel="noreferrer noopener" style={{ ...muted, color: "var(--a-3cabfd)", fontWeight: 700, wordBreak: "break-all" }}>
-        Source: {f.source_name || new URL(f.source_url).hostname} ↗
-      </a>
+      {webLink(f.source_url) && (
+        <a href={webLink(f.source_url)} target="_blank" rel="noreferrer noopener" style={{ ...muted, color: "var(--a-3cabfd)", fontWeight: 700, wordBreak: "break-all" }}>
+          Source: {f.source_name || new URL(webLink(f.source_url)).hostname} ↗
+        </a>
+      )}
       {f.status === "duplicate" && f.event_id && (
         <button onClick={() => onOpenLink?.(`meet:${f.event_id}`)} style={{ display: "block", background: "none", border: "none", padding: "4px 0", color: "var(--a-facc15)", fontWeight: 800, fontSize: 13, cursor: "pointer" }}>
           Maybe already on TUNR: see that meet ›

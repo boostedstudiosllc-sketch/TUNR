@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { webLink } from "../lib/safeUrl.js";
 import {
   loadInstagramStatus,
   loadInstagramPosts,
@@ -199,8 +200,8 @@ export default function InstagramImportAdmin({ onToast, onOpenLink }) {
             </div>
             {p.reason && <div style={{ ...muted, fontSize: 12.5, marginTop: 2 }}>{p.reason}</div>}
             <div style={{ display: "flex", gap: 12, marginTop: 4, fontSize: 12.5, fontWeight: 800 }}>
-              {p.permalink && (
-                <a href={p.permalink} target="_blank" rel="noopener noreferrer" style={{ color: "var(--a-3cabfd)", textDecoration: "none" }}>
+              {webLink(p.permalink) && (
+                <a href={webLink(p.permalink)} target="_blank" rel="noopener noreferrer" style={{ color: "var(--a-3cabfd)", textDecoration: "none" }}>
                   Instagram post ↗
                 </a>
               )}

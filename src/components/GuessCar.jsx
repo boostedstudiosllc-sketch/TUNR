@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { webLink } from "../lib/safeUrl.js";
 import { loadTodaysCar, guessCar, loadPracticeCar, loadMyGuesses } from "../lib/guessCar.js";
 import { muted, bigButton, quietButton } from "./Sheet.jsx";
 import FriendRoom from "./FriendRoom.jsx";
@@ -364,8 +365,8 @@ function Credit({ text, url }) {
   return (
     <div style={{ ...muted, fontSize: 12 }}>
       📸{" "}
-      {url ? (
-        <a href={url} target="_blank" rel="noreferrer" style={{ color: "#93C5FD" }}>
+      {webLink(url) ? (
+        <a href={webLink(url)} target="_blank" rel="noreferrer" style={{ color: "#93C5FD" }}>
           {text}
         </a>
       ) : (

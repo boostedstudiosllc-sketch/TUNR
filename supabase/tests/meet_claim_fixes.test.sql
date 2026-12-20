@@ -110,7 +110,15 @@ insert into public.events (id, title, host, start_at, location) values
 insert into public.verified_hosts (host, user_id, instagram_handle) values ('jsowner', tests.id('jsowner'), 'js_crew');
 select tests.login(tests.id('jsowner'));
 select tests.eq((public.start_meet_claim('00000000-0000-0000-0000-0000000c1b10'))->>'status', 'claimed', 'setup: claimed by its verified Instagram');
+-- 176: the owner can't write a script link at all any more.
+select tests.fails($$ update public.events set source_url = 'javascript:alert(document.cookie)' where id = '00000000-0000-0000-0000-0000000c1b10' $$,
+  'events_source_url_web_link', 'a claimed meet''s owner can''t write a javascript: link');
+-- A row from before 176 (the check dropped inside this rolled-back test) is
+-- still kept out of the admin list (154).
+select tests.logout();
+alter table public.events drop constraint events_source_url_web_link;
 update public.events set source_url = 'javascript:alert(document.cookie)' where id = '00000000-0000-0000-0000-0000000c1b10';
+alter table public.events add constraint events_source_url_web_link check (source_url is null or public.web_link_ok(source_url)) not valid;
 select tests.login(tests.id('boss'));
 create temp table appr as select public.admin_meet_claims('approved') as j;
 grant select on appr to authenticated;

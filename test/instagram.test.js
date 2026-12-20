@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pickImage, judgeFlyer, eventRow, foundMeetItem, queuedStatus, IG_FLAG, createInstagramImport, tokenKind, cleanUsername } from "../api/_lib/instagram.js";
+import { pickImage, judgeFlyer, eventRow, foundMeetItem, queuedStatus, IG_FLAG, createInstagramImport, tokenKind, cleanUsername, mediaIdOk } from "../api/_lib/instagram.js";
 import { checkFoundMeets } from "../scripts/check-found-meets.mjs";
 
 const NOW = new Date("2026-10-26T16:00:00Z"); // Monday, noon in Atlanta
@@ -140,6 +140,19 @@ test("already-seen posts are left alone; a duplicate isn't listed twice", async 
   assert.equal(w.calls.some((c) => c.path === "/rest/v1/events"), false);
   const rec = w.calls.find((c) => (c.path || "").startsWith("/rest/v1/instagram_posts?on_conflict")).body;
   assert.deepEqual([rec.media_id, rec.status, rec.event_id], ["m3", "duplicate", "existing"]);
+});
+
+test("a post id that isn't Instagram's shape never reaches a database filter", async () => {
+  assert.equal(mediaIdOk("17895695668004550"), true);
+  assert.equal(mediaIdOk("m1"), true);
+  for (const bad of ['1")&select=*', "1,2", "a.b", "../x", "", null, 7, "x".repeat(65)]) assert.equal(mediaIdOk(bad), false, String(bad));
+  const evil = { ...post("m1", 3), id: 'x")&or=(status.eq.imported' };
+  const w = world({ posts: [evil, post("m3", 2)], ai: [aiMeet], dup: "existing" });
+  const out = await createInstagramImport({ service: w.service, env, fetchImpl: w.fetchImpl, now: () => NOW }).run();
+  assert.equal(out.checked, 1);
+  const lookup = w.calls.find((c) => (c.path || "").startsWith("/rest/v1/instagram_posts?select")).path;
+  assert.equal(lookup, '/rest/v1/instagram_posts?select=media_id,status,attempts&media_id=in.("m3")');
+  assert.equal(w.calls.some((c) => (c.body?.media_id || "").includes('"')), false);
 });
 
 test("a new token in Vercel takes over, and a week-old token is renewed", async () => {

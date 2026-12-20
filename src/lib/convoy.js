@@ -16,6 +16,7 @@ const ERRORS = {
   not_in_linkup: "This convoy is for the people in the linkup. Join the linkup first.",
   linkup_over: "That linkup has ended or was cancelled.",
   rate_limit: "That's a lot of convoys today. Try again tomorrow.",
+  too_many_tries: "Too many wrong convoy codes. Wait an hour, then try again.",
   not_in_convoy: "You're not in this convoy any more.",
   bad_position: "Your phone sent a location that doesn't look right.",
   self: "That's you.",

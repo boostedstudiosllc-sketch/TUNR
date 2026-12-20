@@ -40,6 +40,10 @@ const FIELDS = "id,caption,media_type,media_url,thumbnail_url,permalink,timestam
 const OTHER_FIELDS = "id,caption,media_type,media_url,permalink,timestamp,children{media_type,media_url}";
 
 // Facebook-login tokens start "EA"; Instagram-login ones "IG".
+// An Instagram media id: letters, digits, _ and - only (they're numbers in
+// practice). Anything else is never put into a database filter or a path.
+export const mediaIdOk = (id) => typeof id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(id);
+
 export const tokenKind = (token) => (/^EA/.test(String(token || "")) ? "facebook" : "instagram");
 
 export { cleanUsername };
@@ -401,7 +405,11 @@ export function createInstagramImport({ service, env = process.env, fetchImpl = 
       }
       const me = { username: own.username };
 
-      const recent = all.filter((m) => m.timestamp && started.getTime() - new Date(m.timestamp).getTime() <= LOOKBACK_MS);
+      // Only ids that look like Instagram's (letters, digits, _ and -): they go
+      // into a database filter and a storage path, so nothing else gets in.
+      const recent = all.filter(
+        (m) => mediaIdOk(m.id) && m.timestamp && started.getTime() - new Date(m.timestamp).getTime() <= LOOKBACK_MS
+      );
       result.checked = recent.length;
 
       const ids = recent.map((m) => m.id);

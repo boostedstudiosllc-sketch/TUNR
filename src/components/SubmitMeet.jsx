@@ -1,6 +1,7 @@
 import { MeetStylePicker } from "./MeetStyle.jsx";
 import { useState } from "react";
 import { VIBES } from "../data/events.js";
+import { webLink } from "../lib/safeUrl.js";
 import { compressImage } from "../lib/image.js";
 import { uploadEventPhoto, readFlyer, track } from "../lib/store.js";
 import { flyerToDraft } from "../lib/flyer.js";
@@ -125,8 +126,13 @@ export default function SubmitMeet({ onClose, onSubmit, user }) {
     </div>
   );
 
+  // The Instagram link shows as a link on the meet page, so it has to be a web
+  // link ("instagram.com/p/…" gets https:// added); anything else stops here.
+  const igLink = webLink(draft.igLink);
+  const igLinkBad = Boolean(draft.igLink.trim()) && !igLink;
+
   const canContinue =
-    (step === 1 ? draft.title.trim().length >= 3 && draft.location.trim().length >= 3 : true) &&
+    (step === 1 ? draft.title.trim().length >= 3 && draft.location.trim().length >= 3 : !igLinkBad) &&
     !checking;
 
   const placeKey = `${draft.location.trim()}|${draft.city.trim()}`;
@@ -162,7 +168,7 @@ export default function SubmitMeet({ onClose, onSubmit, user }) {
       showcaseNote: draft.showcaseNote,
       start,
       description: draft.description.trim(),
-      igLink: draft.igLink.trim() || null,
+      igLink: igLink || null,
       flyerUrl: flyerUrl || null,
       flyerHash: flyerUrl ? flyerFingerprint : null,
       ...(geo && geo.checked === placeKey && (geo.status === "found" || geo.status === "area")
@@ -520,7 +526,13 @@ export default function SubmitMeet({ onClose, onSubmit, user }) {
                 placeholder="https://www.instagram.com/p/..."
                 value={draft.igLink}
                 onChange={set("igLink")}
+                aria-invalid={igLinkBad}
               />
+              {igLinkBad && (
+                <div role="alert" style={{ fontSize: 12, color: "var(--a-f87171)", marginTop: 6, fontFamily: "'Barlow', sans-serif" }}>
+                  That isn't a web link, so it can't go on the meet. Paste the post's link, starting with https://
+                </div>
+              )}
               <div
                 style={{
                   fontSize: 11,

@@ -1,3 +1,4 @@
+import { webLink } from "../lib/safeUrl.js";
 import { activeTheme } from "../lib/theme.js";
 import { useEffect, useState } from "react";
 import { VIBES } from "../data/events.js";
@@ -15,6 +16,7 @@ import CheckIn from "./CheckIn.jsx";
 import { ShowcaseBanner } from "./MeetStyle.jsx";
 import IssueFlag from "./IssueFlag.jsx";
 import { track, loadGoingHistory } from "../lib/store.js";
+import AdminFlyerButton from "./AdminFlyerButton.jsx";
 import GoingTicker from "./GoingTicker.jsx";
 import usePop from "./usePop.js";
 import MeetWeather from "./MeetWeather.jsx";
@@ -107,6 +109,7 @@ export default function MeetDetail({
   const hasCoords = event.lat != null && event.lng != null;
   const directions = directionsUrl(event);
   const waze = wazeUrl(event);
+  const sourceLink = webLink(event.sourceUrl); // a host-typed link: web links only
 
   return (
     <div
@@ -542,6 +545,7 @@ export default function MeetDetail({
             </button>
           )}
           {canEdit && (event.cancelledAt || !isPast(event, new Date())) && <CancelMeetButton event={event} onChanged={onJoined} onToast={onToast} />}
+          {user && !canEdit && <AdminFlyerButton event={event} user={user} onChanged={onJoined} onToast={onToast} />}
           {promoting && <PromoteSheet event={event} onClose={() => setPromoting(false)} />}
           {sharing && <ShareSheet kind="meet" title="Share meet" data={{ ...event, when: `${displayDate(event)} · ${displayTime(event)}`, goingCount: event.going }} onClose={() => setSharing(false)} onToast={onToast} />}
           <LotAlerts event={event} isHost={canEdit} live={lotLive} onToast={onToast} part="panel" />
@@ -579,9 +583,9 @@ export default function MeetDetail({
               }}
             >
               <div style={{ fontSize: 11, color: "var(--n-555555)" }}>via {event.source}</div>
-              {event.sourceUrl && (
+              {sourceLink && (
                 <a
-                  href={event.sourceUrl}
+                  href={sourceLink}
                   target="_blank"
                   rel="noreferrer"
                   onClick={(e) => e.stopPropagation()}

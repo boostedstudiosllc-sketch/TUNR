@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { webLink } from "../lib/safeUrl.js";
 import { loadBoostedBusinesses, saveBoostedBusiness } from "../lib/boosted.js";
 import { openInvites } from "../lib/invites.js";
 import DetailingRequest from "./DetailingRequest.jsx";
@@ -70,8 +71,8 @@ export default function BoostedPage({ onOpenPerks, user, onToast, onNeedAccount 
             {b.contact_form && (
               <button onClick={() => setRequesting(true)} style={{ ...chip, ...chipHot }}>🧽 Request a detail</button>
             )}
-            {b.booking_url && <a href={b.booking_url} target="_blank" rel="noreferrer" style={{ ...chip, ...chipHot }}>📅 Book</a>}
-            {b.website && <a href={b.website} target="_blank" rel="noreferrer" style={chip}>🌐 Website</a>}
+            {webLink(b.booking_url) && <a href={webLink(b.booking_url)} target="_blank" rel="noreferrer" style={{ ...chip, ...chipHot }}>📅 Book</a>}
+            {webLink(b.website) && <a href={webLink(b.website)} target="_blank" rel="noreferrer" style={chip}>🌐 Website</a>}
             {(b.instagram || []).map((h) => (
               <a key={h} href={`https://instagram.com/${h}`} target="_blank" rel="noreferrer" style={chip}>
                 📷 @{h}

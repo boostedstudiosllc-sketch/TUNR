@@ -4,6 +4,7 @@
 // meet pages (/m/<slug>), "Car meets in Georgia" (/meets, /meets/<city>) and
 // the sitemap. Pure functions: unit-tested in test/seo.test.js.
 import { isoInTz, nextOccurrence, isPast, DEFAULT_TZ } from "../../src/lib/dates.js";
+import { pageSource } from "./origin.js";
 
 export const SITE_NAME = "TUNR";
 
@@ -163,7 +164,11 @@ export function sitemapXml(rows, { origin, now = new Date() } = {}) {
 
 // Puts a page's title, description, links, data and readable text into the
 // built index.html (the app still opens normally on top of it).
+// Every value is escaped for where it goes; the swaps use functions, not
+// replacement strings, so "$'" or "$`" in a meet's title is written as typed
+// instead of copying parts of the page into itself.
 export function injectPage(indexHtml, { title, description, url, image = null, jsonLd = [], body = "", noindex = false }) {
+  if (image && !/^https?:\/\/[^\s<>"]+$/i.test(String(image))) image = null; // share previews only take web pictures
   const meta = `
     <meta name="description" content="${escapeHtml(description)}" />
     <link rel="canonical" href="${escapeHtml(url)}" />
@@ -185,8 +190,8 @@ export function injectPage(indexHtml, { title, description, url, image = null, j
     .replace(/<meta\s+name="twitter:[^"]*"[^>]*>\s*/g, "")
     .replace(/<meta\s+name="description"[^>]*>\s*/g, "")
     .replace(/<link\s+rel="canonical"[^>]*>\s*/g, "")
-    .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`)
-    .replace("</head>", `${meta}\n  </head>`);
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
+    .replace("</head>", () => `${meta}\n  </head>`);
   if (body) {
     html = /<!--seo-->[\s\S]*?<!--\/seo-->/.test(html)
       ? html.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, () => `<!--seo-->${body}<!--/seo-->`)
@@ -195,13 +200,22 @@ export function injectPage(indexHtml, { title, description, url, image = null, j
   return html;
 }
 
+// This deployment's address, from the request. The host goes into links on
+// the page and is fetched from, so only a plain host name (and port) is used;
+// anything else falls back to TUNR's own address.
+export const HOME_ORIGIN = "https://tunr-gules.vercel.app";
+export function requestOrigin(req) {
+  const h = req?.headers || {};
+  const proto = h["x-forwarded-proto"] === "http" ? "http" : "https";
+  const host = String(h["x-forwarded-host"] || h.host || "");
+  return /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{1,5})?$/i.test(host) ? `${proto}://${host.toLowerCase()}` : HOME_ORIGIN;
+}
+
 // The built index.html, from this same deployment.
 export async function loadIndexHtml(req) {
-  const proto = req.headers["x-forwarded-proto"] || "https";
-  const host = req.headers["x-forwarded-host"] || req.headers.host;
-  const origin = `${proto}://${host}`;
+  const origin = requestOrigin(req);
   try {
-    const r = await fetch(`${origin}/index.html`);
+    const r = await fetch(`${pageSource(origin)}/index.html`); // never a forged host (origin.js)
     if (r.ok) return { origin, html: await r.text() };
   } catch {
     // fall through to a bare page

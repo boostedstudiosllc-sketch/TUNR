@@ -8,9 +8,11 @@
 //
 // Safe to run twice: each reminder is one per person, per meet, per day, so a
 // second run queues nothing new. If CRON_SECRET is set in Vercel, only Vercel
-// Cron (which sends it) can start a run.
+// Cron (which sends it) can start a run; without it, 4 runs an hour at most
+// (cron_too_soon, api/_lib/cron.js).
 
 import { createPushService } from "../_lib/push.js";
+import { cronGate, serviceTake } from "../_lib/cron.js";
 import { isoInTz, isToday, displayTime, todayKey, DEFAULT_TZ } from "../../src/lib/dates.js";
 import { fetchHourly, meetWindow, summarizeForecast } from "../../src/lib/weather.js";
 
@@ -113,10 +115,17 @@ export async function queueMeetReminders(service, now = new Date(), fetchImpl = 
 
 export function createHandler({ env = process.env, fetchImpl = fetch, webpushImpl, now = () => new Date() } = {}) {
   return async function handler(req, res) {
-    if (env.CRON_SECRET && req.headers.authorization !== `Bearer ${env.CRON_SECRET}`) {
-      return res.status(401).json({ error: "bad_cron_secret" });
-    }
     const service = createPushService({ env, fetchImpl, ...(webpushImpl ? { webpushImpl } : {}) });
+    // Only Vercel Cron (CRON_SECRET), or without it a few runs an hour (api/_lib/cron.js).
+    if (env.CRON_SECRET || !service.config.error) {
+      let gate;
+      try {
+        gate = await cronGate(req, env, serviceTake(service), "reminders");
+      } catch (e) {
+        return res.status(502).json({ error: "cron_check_failed", detail: String(e?.message || e).slice(0, 200) });
+      }
+      if (!gate.ok) return res.status(gate.status).json({ error: gate.error });
+    }
     if (service.config.error) {
       return res.status(503).json({ error: service.config.error, detail: service.config.detail });
     }

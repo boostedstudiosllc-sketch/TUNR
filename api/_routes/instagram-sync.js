@@ -13,6 +13,7 @@
 
 import { createPushService } from "../_lib/push.js";
 import { createInstagramImport } from "../_lib/instagram.js";
+import { sameSecret } from "../_lib/cron.js";
 
 const MIN_GAP_MS = 5 * 60 * 1000;
 
@@ -28,7 +29,7 @@ export function createHandler({ env = process.env, fetchImpl = fetch, now = () =
     }
 
     const bearer = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-    const fromSchedule = Boolean(env.CRON_SECRET) && bearer === env.CRON_SECRET;
+    const fromSchedule = sameSecret(bearer, env.CRON_SECRET); // constant-time (api/_lib/cron.js)
     let admin = false;
     if (bearer && !fromSchedule) {
       const who = await fetchImpl(`${service.config.url}/auth/v1/user`, {

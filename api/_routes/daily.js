@@ -7,9 +7,11 @@
 //   4. meet awards: tell the winners of any vote that closed (127)
 //   5. Boost Day (132): Sunday picks next week's day; the morning alert
 // then delivers any alerts that queued. If CRON_SECRET is set in Vercel,
-// only Vercel Cron can start it.
+// only Vercel Cron can start it; without it, anyone, but 4 runs an hour at
+// most (cron_too_soon, api/_lib/cron.js).
 
 import { createPushService } from "../_lib/push.js";
+import { cronGate, serviceTake } from "../_lib/cron.js";
 import { refundCancelledTickets } from "./tickets.js";
 import { createAccounts } from "../_lib/accounts.js";
 import { queueMeetReminders } from "./reminders.js";
@@ -42,10 +44,17 @@ export async function queueStreakReminders(service, now = new Date()) {
 
 export function createHandler({ env = process.env, fetchImpl = fetch, webpushImpl, now = () => new Date() } = {}) {
   return async function handler(req, res) {
-    if (env.CRON_SECRET && req.headers.authorization !== `Bearer ${env.CRON_SECRET}`) {
-      return res.status(401).json({ error: "bad_cron_secret" });
-    }
     const service = createPushService({ env, fetchImpl, ...(webpushImpl ? { webpushImpl } : {}) });
+    // Only Vercel Cron (CRON_SECRET), or without it a few runs an hour (api/_lib/cron.js).
+    if (env.CRON_SECRET || !service.config.error) {
+      let gate;
+      try {
+        gate = await cronGate(req, env, serviceTake(service), "daily");
+      } catch (e) {
+        return res.status(502).json({ error: "cron_check_failed", detail: String(e?.message || e).slice(0, 200) });
+      }
+      if (!gate.ok) return res.status(gate.status).json({ error: gate.error });
+    }
     if (service.config.error) {
       return res.status(503).json({ error: service.config.error, detail: service.config.detail });
     }

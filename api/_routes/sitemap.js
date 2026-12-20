@@ -1,10 +1,9 @@
 // /sitemap.xml: the home page, /meets, a page per city and every upcoming
 // public meet, so search engines and AI crawlers find them (api/_lib/seo.js).
-import { fetchPublicMeets, sitemapXml } from "../_lib/seo.js";
+import { fetchPublicMeets, sitemapXml, requestOrigin } from "../_lib/seo.js";
 
 export default async function handler(req, res) {
-  const proto = req.headers["x-forwarded-proto"] || "https";
-  const origin = `${proto}://${req.headers["x-forwarded-host"] || req.headers.host}`;
+  const origin = requestOrigin(req);
   let rows = [];
   try {
     rows = await fetchPublicMeets(process.env);
