@@ -3,7 +3,7 @@
 // strong wind, real heat or cold). Used by the meet page and by the
 // meet-day reminders (api/_routes/reminders.js), so nothing here touches Supabase.
 
-import { nextOccurrenceKey } from "./dates.js";
+import { nextOccurrenceKey, todayKey, DEFAULT_TZ } from "./dates.js";
 
 const API = "https://api.open-meteo.com/v1/forecast";
 export const FORECAST_DAYS = 16;
@@ -73,9 +73,11 @@ function addHours(local, n) {
   return d.toISOString().slice(0, 16);
 }
 
-// Is the meet close enough for a forecast? (local "YYYY-MM-DD…" vs today)
-export function inForecastRange(startLocal, now = new Date()) {
-  const days = (new Date(`${startLocal.slice(0, 10)}T12:00:00Z`) - new Date(`${now.toISOString().slice(0, 10)}T12:00:00Z`)) / 864e5;
+// Is the meet close enough for a forecast? (local "YYYY-MM-DD…" vs today at
+// the venue: in the evening UTC is already tomorrow, and tonight's meet would
+// lose its forecast)
+export function inForecastRange(startLocal, now = new Date(), tz = DEFAULT_TZ) {
+  const days = Math.round((new Date(`${startLocal.slice(0, 10)}T12:00:00Z`) - new Date(`${todayKey(now, tz || DEFAULT_TZ)}T12:00:00Z`)) / 864e5);
   return days >= 0 && days < FORECAST_DAYS - 1;
 }
 
@@ -101,7 +103,7 @@ export async function fetchHourly(lat, lng, timezone = "America/New_York", fetch
 // The meet page: cached per spot for 30 minutes.
 const cache = new Map();
 export async function loadMeetWeather({ lat, lng, timezone }, { start, end } = {}) {
-  if (lat == null || lng == null || !start || !inForecastRange(start)) return null;
+  if (lat == null || lng == null || !start || !inForecastRange(start, new Date(), timezone)) return null;
   const key = `${lat.toFixed(2)},${lng.toFixed(2)},${timezone}`;
   const hit = cache.get(key);
   if (!hit || Date.now() - hit.at > 30 * 60e3) {

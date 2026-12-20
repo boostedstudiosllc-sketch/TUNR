@@ -124,8 +124,10 @@ export function normalizeFlyer(raw, now = new Date()) {
   let date = null;
   const md = typeof r.date === "string" && /^\d{4}-(\d{2})-(\d{2})$/.exec(r.date);
   if (md) {
-    // Except a January meet read in December, which is next January.
-    const year = now.getUTCFullYear() + (now.getUTCMonth() === 11 && md[1] === "01" ? 1 : 0);
+    // Except a January meet read in December, which is next January. Atlanta's
+    // year and month, not UTC's (late on New Year's Eve UTC is already next year).
+    const [atlYear, atlMonth] = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(now).split("-").map(Number);
+    const year = atlYear + (atlMonth === 12 && md[1] === "01" ? 1 : 0);
     const key = `${year}-${md[1]}-${md[2]}`;
     const d = new Date(`${key}T12:00:00Z`);
     if (!Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === key) date = key;

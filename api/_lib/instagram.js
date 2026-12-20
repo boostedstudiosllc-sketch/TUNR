@@ -122,7 +122,13 @@ export function queuedStatus(r) {
 export function eventRow(flyer, place, post) {
   const start = parseLocal(`${flyer.date}T${flyer.startTime}`, DEFAULT_TZ);
   let end = flyer.endTime ? parseLocal(`${flyer.date}T${flyer.endTime}`, DEFAULT_TZ) : null;
-  if (end && end <= start) end = new Date(end.getTime() + 864e5); // runs past midnight
+  if (end && end <= start) {
+    // Runs past midnight: the end time on the next day (not 24 hours on, which
+    // is an hour off the night the clocks change).
+    const next = new Date(`${flyer.date}T12:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 1);
+    end = parseLocal(`${next.toISOString().slice(0, 10)}T${flyer.endTime}`, DEFAULT_TZ);
+  }
   const account = post.account || "tunr.app";
   const host = String(flyer.hosts[0] || "").replace(/^@+/, "").trim().slice(0, 40) || account;
   return {

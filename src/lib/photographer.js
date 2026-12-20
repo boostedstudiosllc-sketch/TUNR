@@ -1,3 +1,5 @@
+import { webLink } from "./safeUrl.js";
+
 // A photographer's page: an Instagram @handle or a link to their site.
 // Returns { href, label } to show, or null when there's nothing safe to link.
 export function photoPageLink(value) {
@@ -16,6 +18,9 @@ export function photoPageLink(value) {
     return null;
   }
   if (!/^https?:$/.test(url.protocol) || !url.hostname.includes(".")) return null;
+  // The same rule as every other outside link (safeUrl.js): a host with a
+  // quote or bracket in it ('"evil.example') isn't a web link.
+  if (webLink(url.href) !== url.href) return null;
   const label = (url.hostname.replace(/^www\./, "") + url.pathname.replace(/\/$/, "")).slice(0, 60);
   return { href: url.href, label };
 }

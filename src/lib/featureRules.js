@@ -101,7 +101,7 @@ export function isOnFor(row, viewer) {
 // Saved rows → { key: true/false } for every feature, for this viewer (unsaved = on).
 export function flagsFrom(rows, viewer = null) {
   const out = Object.fromEntries(FEATURE_KEYS.map((k) => [k, true]));
-  for (const r of rows || []) if (r && r.id in out) out[r.id] = isOnFor(r, viewer);
+  for (const r of rows || []) if (r && Object.hasOwn(out, r.id)) out[r.id] = isOnFor(r, viewer); // not `in`: "constructor" is on every object
   return out;
 }
 
@@ -111,7 +111,7 @@ export const saveFailMessage = (count) => (count > 1 ? "Couldn't change who sees
 // { key: stage } for the admin screen.
 export function stagesFrom(rows) {
   const out = Object.fromEntries(FEATURE_KEYS.map((k) => [k, "everyone"]));
-  for (const r of rows || []) if (r && r.id in out) out[r.id] = stageOf(r);
+  for (const r of rows || []) if (r && Object.hasOwn(out, r.id)) out[r.id] = stageOf(r);
   return out;
 }
 

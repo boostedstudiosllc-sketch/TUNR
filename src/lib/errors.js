@@ -143,19 +143,25 @@ export function errorReason(error, context = "") {
   if (!raw) return "";
   // Already one of our sentences, "Couldn't … (reason)": just its reason.
   const ours = raw.match(/^(?:Couldn't|Can't)[^(]*\((.+)\)\.?$/);
-  if (ours) return ours[1];
-  let plain = null;
-  for (const [pattern, words] of PLAIN) {
-    if (pattern.test(raw)) {
-      plain = words;
-      break;
-    }
-  }
-  // A database code from our own rules ("meet_cancelled"): in words.
+  if (ours && !TECHNICAL.test(ours[1])) return ours[1];
+  // One built by hand around a raw reason: translate that reason.
+  if (ours) raw = ours[1];
+  const plainFor = (text) => PLAIN.find(([pattern]) => pattern.test(text))?.[1] || null;
+  let plain = plainFor(raw);
+  // A database code from our own rules ("meet_cancelled"): in words. A code
+  // that reads as developer text in words ("status_502") is translated too.
   if (!plain && /^[a-z]+(_[a-z0-9]+)+$/.test(raw)) plain = raw.replace(/_/g, " ");
+  if (plain && TECHNICAL.test(plain)) plain = plainFor(plain) || "something went wrong on our side";
   if (!plain && TECHNICAL.test(raw)) plain = "something went wrong on our side";
-  // Plain enough already: shown without its error code.
-  if (!plain) return raw.replace(/ \[[^\]]+\]$/, "").slice(0, 140);
+  // Plain enough already: shown without its error code, cut between words
+  // (cutting "tables" to "table" would read as a database word).
+  if (!plain) {
+    const text = raw.replace(/ \[[^\]]+\]$/, "");
+    if (text.length <= 140) return text;
+    const cut = text.slice(0, 141);
+    const words = cut.replace(/\s+\S*$/, "");
+    return words && words !== cut ? words : text.slice(0, 140);
+  }
   if (plain !== "no connection") report(raw, context ? `${context} (${plain})` : plain);
   return plain;
 }

@@ -17,7 +17,10 @@ export function plateRect(box, w, h, pad = 0.2) {
   const top = clamp((y0 / 1000) * h - bh * pad, 0, h);
   const right = clamp((x1 / 1000) * w + bw * pad, 0, w);
   const bottom = clamp((y1 / 1000) * h + bh * pad, 0, h);
-  return { x: Math.floor(left), y: Math.floor(top), w: Math.ceil(right - left), h: Math.ceil(bottom - top) };
+  // Whole pixels outward on every side (rounding the width alone could stop a pixel short).
+  const x = Math.floor(left);
+  const y = Math.floor(top);
+  return { x, y, w: Math.ceil(right) - x, h: Math.ceil(bottom) - y };
 }
 
 // A tap at (fx, fy), as fractions of the photo's width and height, makes a

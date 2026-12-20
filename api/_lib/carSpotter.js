@@ -63,7 +63,9 @@ const PRIVATE = /\b(plates?|tags?|licen[cs]e|registration|reg(istration)?\.? ?(n
 const text = (s, n) => {
   if (typeof s !== "string" || !s.trim()) return null;
   const t = s.trim().replace(/\s+/g, " ");
-  return PRIVATE.test(t) ? null : t.slice(0, n);
+  const cut = t.slice(0, n);
+  // Checked after cutting too: cutting an 18-character code to fit can leave a VIN-shaped one.
+  return PRIVATE.test(t) || PRIVATE.test(cut) ? null : cut;
 };
 
 // The plate boxes, made safe: [{ photo (1-3), box: [ymin, xmin, ymax, xmax] 0-1000 }].
