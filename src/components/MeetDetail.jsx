@@ -99,6 +99,7 @@ export default function MeetDetail({
 
   // The share card (Save / Copy Image / Copy Link / Share to…).
   const [sharing, setSharing] = useState(false);
+  const [zoom, setZoom] = useState(null);
   function share() {
     track("meet_shared", { eventId: event.id });
     setSharing(true);
@@ -148,25 +149,36 @@ export default function MeetDetail({
           }}
         >
           {event.photoUrl || event.flyerUrl ? (
-            <img
-              src={event.photoUrl || event.flyerUrl}
-              alt=""
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                objectPosition: event.photoUrl ? "center" : "top",
-                display: "block",
-              }}
-            />
+            // Tap the picture to see all of it (the top of the page only shows
+            // a strip, and a flyer's fine print is unreadable there).
+            <button
+              type="button"
+              onClick={() => setZoom(event.photoUrl || event.flyerUrl)}
+              aria-label="Open the picture full screen"
+              style={{ display: "block", width: "100%", height: "100%", padding: 0, border: "none", background: "none", cursor: "zoom-in" }}
+            >
+              <img
+                src={event.photoUrl || event.flyerUrl}
+                alt=""
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: event.photoUrl ? "center" : "top",
+                  display: "block",
+                }}
+              />
+            </button>
           ) : (
             <CarSilhouette color={color} width={190} />
           )}
+          {zoom && <FullScreenPicture url={zoom} alt={`Picture for ${event.title}`} onClose={() => setZoom(null)} />}
           <div
             style={{
               position: "absolute",
               inset: 0,
               background: "linear-gradient(0deg, var(--n-0f0f0f) 0%, transparent 60%)",
+              pointerEvents: "none",
             }}
           />
           <button aria-label="Close"
@@ -695,47 +707,7 @@ function Flyer({ url, title }) {
           style={{ width: "100%", maxHeight: 520, objectFit: "contain", display: "block" }}
         />
       </button>
-      {open && (
-        <div
-          onClick={() => setOpen(false)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            top: "env(safe-area-inset-top)",
-            zIndex: 400,
-            background: "rgba(0,0,0,0.95)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: 12,
-            cursor: "zoom-out",
-            animation: "fadeIn 0.2s ease",
-          }}
-        >
-          <img
-            src={url}
-            alt={`Flyer for ${title}`}
-            style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }}
-          />
-          <div
-            style={{
-              position: "absolute",
-              top: 16,
-              right: 16,
-              color: "var(--n-ffffff)",
-              fontSize: 13,
-              fontWeight: 800,
-              letterSpacing: 1,
-              background: "rgba(0,0,0,0.6)",
-              border: "1px solid var(--n-444444)",
-              borderRadius: 16,
-              padding: "6px 12px",
-            }}
-          >
-            ✕ CLOSE
-          </div>
-        </div>
-      )}
+      {open && <FullScreenPicture url={url} alt={`Flyer for ${title}`} onClose={() => setOpen(false)} />}
     </div>
   );
 }
@@ -849,6 +821,50 @@ function ActionBar({ rsvp, onRsvp, goingAs, onGoingAs, directions, cancelled }) 
             </span>
           </a>
         )}
+      </div>
+    </div>
+  );
+}
+
+// A picture over the whole screen; tap anywhere (or ✕ CLOSE) to go back.
+function FullScreenPicture({ url, alt, onClose }) {
+  return (
+    <div
+      onClick={(e) => {
+        e.stopPropagation();
+        onClose();
+      }}
+      style={{
+        position: "fixed",
+        inset: 0,
+        top: "env(safe-area-inset-top)",
+        zIndex: 400,
+        background: "rgba(0,0,0,0.95)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 12,
+        cursor: "zoom-out",
+        animation: "fadeIn 0.2s ease",
+      }}
+    >
+      <img src={url} alt={alt} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
+      <div
+        style={{
+          position: "absolute",
+          top: 16,
+          right: 16,
+          color: "var(--n-ffffff)",
+          fontSize: 13,
+          fontWeight: 800,
+          letterSpacing: 1,
+          background: "rgba(0,0,0,0.6)",
+          border: "1px solid var(--n-444444)",
+          borderRadius: 16,
+          padding: "6px 12px",
+        }}
+      >
+        ✕ CLOSE
       </div>
     </div>
   );

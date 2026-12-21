@@ -23,3 +23,15 @@ test("adminSetEventFlyer calls the admin-only database function and explains fai
   assert.match(fn, /rpc\("admin_set_event_flyer", \{ p_event: eventId, p_url: url \|\| null \}\)/);
   assert.match(fn, /friendlyWriteError\(error, "Couldn't save the flyer\."\)/);
 });
+
+test("tapping the picture at the top of a meet opens all of it", () => {
+  const detail = src("src/components/MeetDetail.jsx");
+  // The top picture is a button that opens the same picture full screen.
+  assert.match(detail, /src=\{event\.photoUrl \|\| event\.flyerUrl\}/);
+  assert.match(detail, /onClick=\{\(\) => setZoom\(event\.photoUrl \|\| event\.flyerUrl\)\}/);
+  assert.match(detail, /\{zoom && <FullScreenPicture url=\{zoom\}/);
+  // The fade over the picture lets taps through.
+  assert.match(detail, /transparent 60%\)",\n\s*pointerEvents: "none"/);
+  // The flyer further down uses the same viewer.
+  assert.match(detail, /\{open && <FullScreenPicture url=\{url\}/);
+});
