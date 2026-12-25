@@ -55,7 +55,7 @@ function compose(draft = {}) {
   const who = firstName(page.name);
   const left = [title(['Get hold', `of ${who}`]),
     page.channelTypes.length > 0 && !page.paused && h('p', { text: `Your message can reach ${who} by ${listOf(page.channelTypes)}. One “Got it” stops everything and tells you.` }),
-    h('p', { class: 'hint', text: `This is ${page.name}’s page, /@${page.handle}. You never see a number or an address.` })];
+    h('p', { class: 'hint', text: `This is ${page.name}’s page, /@${page.handle}. You never see a number or an address. Not for emergencies: call your local emergency number.` })];
   const shut = closed();
   if (shut) { if (!me) store.set('kf.next', `/@${handle}`); return layout(left, h('div', { class: 'shut' }, shut)); }
 
