@@ -1,6 +1,6 @@
 # Kerfuffle: product and engineering brief
 
-One message. Every channel. At once. Until they say "Got it".
+One message. Every channel. At once. One tap stops the lot.
 
 An original product. The idea of a message that reaches you everywhere at once is
 old sitcom fodder; the name, look, copy and code here are our own. Never use names,

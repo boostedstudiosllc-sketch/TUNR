@@ -1,7 +1,7 @@
 {
   "name": "Kerfuffle",
   "short_name": "Kerfuffle",
-  "description": "One message. Every channel. Until they say Got it.",
+  "description": "One message. Every channel. One tap stops the lot.",
   "id": "/app",
   "start_url": "/app",
   "scope": "/",

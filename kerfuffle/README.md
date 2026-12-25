@@ -1,6 +1,6 @@
 # Kerfuffle
 
-One message. Every channel. At once. Until they say "Got it".
+One message. Every channel. At once. One tap stops the lot.
 
 You make a page, `/@you`, and connect the ways you can be reached: browser notifications, email, text, phone call,
 Slack, Discord, Telegram, ntfy. People send to your page and never see a number or address. One tap on "Got it",

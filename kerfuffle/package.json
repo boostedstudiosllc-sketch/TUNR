@@ -2,7 +2,7 @@
   "name": "kerfuffle",
   "version": "1.0.0",
   "private": true,
-  "description": "One message. Every channel. At once. Until they say \"Got it\".",
+  "description": "One message. Every channel. At once. One tap stops the lot.",
   "type": "module",
   "engines": {
     "node": ">=22.13"
