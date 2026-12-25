@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kerfuffle: one message, every channel, at once</title>
+<meta name="description" content="Write one message. It reaches someone on every channel they have connected, and keeps going until they tap Got it.">
+<meta name="theme-color" content="#f4ecdd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15120d" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="One message. Every channel. At once.">
+<meta property="og:description" content="Until they say Got it.">
+<meta property="og:url" content="{{APP_URL}}/">
+<meta property="og:image" content="{{APP_URL}}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A desk of devices all going off with the same message.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/js/demo.js">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/demo.css">
+<link rel="stylesheet" href="/css/landing.css">
+<script type="module" src="/js/landing.js"></script>
+</head>
+<body>
+<a class="skip" href="#how">Skip the demo</a>
+<header class="mast">
+  <a class="brand" href="/"><img src="/favicon.svg" alt="" width="34" height="34"><b>Kerfuffle</b></a>
+  <nav aria-label="Main">
+    <a class="wide" href="#how">How it works</a>
+    <a class="wide" href="#loudness">Loudness</a>
+    <a class="wide" href="#yours">Privacy</a>
+    <a class="btn btn-main btn-small" href="/app?ref=landing">Get your page</a>
+  </nav>
+</header>
+<main>
+  <section id="demo" class="demo" aria-label="Live demo">
+    <div class="demo-idle">
+      <h1 class="display"><span>Every channel.</span> <span>At once.</span></h1>
+      <p class="demo-lede">One message goes everywhere they are, and keeps going until they tap “Got it”.</p>
+    </div>
+  </section>
+  <noscript><p class="noscript">The demo needs JavaScript, and it is switched off in this browser.</p></noscript>
+
+  <section id="how" class="how">
+    <h2 class="display">Three moves</h2>
+    <ol>
+      <li>
+        <figure class="slip slip-plate" aria-hidden="true"><span>/@dana</span></figure>
+        <h3>Dana makes a page</h3>
+        <p>She connects the channels she wants to be reached on, and confirms each one with a code. The page gets one link to share.</p>
+      </li>
+      <li>
+        <figure class="slip slip-note" aria-hidden="true"><span>Your train is on platform 2, not 9.</span><i>kerfuffle</i></figure>
+        <h3>You write one message</h3>
+        <p>Open the link, type up to 280 characters and choose how loud. You see her name. You never see her number.</p>
+      </li>
+      <li>
+        <figure class="slip slip-got" aria-hidden="true"><span>Got it</span></figure>
+        <h3>She taps “Got it”</h3>
+        <p>From whichever channel she noticed first. Everything still waiting is cancelled, and you know she has seen it.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section id="loudness" class="levels">
+    <div class="levels-head">
+      <h2 class="display">Pick how loud</h2>
+      <p>Same message each time, to someone with five channels who taps “Got it” after three and a half minutes. Solid was sent. Hollow never had to be.</p>
+    </div>
+    <div id="score" class="score"></div>
+  </section>
+
+  <section id="yours" class="yours">
+    <h2 class="display">Your page, your rules</h2>
+    <p class="yours-lede">Nobody can be kerfuffled who did not ask for it. You choose the channels, and you can stop the lot.</p>
+    <div class="ledger">
+      <div>
+        <h3>Senders see</h3>
+        <ul><li>The name you chose</li><li>Your handle</li><li>Which kinds of channel you use</li><li>Your “Got it”, and any reply</li></ul>
+      </div>
+      <div>
+        <h3>Senders never see</h3>
+        <ul class="struck"><li><s>Your phone number</s></li><li><s>Your email address</s></li><li><s>Your chat links</s></li><li><s>Who else wrote to you</s></li></ul>
+      </div>
+    </div>
+    <dl class="rules">
+      <div><dt>Loudest you allow</dt><dd>Cap everyone at a nudge if you like.</dd></div>
+      <div><dt>Quiet hours</dt><dd>Messages wait until morning. Your morning.</dd></div>
+      <div><dt>Pause</dt><dd>One switch. Nothing gets through until you flip it back.</dd></div>
+      <div><dt>Block</dt><dd>One tap, from the message itself.</dd></div>
+      <div><dt>Limits</dt><dd>Nobody can send you more than five messages in ten minutes.</dd></div>
+      <div><dt>Leave</dt><dd>Delete your account and everything in it, yourself, at once.</dd></div>
+    </dl>
+  </section>
+
+  <section class="last">
+    <h2 class="display"><span>Be easy</span> <span>to reach.</span></h2>
+    <div>
+      <p>Confirm your email, pick a handle, share the link. Add louder channels when you like.</p>
+      <a class="btn btn-main" href="/app?ref=landing">Get your page</a>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <a class="brand" href="/"><img src="/favicon.svg" alt="" width="34" height="34"><b>Kerfuffle</b></a>
+  <p>One message. Every channel. Until they say “Got it”.</p>
+  <a class="btn btn-quiet" href="/app">Sign in</a>
+</footer>
+</body>
+</html>
