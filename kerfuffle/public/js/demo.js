@@ -12,7 +12,7 @@ const GUARD_MS = 550; // ignore a "Got it" that is really the tail of the first 
 const box = (x, y, w, h, r = 0) =>
   `M${x + r} ${y}H${x + w - r}q${r} 0 ${r} ${r}V${y + h - r}q0 ${r} ${-r} ${r}H${x + r}q${-r} 0 ${-r} ${-r}V${y + r}q0 ${-r} ${r} ${-r}Z`;
 const print = (d, fill, dx = 4, dy = 3) =>
-  `<path d="${d}" class="f-paper"/><path d="${d}" class="f-${fill}" transform="translate(${dx} ${dy})"/><path d="${d}" class="ln"/>`;
+  `<path d="${d}" class="f-paper under"/><path d="${d}" class="f-${fill}" transform="translate(${dx} ${dy})"/><path d="${d}" class="ln"/>`;
 const flat = (d, fill) => `<path d="${d}" class="f-${fill} ln"/>`;
 const arc = (cx, cy, r, from, to) => {
   const p = (a) => [cx + r * Math.cos((a * Math.PI) / 180), cy + r * Math.sin((a * Math.PI) / 180)].map((n) => n.toFixed(1)).join(' ');
@@ -91,7 +91,7 @@ const ART = {
     <g class="body">
       ${print('M32 54L37 8Q38 4 43 4H73Q78 4 79 8L84 54Z', 'red')}
       ${print('M32 122L37 164Q38 168 43 168H73Q78 168 79 164L84 122Z', 'red')}
-      ${flat(box(101, 78, 9, 20, 3), 'kraft')}
+      ${print(box(101, 78, 9, 20, 3), 'kraft', 0, 0)}
       ${print(box(12, 42, 90, 92, 24), 'ink')}
       <path class="f-paper" d="${box(22, 52, 70, 72, 15)}"/>
       <text class="lcd count" x="57" y="97" text-anchor="middle"></text>
@@ -168,6 +168,8 @@ function makeSound() {
     n.buffer = hiss; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 3; g.gain.value = vol;
     n.connect(f).connect(g).connect(out); n.start(t); n.stop(t + len);
   };
+  // Every voice hangs off one gain, so cutting it is silence in the same instant.
+  const volume = (v) => { if (ctx) { out.gain.cancelScheduledValues(0); out.gain.setValueAtTime(v, ctx.currentTime); } };
   const voices = {
     phone: () => { for (let i = 0; i < 16; i++) { tone('triangle', i % 2 ? 1180 : 940, i * 0.05, 0.09, 0.2); } },
     mobile: () => { tone('sawtooth', 88, 0, 0.16, 0.22); tone('sawtooth', 88, 0.22, 0.2, 0.22); },
@@ -178,16 +180,15 @@ function makeSound() {
   };
   return {
     get on() { return on; },
-    set(v) { on = v; if (on) { start(); ctx.resume(); } else if (ctx) out.gain.value = 0; },
-    open() { if (on) { out.gain.cancelScheduledValues(0); out.gain.setValueAtTime(0.7, ctx.currentTime); } },
+    set(v) { on = v; if (on) { start(); ctx.resume(); } else volume(0); },
+    open() { if (on) volume(0.7); },
     play(name) { if (on) voices[name](); },
-    // Every voice hangs off one gain, so cutting it is silence in the same instant.
-    cut() { if (ctx) { out.gain.cancelScheduledValues(0); out.gain.setValueAtTime(0, ctx.currentTime); const dead = out; setTimeout(() => dead.gain && (dead.gain.value = 0), 30); } },
+    cut() { volume(0); },
   };
 }
 
 /* ---------- the demo ---------- */
-export function mountDemo(root, { pageHref = '/app', pageLabel = 'Get your page' } = {}) {
+export function mountDemo(root, { pageHref = '/app' } = {}) {
   const id = `kf${++uid}`;
   const sound = makeSound();
   const calmMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -208,7 +209,7 @@ export function mountDemo(root, { pageHref = '/app', pageLabel = 'Get your page'
   const tally = h('p', { class: 'demo-tally' });
   const again = h('button', { type: 'button', class: 'btn demo-again', text: 'Again' });
   const quiet = h('div', { class: 'demo-quiet' }, h('p', { class: 'demo-hush', text: 'Quiet.' }), tally,
-    h('div', { class: 'demo-after' }, h('a', { class: 'btn btn-main', href: pageHref, text: pageLabel }), again));
+    h('div', { class: 'demo-after' }, h('a', { class: 'btn btn-main', href: pageHref, text: 'Get your page' }), again));
 
   const desk = h('div', { class: 'demo-desk', 'aria-hidden': 'true' });
   const dev = {};
@@ -234,17 +235,18 @@ export function mountDemo(root, { pageHref = '/app', pageLabel = 'Get your page'
   const note = h('p', { class: 'demo-note' }, h('b', { text: 'Demo' }), h('span', {}, 'Nothing leaves your browser.', h('i', { text: ' Slightly dramatised.' })));
   const mute = h('button', { type: 'button', class: 'demo-sound', 'aria-pressed': 'false', text: 'Sound off' });
   const say = h('p', { class: 'sr', role: 'status' });
-  const panel = h('div', { class: 'demo-console' }, h('div', { class: 'demo-bar' }, note, mute), h('div', { class: 'demo-slot' }, form, got), say);
+  const panel = h('div', { class: 'demo-console' }, h('div', { class: 'demo-slot' }, form, got), h('div', { class: 'demo-bar' }, note, mute), say);
 
   root.classList.add('demo');
   root.append(flood, live, quiet, desk, panel);
 
   /* ---- devices ---- */
-  const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  // No AM or PM, like a real lock screen.
+  const now = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[ap]\.?m\.?$/i, '');
   function reset() {
-    lit = new Set(); alerts = 0;
+    lit = new Set(); alerts = paper = opened = 0;
     for (const d of Object.values(dev)) d.classList.remove('on');
-    $('printer', '.feed').replaceChildren(); paper = 0;
+    $('printer', '.feed').replaceChildren();
     $('laptop', '.windows').replaceChildren();
     $('mobile', '.cards').replaceChildren();
     $('mobile', '.clock').textContent = now();
@@ -253,7 +255,7 @@ export function mountDemo(root, { pageHref = '/app', pageLabel = 'Get your page'
     $('watch', '.count').textContent = '0'; $('watch', '.tiny').textContent = 'alerts';
   }
 
-  let paper = 0;
+  let paper = 0, opened = 0;
   const LINE = 15;
   function feed() {
     const g = $('printer', '.feed');
@@ -273,11 +275,11 @@ export function mountDemo(root, { pageHref = '/app', pageLabel = 'Get your page'
     perf.setAttribute('d', `M52 ${80 - tall}V80M198 ${80 - tall}V80`);
   }
   function popup() {
-    const g = $('laptop', '.windows'), n = g.childNodes.length;
-    if (n >= 14) g.firstChild.remove();
+    const g = $('laptop', '.windows'), n = opened++;
+    if (g.childNodes.length >= 14) g.firstChild.remove();
     // First one centred, the rest pile up around it and off the edge of the lid.
     const spots = [[88, 58], [40, 26], [128, 92], [20, 104], [150, 14], [66, 130], [170, 66], [-14, 52], [104, 2], [184, 118], [10, -8], [120, 46], [60, 80], [160, -14]];
-    const [x, y] = spots[(alerts + n) % spots.length === 0 && n === 0 ? 0 : n % spots.length];
+    const [x, y] = spots[n % spots.length];
     const win = s('g', { transform: `translate(${x} ${y})` }), inner = s('g', { class: 'pop' });
     inner.innerHTML = `<path class="f-ink" d="M6 6H186V84H6Z"/><path class="f-paper ln" d="M0 0H180V78H0Z"/><path class="f-${['blue', 'red', 'ink'][n % 3]} ln" d="M0 0H180V20H0Z"/><path class="ln t lite" d="M162 6L170 14M170 6L162 14"/>`;
     win.append(inner); g.append(win);
@@ -340,8 +342,6 @@ export function mountDemo(root, { pageHref = '/app', pageLabel = 'Get your page'
     root.dataset.state = next;
     root.dataset.level = level;
     form.inert = next === 'live'; got.inert = next !== 'live'; quiet.inert = next !== 'quiet'; idle.inert = next !== 'idle';
-    idle.toggleAttribute('aria-hidden', next !== 'idle');
-    if (next !== 'idle') idle.setAttribute('aria-hidden', 'true');
   }
   /** Largest type that fits the message in the space it has. */
   function sizeShout() {
@@ -368,7 +368,7 @@ export function mountDemo(root, { pageHref = '/app', pageLabel = 'Get your page'
     reset();
     shout.textContent = body;
     meta.who.textContent = `From ${from}`; meta.level.textContent = level; meta.count.textContent = '0 alerts';
-    const at = go.getBoundingClientRect(), r = root.getBoundingClientRect();
+    const at = go.getBoundingClientRect(), r = root.getBoundingClientRect(), slot = panel.firstChild.getBoundingClientRect();
     flood.style.setProperty('--x', `${at.left + at.width / 2 - r.left}px`);
     flood.style.setProperty('--y', `${at.top + at.height / 2 - r.top}px`);
     setState('live');
@@ -377,7 +377,7 @@ export function mountDemo(root, { pageHref = '/app', pageLabel = 'Get your page'
     sound.open();
     say.textContent = `${level} started. The devices are going off. Press Got it to stop them.`;
     got.focus({ preventScroll: true });
-    if (at.top < 0 || r.top < 0 || r.bottom > innerHeight) root.scrollIntoView({ block: 'end' });
+    if (r.top < 0 || slot.bottom > innerHeight) root.scrollIntoView({ block: 'end' });
     run();
     const tick = () => { if (state !== 'live') return; meta.time.textContent = `${seconds()} s`; clock = requestAnimationFrame(tick); };
     tick();
@@ -412,5 +412,4 @@ export function mountDemo(root, { pageHref = '/app', pageLabel = 'Get your page'
 
   reset();
   setState('idle');
-  return { start, stop, set: (o) => { if (o.from) fromIn.value = o.from; if (o.body) bodyIn.value = o.body; if (o.level) levels.querySelector(`[value=${o.level}]`).click(); } };
 }

@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { optOutWord, signedByTwilio } from '../src/channels/twilio.js'
 import { discordUrl, MINUTE, SECOND, slackUrl, start } from './helpers.js'
 
-// Each test here was written to fail first: it proves a hole that was found in an audit, and guards the fix.
+// Nearly all of these were written to fail first: each proves a hole found in an audit, and guards the fix.
 
 const HOUR = 60 * MINUTE
 const PHONE = '+12125550123'
@@ -226,13 +226,13 @@ test('one account cannot spend more than its share of texts and calls, even by s
 
 test('the daily email limit stops messages first and keeps room for sign-in links', async (t) => {
   const w = await start(t, { env: { EMAIL_DAILY_CAP: '10' } })
-  await w.member('dana') // 1
-  const guest = w.browser()
-  for (let i = 0; i < 9; i++) {
-    await w.send(i < 5 ? guest : w.browser(), 'dana') // 2 to 8, then refused
+  const pages = ['dana', 'lee', 'kim', 'ann', 'joe']
+  for (const page of pages) await w.member(page) // 1 to 5
+  for (const page of pages) {
+    await w.send(w.browser(), page) // 6 to 8, then refused
     await w.pass()
   }
-  assert.equal(w.mails.length, 7)
+  assert.equal(w.mails.length, 3)
   assert.equal(w.db.get("SELECT reason FROM deliveries WHERE state = 'failed'").reason, "This server's daily email limit is used up.")
   const login = (email) => w.browser().call('POST', '/api/login', { email })
   assert.equal((await login('a@example.com')).status, 202) // 9
@@ -319,4 +319,33 @@ test('nobody can call themselves Kerfuffle', async (t) => {
     assert.equal((await dana.call('PATCH', '/api/me', { handle })).error?.code, 'handle_taken', handle)
   }
   assert.equal((await dana.call('PATCH', '/api/me', { name: 'Kerry Duffle', handle: 'kerry' })).status, 200)
+})
+
+test('one account cannot use up the email everyone shares', async (t) => {
+  const w = await start(t, { env: { EMAIL_DAILY_CAP: '100' } })
+  await w.member('dana')
+  await w.member('lee')
+  w.mails.length = 0
+  for (let i = 0; i < 40; i++) {
+    await w.send(w.browser(), 'dana', 'kerfuffle')
+    await w.pass(5 * MINUTE)
+  }
+  assert.ok(w.mails.length <= 10, `${w.mails.length} of the day's 80 message emails went to one account`)
+  const sent = await w.send(w.browser(), 'lee')
+  await w.pass()
+  assert.equal((await w.status(sent)).deliveries[0].state, 'sent')
+})
+
+test('someone signed in without a page typed their own name, so they are marked as a guest', async (t) => {
+  const w = await start(t)
+  await w.member('dana')
+  const lee = await w.member('lee')
+  const nameOnMail = async () => {
+    await w.send(lee, 'dana', 'nudge', { fromName: 'The Bank' })
+    await w.pass()
+    return w.mails.at(-1).subject
+  }
+  assert.equal(await nameOnMail(), 'Lee via Kerfuffle')
+  w.db.run("UPDATE users SET handle = NULL, name = '' WHERE handle = 'lee'") // as a new account is before it picks a page
+  assert.equal(await nameOnMail(), 'The Bank (guest) via Kerfuffle')
 })

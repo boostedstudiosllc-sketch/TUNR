@@ -295,6 +295,11 @@ export function createRoutes({ db, io, limits, channels, delivery, now }) {
     const name = receiver.name || receiver.handle
     const sender = viewer(req)
     if (!sender && !receiver.allow_guests) throw new HttpError(401, 'sign_in_required', `${name} only takes messages from people who are signed in.`)
+    // The sender's browser picks the status key, so trying again after a dropped connection finds the first copy.
+    if (body.statusToken !== undefined && !/^[\w-]{43}$/.test(String(body.statusToken))) throw bad('bad_status_key', 'The key for following this message was malformed. Reload the page and try again.')
+    const statusToken = body.statusToken === undefined ? newToken() : String(body.statusToken)
+    const sentBefore = db.get('SELECT id FROM messages WHERE receiver_id = ? AND status_hash = ?', receiver.id, hash(statusToken))
+    if (sentBefore) return { status: 200, json: { id: sentBefore.id, statusToken } }
     const text = cleanText(body.body, 'message', 280, { lines: true })
     // Signed-in people send under their own name once they have set one.
     const fromName = sender?.name || personName(body.fromName)
@@ -319,7 +324,6 @@ export function createRoutes({ db, io, limits, channels, delivery, now }) {
     ])
 
     const id = newId()
-    const statusToken = newToken()
     db.tx(() => {
       db.run(`INSERT INTO messages (id, receiver_id, sender_id, ip_key, from_name, body, loudness, status_hash, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, id, receiver.id, senderId, ipKey, fromName, text, body.loudness, hash(statusToken), now())

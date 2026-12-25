@@ -20,6 +20,12 @@ export const store = {
   get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* quiet: only saves retyping */ } },
   drop(key) { try { localStorage.removeItem(key); } catch { /* quiet: nothing was stored */ } },
+  /** Drops everything of ours, or only what `stale(key, value)` picks. */
+  clear(stale = () => true) {
+    try {
+      for (const key of Object.keys(localStorage)) if (key.startsWith('kf.') && stale(key, store.get(key))) store.drop(key);
+    } catch { /* quiet: storage is switched off, so nothing was stored */ }
+  },
 };
 
 /** Show or clear an error line. `retry` adds a Try again button. */

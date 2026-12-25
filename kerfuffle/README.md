@@ -68,7 +68,7 @@ One always-on server with a disk that survives restarts. Not serverless, and not
 - **A failure can delay a send.** Up to two retries, 15 and 60 seconds apart. After a crash, a message caught mid-send waits up to a minute.
 - **Guests are only as real as the name they type.** They are marked "(guest)". Blocking one blocks everyone on that internet connection, signed-in people included, so it can catch a housemate or a whole office. The person blocked can also move to another connection.
 - **Channel addresses and messages are not encrypted in the database.** Protect the disk. Only sign-in, "Got it" and status tokens are hashed. Messages are deleted after 30 days.
-- **The server's daily caps are shared.** One account cannot use up the day's texts, but several could. Free channels carry on. Email has a cap too (`EMAIL_DAILY_CAP`), with a fifth kept for sign-in links.
+- **The server's daily caps are shared.** One account cannot use up the day's texts, but several could. Free channels carry on. Email has a cap too (`EMAIL_DAILY_CAP`): one page may use a tenth of it, and a fifth is kept for sign-in links.
 - **Senders have to look.** "Got it" and any reply show on the sender's status page only; nothing is sent to them.
 - **Browser notifications to Microsoft Edge** go to any host under `notify.windows.com`, because Microsoft uses many. Every other provider is matched by exact host.
 - **The STOP list is scrambled with a key kept in the same database.** Someone who steals the whole database could work the numbers out.

@@ -37,8 +37,13 @@ export function createChannels({ env, dailyCaps }, io, limits, db, now) {
         { key: `cap:${type}`, max: dailyCaps[type], window: DAY, message: `This server's daily ${type} limit is used up.` },
       ]
     }
-    // Sign-in links count towards the same total but may use all of it, so messages cannot lock people out.
-    if (type === 'email') return [{ key: EMAIL_CAP, max: Math.floor(dailyCaps.email * 0.8), window: DAY, message: "This server's daily email limit is used up." }]
+    if (type === 'email') {
+      return [
+        { key: `email:${mailbox(owner)}`, max: Math.ceil(dailyCaps.email * 0.1), window: DAY, message: 'This page has used up its email for today.' },
+        // Sign-in links count towards the same total but may use all of it, so messages cannot lock people out.
+        { key: EMAIL_CAP, max: Math.floor(dailyCaps.email * 0.8), window: DAY, message: "This server's daily email limit is used up." },
+      ]
+    }
     return []
   }
 

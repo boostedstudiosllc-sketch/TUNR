@@ -52,6 +52,9 @@ path.ln:not([class*=f-]){fill:none}
 .burst{fill:none;stroke:var(--red);visibility:hidden}
 .demo[data-level=kerfuffle] .burst{stroke:var(--ink)}
 
+/* on a dark page the ink outlines would vanish, so each device keeps a paper edge, like a die-cut sticker */
+@media (prefers-color-scheme:dark){.under{stroke:#f4ecdd;stroke-width:11;stroke-linejoin:round}}
+
 /* going off */
 .on .burst{visibility:visible}
 .on .burst path{animation:ring .54s steps(1) infinite}
@@ -81,7 +84,7 @@ path.ln:not([class*=f-]){fill:none}
 /* console: the front of the desk */
 .demo-console{position:relative;background:var(--red);color:var(--ink);border-top:4px solid var(--ink);padding:calc(22*var(--u) + 6px) var(--gutter) clamp(16px,2.6vh,26px);z-index:0}
 .demo[data-state=live] .demo-console{background:var(--ink);color:var(--paper)}
-.demo-bar{display:flex;align-items:center;gap:16px;min-height:44px;font-size:.9375rem;line-height:1.3}
+.demo-bar{display:flex;align-items:center;gap:16px;margin-top:8px;min-height:44px;font-size:.9375rem;line-height:1.3}
 .demo-note{display:flex;gap:10px;align-items:baseline}
 .demo-note b{background:var(--ink);color:var(--paper);padding:2px 9px 3px}
 .demo[data-state=live] .demo-note b{background:var(--paper);color:var(--ink)}
@@ -123,13 +126,16 @@ path.ln:not([class*=f-]){fill:none}
 
 /* phones: two shelves, smaller devices closer together */
 @media (max-width:760px){
-  .demo{--u:calc(100cqw/630);min-height:0}
-  .demo-idle h1{font-size:18.2cqw;font-stretch:51%}
+  /* Everything down to the button fits one screen. --rest is all that is not desk; on short screens the
+     front row slides up over the shelf (--lap), and only then do the devices shrink. */
+  .demo{--rest:calc(348px + 2.2svh + 31.3cqw);--u:clamp(100cqw/900,(100svh - var(--rest))/347,100cqw/630);--lap:clamp(0px,497*var(--u) + var(--rest) - 100svh,150*var(--u));min-height:0}
+  .demo-idle h1{font-size:18.2cqw;font-stretch:51%;letter-spacing:.018em}
   .demo-idle{padding-bottom:10px}
   .demo-lede{margin-top:12px}
-  .demo-desk{height:auto;margin-top:0;display:grid;grid-template-columns:repeat(20,1fr);align-items:end;gap:0;row-gap:calc(24*var(--u));padding:0 var(--gutter)}
+  .demo-desk{height:auto;margin-top:0;display:grid;grid-template-columns:repeat(20,1fr);align-items:end;gap:0;padding:0 var(--gutter)}
   .dev{justify-self:center}
   .dev-laptop{grid-area:1/1/2/13}.dev-printer{grid-area:1/13/2/21}
+  .dev-phone,.dev-mobile,.dev-pager,.dev-watch{margin-top:calc(24*var(--u) - var(--lap));z-index:2}
   .dev-phone{grid-area:2/1/3/9}.dev-mobile{grid-area:2/9/3/13}.dev-pager{grid-area:2/13/3/17}.dev-watch{grid-area:2/17/3/21}
   .dev-phone,.dev-printer{width:calc(222*var(--u))}
   .dev-pager{width:calc(130*var(--u))}.dev-watch{width:calc(104*var(--u))}
@@ -142,14 +148,24 @@ path.ln:not([class*=f-]){fill:none}
   .demo-after{flex-wrap:nowrap;gap:8px;margin-top:12px}
   .demo-after .btn{padding:8px 13px;white-space:nowrap}
   .demo-note i{display:none}
-  .demo-console{padding-top:calc(24*var(--u))}
-  .demo-form{grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:10px}
+  .demo-console{padding-top:14px;padding-bottom:8px}
+  .demo-form{grid-template-columns:minmax(0,1fr) minmax(0,2.7fr);gap:8px}
+  .demo-f{position:relative}
+  .demo-f label{position:absolute;left:13px;top:6px;font-size:.8125rem;line-height:1.2}
+  .demo-levels legend{position:absolute;clip-path:inset(50%)}
   .demo-levels,.demo-go{grid-column:1/-1}
-  .demo-in,.demo-levels>div{height:50px}
-  .demo-in{font-size:1rem;padding:0 10px}
+  .demo-in{height:54px;font-size:1rem;padding:16px 10px 0}
+  .demo-levels>div{height:48px}
   .demo-levels>div{grid-template-columns:1fr 1fr 2fr}
-  .demo-go{height:64px;font-size:2rem;margin-bottom:8px}
+  .demo-go{height:60px;font-size:2rem;margin-bottom:8px}
   .demo-got b{font-size:14.4cqw;white-space:nowrap}
   .demo-got{flex-direction:column;flex-wrap:nowrap}
 }
+@media (max-width:760px) and (max-height:700px){
+  .demo{--rest:calc(319px + 2.2svh + 31.3cqw)}
+  .demo-lede{margin-top:8px;font-size:1rem}
+  .demo-shoutbox{height:41cqw}
+  .demo-go{height:56px}
+}
+@media (max-width:340px){.demo-levels label{font-size:1.0625rem}}
 @media (max-width:380px){.demo-bar{gap:10px;font-size:.875rem}.demo-note{gap:8px}.demo-note b{padding-inline:6px}.demo-note span{white-space:nowrap}}

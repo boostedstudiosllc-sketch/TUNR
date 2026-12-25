@@ -49,7 +49,7 @@ Store only hashes of session, login and ack tokens.
 - `POST /api/channels/:id/verify {code}`; `POST /api/channels/:id/test`; `DELETE /api/channels/:id`; `PUT /api/channels/order {ids}`
 - `GET /api/push-key` → `{key}` (VAPID public); push channels take the subscription object as target and are verified by the same code
 - `GET /api/p/:handle` → public page `{name,handle,maxLoudness,channelTypes,allowGuests}`; no targets
-- `POST /api/p/:handle/send {body (1-280), loudness, fromName}` → `{id, statusToken}`. Signed-out senders only if allowGuests.
+- `POST /api/p/:handle/send {body (1-280), loudness, fromName, statusToken?}` → `{id, statusToken}`. The browser picks `statusToken` (43 URL-safe characters); repeating it returns the first message instead of sending again. Signed-out senders only if allowGuests.
 - `GET /api/status/:id?token=` → `{state, deliveries:[{type,state,at,reason}], ackedAt, reply}` for the sender; no targets
 - `GET /api/inbox` , `POST /api/inbox/:id/ack {reply?}`, `POST /api/inbox/:id/block`, `GET /api/blocks`, `DELETE /api/blocks/:id`
 - `GET /k/:token` serves ack page; `GET /api/k/:token` → `{fromName,body,state,handle}`; `POST /api/k/:token {reply?}` acks. **GET never acks** (link previewers fetch links).

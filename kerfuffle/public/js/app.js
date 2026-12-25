@@ -49,8 +49,18 @@ function signedInAs(warn) {
   const out = h('button', { type: 'button', class: 'linkish', text: 'Sign out', onclick: () => busy(out, null, signOut) });
   return h('p', { class: 'whoami' }, h('span', {}, 'Signed in as ', h('b', { text: user.email })), out, warn && h('small', { text: 'Not your address? Sign out before you connect anything.' }));
 }
-async function signOut() { await call('POST', '/api/logout'); leave('/'); }
-function leave(to) { store.drop('kf.in'); clearInterval(poller); location.href = to; }
+async function signOut() {
+  // Push would go on showing messages to whoever uses this device next.
+  const push = channels.find((c) => c.id === store.get('kf.push'));
+  if (push) {
+    if (!await ask('Sign out and stop push here?', 'Push is removed from your channels, so your messages do not show on this device any more. Your other channels carry on.', 'Sign out')) return;
+    await call('DELETE', `/api/channels/${push.id}`);
+  }
+  await call('POST', '/api/logout');
+  leave('/');
+}
+/** The next person at this browser finds nothing: not who was here, nor what they sent. */
+function leave(to) { store.clear(); clearInterval(poller); location.href = to; }
 
 /* ---------- first run: one screen, then the link ---------- */
 const slug = (text) => text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
@@ -161,7 +171,7 @@ function message(m) {
   const reply = h('input', { class: 'input', id: `r${m.id}`, maxlength: 280, placeholder: 'Reply (optional)', 'aria-label': `Reply to ${m.fromName}`, autocomplete: 'off' });
   const got = h('button', { class: open ? 'btn btn-got' : 'btn', text: open ? 'Got it' : 'Send reply' });
   const block = h('button', { type: 'button', class: 'btn btn-small btn-quiet', text: 'Block', 'aria-label': `Block ${m.fromName}`, onclick: async () => {
-    if (!await ask(`Block ${m.fromName}?`, m.fromHandle ? 'They will not be able to send you anything. You can undo this under Rules.' : 'They were not signed in, so this blocks the device or connection they used. You can undo this under Rules.', 'Block')) return;
+    if (!await ask(`Block ${m.fromName}?`, m.fromHandle ? 'They will not be able to send you anything. You can undo this under Rules.' : 'They have no page, so this blocks the account or connection they used. You can undo this under Rules.', 'Block')) return;
     after(async () => { await call('POST', `/api/inbox/${m.id}/block`); if (open) m.state = 'acked'; blocks = null; return true; }, block, `${m.fromName} is blocked.`);
   } });
   const form = (open || !m.reply) && h('form', { class: 'answer', onsubmit: (e) => {
@@ -260,6 +270,7 @@ function addForm(type) {
     });
     if (!done) return;
     adding = null;
+    if (type === 'push') store.set('kf.push', done.channel.id); // so signing out can stop it
     channels = [...channels.filter((c) => c.id !== done.channel.id), done.channel];
     channelsView(`code-${done.channel.id}`);
   } },

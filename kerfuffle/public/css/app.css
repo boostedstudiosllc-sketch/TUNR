@@ -1,19 +1,8 @@
 /* The owner's side: sign in, first run, inbox, channels, rules */
 .app{flex:1;display:flex;flex-direction:column}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .stack{display:grid;gap:18px}
-.loading{display:flex;align-items:center;gap:16px;padding:18vh var(--gutter) 0;font-weight:600}
-.loading img{animation:spin 3s steps(8) infinite}
-.login{display:grid;gap:12px}
-.joined{display:grid;grid-template-columns:minmax(0,1fr) auto}
-.joined .input{border-right:0}
-.login-done{display:grid;gap:10px;justify-items:start}
-.login-sent{font-size:1.5rem;line-height:1.2}
-.login-sent:focus,h1:focus,.view:focus{outline:none}
 .lede{max-width:34em;font-size:1.125rem}
-.wrap{padding:16px var(--gutter)}
 
-.single{width:100%;max-width:760px;padding:clamp(16px,6vh,64px) var(--gutter) 64px;display:grid;gap:22px;align-content:start}
 .single h1{font-size:clamp(3.5rem,14vw,7.5rem)}
 .bigplate{background:var(--blue);color:#fff;font-family:var(--display);font-weight:900;font-stretch:76%;font-size:clamp(2rem,8.6vw,4.5rem);line-height:1.05;padding:.42em .4em .34em;overflow-wrap:anywhere}
 .btn-wide{width:100%;min-height:60px;font-size:1.1875rem}
@@ -55,14 +44,12 @@
 .msg-top time{margin-left:auto}
 .msg-top [class^=w-]{font-size:.9375rem;color:var(--fg)}
 .msg-body{font-size:1.125rem;overflow-wrap:anywhere;white-space:pre-wrap}
-.msg>.btn-quiet{justify-self:start;margin-left:-10px;color:var(--soft)}
+.msg>.btn-quiet{justify-self:start;color:var(--soft)}
 .is-open{background:var(--red);color:var(--ink);--soft:var(--ink);--fg:var(--ink);--rule:var(--ink);--card:var(--paper);--link:var(--ink);--bad:var(--ink);padding:18px 20px 10px}
 .is-open .msg-body{font-size:clamp(1.375rem,3.4vw,2rem);font-weight:700;line-height:1.18}
 .is-open .problem::before{background:var(--ink)}
 .is-open .input{color:var(--ink)}
 .is-open .input::placeholder{color:#5d5344}
-.answer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0}
-.answer .input{border-right:0}
 .btn-got{background:var(--ink);color:var(--paper);border-color:var(--ink);font-family:var(--display);font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:1.5rem;padding:13px 26px 9px}
 .btn-got:hover{background:#000;color:var(--paper)}
 .past{margin-top:18px}
@@ -71,7 +58,6 @@
 .msg-end{color:var(--soft)}
 .msg-end b{color:var(--fg)}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:.2em;width:max-content}
-.past .msg>.btn-quiet{justify-self:start}
 .allquiet{font-size:1.25rem;font-weight:600}
 .empty{display:grid;gap:14px;border-top:4px solid var(--rule);padding-top:20px}
 .hush-word{font-family:var(--display);font-weight:200;font-stretch:150%;font-size:clamp(3.5rem,12vw,7rem);line-height:1;margin-left:-.04em}
@@ -94,11 +80,9 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .arrow-down::before{transform:scaleY(-1)}
 .arrow:hover:not(:disabled){background:var(--fg)}.arrow:hover:not(:disabled)::before{background:var(--bg)}
 .arrow:disabled{opacity:.3;cursor:not-allowed}
-.chan>.problem,.chan>.codeform,.chan>div:last-child:empty~*{grid-column:2/-1}
+.chan>.problem,.chan>.codeform,.chan>div:last-child{grid-column:2/-1}
 .chan>.codeform{max-width:440px;margin-top:8px}
-.chan>div:last-child{grid-column:2/-1}
-.chan-do{min-width:172px;gap:6px}
-.chan-do .btn-quiet:first-child{margin-left:-10px}
+.chan-do{min-width:150px}
 .code{font-variant-numeric:tabular-nums;letter-spacing:.3em;font-weight:700;font-size:1.375rem}
 .add{margin-top:14px;display:grid;gap:14px}
 .kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px;padding:2px}
@@ -157,8 +141,4 @@ dialog h2{font-size:1.5rem;line-height:1.2}
   .msg-top time{margin-left:0}
   .is-open{margin-inline:calc(-1*var(--gutter));padding-inline:var(--gutter)}
   .btn-got{padding-inline:16px;font-size:1.25rem}
-}
-@media (max-width:420px){
-  .login .joined{grid-template-columns:1fr;gap:10px}
-  .login .joined .input{border-right:2px solid var(--rule)}
 }

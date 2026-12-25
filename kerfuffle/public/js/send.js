@@ -1,4 +1,5 @@
 import { h, byId, store, problem, busy, clock, span, firstName } from './dom.js';
+import { explain, line } from './status.js';
 import { get, post } from './api.js';
 import { LEVELS, LOUDNESS, channelName, listOf } from './channels.js';
 import { loginForm } from './login-form.js';
@@ -6,10 +7,13 @@ import { loginForm } from './login-form.js';
 const main = byId('main');
 const handle = decodeURIComponent(location.pathname).replace(/^\/@/, '').replace(/\/+$/, '').toLowerCase();
 const SENT = `kf.sent.${handle}`, NAME = 'kf.name';
-const KEEP_MS = 24 * 3600e3;
+const KEEP_MS = 24 * 3600e3, PATIENCE_MS = 5 * 60e3;
 let page, me = null, timer = 0, ticker = 0;
 
 const title = (lines, cls = '') => h('h1', { class: `display focusable ${cls} ${Math.max(...lines.map((l) => l.length)) > 13 ? 'long' : ''}`, tabindex: '-1' }, lines.flatMap((l) => [h('span', { text: l }), ' ']));
+/** 256 random bits as 43 URL-safe characters, the shape the server expects. */
+const randomKey = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
 function layout(left, right, acked = false) {
   main.classList.toggle('is-acked', acked);
   main.replaceChildren(h('section', { class: 'who' }, left), h('section', {}, right));
@@ -30,9 +34,9 @@ async function load() {
     layout(title(['No line']), slot);
     return problem(slot, error, load);
   }
-  document.title = `Get hold of ${page.name} | Kerfuffle`;
+  store.clear((key, sent) => key.startsWith('kf.sent.') && !(Date.now() - sent?.at < KEEP_MS));
   const last = store.get(SENT);
-  if (last && Date.now() - last.at < KEEP_MS) return track(last);
+  if (last) return track(last);
   compose();
 }
 
@@ -47,6 +51,7 @@ function closed() {
 
 function compose(draft = {}) {
   clearTimeout(timer); clearInterval(ticker);
+  document.title = `Get hold of ${page.name} | Kerfuffle`;
   const who = firstName(page.name);
   const left = [title(['Get hold', `of ${who}`]),
     page.channelTypes.length > 0 && !page.paused && h('p', { text: `Your message can reach ${who} by ${listOf(page.channelTypes)}. One “Got it” stops everything and tells you.` }),
@@ -73,6 +78,7 @@ function compose(draft = {}) {
   setLevel(level);
 
   const slot = h('div');
+  let attempt = null;
   const form = h('form', { class: 'compose', novalidate: true, onsubmit: async (e) => {
     e.preventDefault();
     const text = body.value.trim(), name = known || from.value.trim();
@@ -80,7 +86,11 @@ function compose(draft = {}) {
       if (!text) { body.setAttribute('aria-invalid', 'true'); body.focus(); throw new Error('Write a message first. There is nothing to send yet.'); }
       if (!name) { from.setAttribute('aria-invalid', 'true'); from.focus(); throw new Error(`Add your name, so ${who} knows who is asking.`); }
       if (!known) store.set(NAME, name);
-      const { id, statusToken } = await post(`/api/p/${encodeURIComponent(handle)}/send`, { body: text, loudness: level, fromName: name });
+      // The same message keeps its key, so trying again after a dropped connection cannot send it twice.
+      const draft = { body: text, loudness: level, fromName: name }, same = JSON.stringify(draft);
+      if (attempt?.same !== same) attempt = { same, statusToken: randomKey() };
+      const { id, statusToken } = await post(`/api/p/${encodeURIComponent(handle)}/send`, { ...draft, statusToken: attempt.statusToken });
+      attempt = null;
       const sent = { id, statusToken, body: text, loudness: level, at: Date.now() };
       store.set(SENT, sent);
       track(sent, true);
@@ -99,28 +109,10 @@ const HEADS = {
   trying: (who) => [`Trying`, who],
   held: () => ['Held for', 'quiet hours'],
   acked: () => ['Got it.'],
+  waiting: (who) => ['Sent.', `Over to ${who}`],
   unanswered: () => ['No answer', 'yet'],
   failed: () => ['It did not', 'get through'],
 };
-function explain(state, who, held, sent) {
-  if (state === 'acked') return `${who} has seen your message. Everything still waiting was cancelled.`;
-  if (state === 'unanswered') return `It was delivered, but ${who} has not tapped “Got it”. Nothing more will be sent. If they answer later, it shows here.`;
-  if (state === 'failed') return `Every channel turned the message down, so ${who} has not received it. The reasons are on the board.`;
-  if (held) return `${who} is not to be disturbed right now. Your message has not been sent yet. It goes out at ${clock(held)}.`;
-  return `This page updates by itself. You can close it and come back: the answer will be here${sent.loudness === 'nudge' ? '' : ', and one “Got it” stops the rest'}.`;
-}
-function line(d) {
-  const time = d.at ? clock(d.at) : '';
-  if (d.state === 'waiting') {
-    if (d.reason === 'quiet_hours') return [`Held until ${time}`, null];
-    return [d.at && new Date(d.at) - Date.now() > 5000 ? `Due ${time}` : 'Next', d.reason];
-  }
-  if (d.state === 'sending') return ['Sending', null];
-  if (d.state === 'sent') return [`Sent ${time}`, null];
-  if (d.state === 'failed') return ['Failed', d.reason || 'The provider would not accept it and gave no reason.'];
-  return ['Not needed', null];
-}
-
 function track(sent, fresh = false) {
   clearTimeout(timer); clearInterval(ticker);
   const who = firstName(page.name);
@@ -135,7 +127,9 @@ function track(sent, fresh = false) {
 
   function draw(s) {
     const held = s.state === 'trying' && s.deliveries.length && s.deliveries.every((d) => d.state === 'waiting' && d.reason === 'quiet_hours') ? s.deliveries[0].at : null;
-    const face = held ? 'held' : s.state;
+    // Everything can be sent within a second. Nobody has failed to answer until they have had time to.
+    const patient = s.state === 'unanswered' && Date.now() - sent.at < PATIENCE_MS;
+    const face = held ? 'held' : patient ? 'waiting' : s.state;
     if (shown !== face) {
       shown = face;
       const acked = s.state === 'acked';
@@ -145,13 +139,13 @@ function track(sent, fresh = false) {
       if (acked) { head.firstChild.focus({ preventScroll: true }); if (!fresh || scrollY > 200) scrollTo({ top: 0 }); }
       else if (fresh) { scrollTo({ top: 0 }); head.firstChild.focus({ preventScroll: true }); }
     }
-    const text = explain(s.state, who, held, sent);
+    const text = explain(patient ? { ...s, state: 'waiting' } : s, who, held, sent);
     if (note.textContent !== text) note.textContent = text;
     replyBox.replaceChildren(...(s.reply ? [h('div', { class: 'reply' }, h('p', {}, h('b', { text: `${who} says` })), h('p', { text: s.reply }))] : []));
     const start = sent.at, end = s.ackedAt ? new Date(s.ackedAt) : null;
-    const tick = () => { elapsed.textContent = end ? `answered in ${span(end - start)}` : s.state === 'trying' && !held ? span(Date.now() - start) : `written ${clock(start)}`; };
+    const tick = () => { elapsed.textContent = end ? `answered in ${span(Math.max(1000, end - start))}` : (s.state === 'trying' || patient) && !held ? span(Date.now() - start) : `written ${clock(start)}`; };
     clearInterval(ticker); tick();
-    if (s.state === 'trying' && !held) ticker = setInterval(tick, 1000);
+    if ((s.state === 'trying' || patient) && !held) ticker = setInterval(tick, 1000);
     // The second round is one row while it is all still to come, or all called off.
     const second = s.deliveries.filter((d) => d.round > 1), whole = second.length > 1 && second.every((d) => d.state === second[0].state) && ['waiting', 'cancelled'].includes(second[0].state);
     const rows = whole ? [...s.deliveries.filter((d) => !(d.round > 1)), { ...second[0], type: null }] : s.deliveries;
@@ -166,12 +160,13 @@ function track(sent, fresh = false) {
     let next = 0;
     try {
       const s = await get(`/api/status/${encodeURIComponent(sent.id)}?token=${encodeURIComponent(sent.statusToken)}`);
+      if (!list.isConnected) return; // they have moved on to writing another
       misses = 0; problem(slot); draw(s);
       const age = Date.now() - sent.at;
-      if (s.state === 'trying') next = age < 60e3 ? 1500 : age < 600e3 ? 4000 : 20000;
-      else if (s.state === 'unanswered') next = 20000;
+      if (s.state === 'trying' || s.state === 'unanswered') next = age < 60e3 ? 1500 : age < 600e3 ? 4000 : 20000;
       else if (s.state === 'acked' && !s.reply && s.ackedAt && Date.now() - new Date(s.ackedAt) < 300e3) next = 4000; // a reply can follow the tap
     } catch (error) {
+      if (!list.isConnected) return;
       if (error.status === 404 || error.status === 403) { store.drop(SENT); return problem(slot, `This message can no longer be followed. ${error.message}`); }
       misses += 1;
       problem(slot, `Lost sight of your message, not the message itself. ${error.message}`, poll);

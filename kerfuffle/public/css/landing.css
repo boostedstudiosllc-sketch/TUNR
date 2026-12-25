@@ -64,6 +64,9 @@ section>h2,.levels-head h2{font-size:clamp(3.5rem,9.5vw,8.5rem)}
   .levels-head,.score article,.last{grid-template-columns:minmax(0,1fr)}
   .score svg{justify-self:start}
   .rules{grid-template-columns:1fr 1fr}
+  .ledger{grid-template-columns:1fr}
+  .ledger>div+div{padding-left:0;border:0;border-top:2px solid}
+  .ledger li{font-size:1.75rem}
   .score .w-kerfuffle{font-size:11.4vw}
 }
 @media (max-width:480px){.rules{grid-template-columns:1fr;gap:18px}.last .btn{width:100%}}

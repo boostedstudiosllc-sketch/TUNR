@@ -27,7 +27,7 @@ async function load() {
   } }, h('b', { text: 'Got it' }), h('span', { text: 'Stops every channel' }));
   main.replaceChildren(
     h('div', { class: 'ack-msg' },
-      h('p', { class: 'ack-from' }, `From ${m.fromName}`, !m.fromHandle && h('small', { text: 'Not signed in, so the name is only what they typed.' })),
+      h('p', { class: 'ack-from' }, `From ${m.fromName}`, !m.fromHandle && h('small', { text: 'They have no page here, so the name is only what they typed.' })),
       h('h1', { class: m.body.length > 130 ? 'long' : '', text: m.body })),
     h('div', { class: 'ack-hit' }, slot, got));
 }
