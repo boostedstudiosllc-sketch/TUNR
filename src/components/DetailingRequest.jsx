@@ -1,26 +1,59 @@
-import { useEffect, useState } from "react";
-import { DETAIL_TIERS, DETAIL_ADDONS, DETAIL_SPONSORS, requestDetail } from "../lib/feedback.js";
+import { useEffect, useMemo, useState } from "react";
+import {
+  DETAIL_TIERS,
+  DETAIL_ADDONS,
+  DETAIL_SPONSORS,
+  bookDetail,
+  loadDetailSettings,
+  loadDetailBusy,
+  loadMyDetailBookings,
+  cancelDetailBooking,
+} from "../lib/feedback.js";
+import {
+  DEFAULT_DETAIL_SETTINGS,
+  settingsFromRow,
+  detailMinutes,
+  durationLabel,
+  openDaysLabel,
+  monthCells,
+  daySlots,
+  dayLabel,
+  shortDayLabel,
+  monthLabel,
+  currentMonth,
+  shiftMonth,
+} from "../lib/detailRules.js";
+import { parseLocal } from "../lib/dates.js";
 import { loadVehicles } from "../lib/store.js";
 import Sheet, { sheetTitle, muted, label, field, bigButton, quietButton } from "./Sheet.jsx";
 
 const carName = (c) => [c.year, c.make, c.model].filter(Boolean).join(" ");
 
-// Boosted Detailing has no website or booking page, so people ask for a
-// detail here. It lands in the admin inbox (061_detailing_requests_and_shirt.sql)
-// and the reply comes back as an alert.
+// Book Boosted Detailing: pick a detail, then a day on the calendar and a
+// start time. Only the open weekdays can be picked (Thursday to Saturday for
+// now); the other days still show, greyed out, so opening more later is just
+// a setting (181_detail_bookings.sql). The booking also lands in the admin
+// inbox, and replies come back as an alert.
 export default function DetailingRequest({ user, onClose, onToast, onNeedAccount }) {
   const [service, setService] = useState("Deep Clean");
   const [addons, setAddons] = useState([]);
   const [cars, setCars] = useState([]);
   const [car, setCar] = useState("");
-  const [when, setWhen] = useState("");
+  const [settings, setSettings] = useState(DEFAULT_DETAIL_SETTINGS);
+  const [month, setMonth] = useState(() => currentMonth());
+  const [busyTimes, setBusyTimes] = useState([]);
+  const [day, setDay] = useState(null);
+  const [start, setStart] = useState(null);
+  const [mine, setMine] = useState([]);
+  const [calError, setCalError] = useState("");
   const [area, setArea] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState(null);
+  const minutes = detailMinutes(service, addons);
 
   useEffect(() => {
     if (!user) return;
@@ -30,45 +63,120 @@ export default function DetailingRequest({ user, onClose, onToast, onNeedAccount
         if (list[0]) setCar(carName(list[0]));
       })
       .catch((e) => setError(e.message));
+    loadMyDetailBookings(user.id)
+      .then(setMine)
+      .catch((e) => setError(e.message));
   }, [user?.id]);
 
+  useEffect(() => {
+    loadDetailSettings()
+      .then((row) => row && setSettings(settingsFromRow(row)))
+      .catch((e) => setCalError(e.message));
+  }, []);
+
+  // Taken times for the month on screen (a day either side for time zones).
+  function loadBusyMonth() {
+    const [y, m] = month;
+    const from = parseLocal(`${y}-${String(m).padStart(2, "0")}-01T00:00`);
+    const [ny, nm] = shiftMonth(month, 1);
+    const to = parseLocal(`${ny}-${String(nm).padStart(2, "0")}-02T00:00`);
+    setCalError("");
+    return loadDetailBusy(from, to)
+      .then(setBusyTimes)
+      .catch((e) => setCalError(e.message));
+  }
+  useEffect(() => {
+    if (user) loadBusyMonth();
+  }, [user?.id, month[0], month[1]]);
+
+  const cells = useMemo(() => monthCells(month[0], month[1], settings, new Date(), busyTimes, minutes), [month, settings, busyTimes, minutes]);
+  const slots = useMemo(() => (day ? daySlots(day, minutes, busyTimes, settings) : []), [day, minutes, busyTimes, settings]);
+
+  // A longer detail can push the picked time past closing or into a booking.
+  useEffect(() => {
+    if (start && !slots.some((s) => s.open && s.start.getTime() === start.getTime())) setStart(null);
+  }, [slots]);
+
+  const thisMonth = currentMonth();
+  const lastMonth = currentMonth(new Date(Date.now() + settings.maxDaysAhead * 864e5));
+  const atFirst = month[0] * 12 + month[1] <= thisMonth[0] * 12 + thisMonth[1];
+  const atLast = month[0] * 12 + month[1] >= lastMonth[0] * 12 + lastMonth[1];
+
   async function send() {
+    if (!start) {
+      setError("Pick a day and a start time on the calendar first.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
-      const extras = addons.length ? `Add-ons: ${addons.join(", ")}` : "";
-      await requestDetail({ service, car, when, area, phone, email, notes: [extras, notes.trim()].filter(Boolean).join("\n") });
-      setSent(true);
-      onToast("🧽 Request sent");
+      await bookDetail({ service, addons, car, start, area, phone, email, notes: notes.trim() });
+      setSent(start);
+      onToast("🧽 Detail booked");
     } catch (e) {
       setError(e.message);
+      // Someone may have just taken it: show the latest.
+      loadBusyMonth();
     } finally {
       setBusy(false);
     }
   }
 
+  async function cancel(b) {
+    if (!window.confirm(`Cancel your ${b.service} on ${dayLabel(new Date(b.starts_at))}?`)) return;
+    try {
+      await cancelDetailBooking(b.id);
+      setMine((list) => list.filter((x) => x.id !== b.id));
+      onToast("Booking cancelled");
+      loadBusyMonth();
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
   return (
-    <Sheet onClose={onClose} label="Request a detail" zIndex={320}>
-      <div style={sheetTitle}>🧽 REQUEST A DETAIL</div>
+    <Sheet onClose={onClose} label="Book a detail" zIndex={320}>
+      <div style={sheetTitle}>🧽 BOOK A DETAIL</div>
       {!user ? (
         <>
-          <div style={{ ...muted, marginTop: 6 }}>Sign in to send Boosted Detailing a request. We reply right here in the app.</div>
+          <div style={{ ...muted, marginTop: 6 }}>Sign in to book Boosted Detailing. We confirm right here in the app.</div>
           <button className="action-btn" onClick={onNeedAccount} style={{ ...bigButton, marginTop: 14 }}>SIGN IN</button>
         </>
       ) : sent ? (
         <>
           <div style={{ ...muted, color: "var(--n-dddddd)", marginTop: 6 }}>
-            Thanks! Boosted Detailing has your request and will reply with a time and price. You'll get
-            an alert, and you can see the reply in Settings → Contact us.
+            You're booked for <b>{dayLabel(sent)} at {timeLabelOf(sent)}</b>. Boosted Detailing will confirm the
+            final price before starting. You'll get an alert if anything changes, and replies show in Settings →
+            Contact us. To cancel, open Book a detail again.
           </div>
           <button className="action-btn" onClick={onClose} style={{ ...bigButton, marginTop: 14 }}>DONE</button>
         </>
       ) : (
         <>
           <div style={{ ...muted, marginTop: 4 }}>
-            Tell us what you need and we'll get back to you with a time and price. Your{" "}
+            Pick your detail, then a day and time. Your{" "}
             <b style={{ color: "var(--a-3cabfd)" }}>10% TUNR discount</b> is included automatically.
           </div>
+
+          {mine.length > 0 && (
+            <div style={{ marginTop: 14 }}>
+              <div style={label}>YOUR BOOKING{mine.length > 1 ? "S" : ""}</div>
+              {mine.map((b) => (
+                <div key={b.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", marginBottom: 6, borderRadius: 12, background: "var(--n-121212)", border: "1px solid #0080F0" }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 16, fontWeight: 900, color: "var(--n-f0f0f0)", fontFamily: "'Barlow Condensed', sans-serif", letterSpacing: 0.5 }}>
+                      {dayLabel(new Date(b.starts_at))} · {timeLabelOf(new Date(b.starts_at))}
+                    </div>
+                    <div style={{ ...muted, fontSize: 12.5 }}>
+                      {b.service}
+                      {b.addons?.length ? ` + ${b.addons.join(", ")}` : ""} · {b.car}
+                    </div>
+                  </div>
+                  <button onClick={() => cancel(b)} style={{ ...chip, color: "var(--a-f87171)" }}>Cancel</button>
+                </div>
+              ))}
+            </div>
+          )}
 
           <div style={{ ...label, marginTop: 14 }}>PICK A DETAIL</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -105,7 +213,7 @@ export default function DetailingRequest({ user, onClose, onToast, onNeedAccount
               );
             })}
             <button onClick={() => setService("Not sure yet")} aria-pressed={service === "Not sure yet"} style={{ ...chip, ...(service === "Not sure yet" ? chipOn : {}), alignSelf: "flex-start" }}>
-              Not sure yet: help me pick
+              Not sure yet: help me pick (we hold 3 hours)
             </button>
           </div>
 
@@ -123,6 +231,91 @@ export default function DetailingRequest({ user, onClose, onToast, onNeedAccount
           </div>
           <div style={{ ...muted, fontSize: 12, marginTop: 6 }}>Prices are for cars; SUVs and trucks are a little more. We confirm the final price before we start.</div>
 
+          <div style={{ ...label, marginTop: 16 }}>PICK A DAY</div>
+          <div style={{ ...muted, fontSize: 12.5, marginBottom: 8 }}>
+            Open {openDaysLabel(settings.openDays)}. Other days are unavailable for now. This detail takes about{" "}
+            {durationLabel(minutes)}.
+          </div>
+          <div style={{ padding: 10, borderRadius: 14, background: "var(--n-101010)", border: "1px solid var(--n-222222)" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+              <button aria-label="Previous month" disabled={atFirst} onClick={() => setMonth((m) => shiftMonth(m, -1))} style={{ ...navBtn, opacity: atFirst ? 0.3 : 1 }}>‹</button>
+              <div style={{ fontSize: 17, fontWeight: 900, letterSpacing: 1, color: "var(--n-f0f0f0)", fontFamily: "'Barlow Condensed', sans-serif" }}>
+                {monthLabel(month[0], month[1]).toUpperCase()}
+              </div>
+              <button aria-label="Next month" disabled={atLast} onClick={() => setMonth((m) => shiftMonth(m, 1))} style={{ ...navBtn, opacity: atLast ? 0.3 : 1 }}>›</button>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
+              {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
+                <div key={i} style={{ textAlign: "center", fontSize: 11, fontWeight: 800, letterSpacing: 1, color: settings.openDays.includes(i) ? "var(--a-3cabfd)" : "var(--n-555555)", padding: "2px 0 4px" }}>
+                  {d}
+                </div>
+              ))}
+              {cells.map((c, i) =>
+                !c ? (
+                  <div key={`b${i}`} />
+                ) : (
+                  <button
+                    key={c.key}
+                    disabled={!c.open}
+                    aria-pressed={day === c.key}
+                    aria-label={`${dayLabel(c.key)}${c.open ? "" : `, ${WHY[c.why]}`}`}
+                    onClick={() => {
+                      setDay(c.key);
+                      setStart(null);
+                    }}
+                    style={{
+                      ...dayCell,
+                      ...(c.open ? dayOpen : dayShut),
+                      ...(day === c.key ? dayOn : {}),
+                      ...(c.today && day !== c.key ? { boxShadow: "inset 0 0 0 1px var(--n-555555)" } : {}),
+                    }}
+                  >
+                    <span style={{ textDecoration: c.why === "closed" ? "line-through" : "none" }}>{c.day}</span>
+                    {c.why === "full" && <span style={{ display: "block", fontSize: 8.5, letterSpacing: 0.5 }}>FULL</span>}
+                  </button>
+                )
+              )}
+            </div>
+            <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 10, fontSize: 11.5, color: "var(--n-8a94a3)" }}>
+              <span><span style={{ ...legendDot, background: "rgba(0,128,240,0.25)", borderColor: "#0080F0" }} /> Open</span>
+              <span><span style={{ ...legendDot }} /> Unavailable</span>
+            </div>
+          </div>
+          {calError && (
+            <div role="alert" style={{ ...muted, color: "var(--a-f87171)", marginTop: 8 }}>
+              {calError}{" "}
+              <button onClick={loadBusyMonth} style={{ ...chip, minHeight: 28, padding: "4px 10px" }}>TRY AGAIN</button>
+            </div>
+          )}
+
+          {day && (
+            <>
+              <div style={{ ...label, marginTop: 14 }}>PICK A START TIME · {dayLabel(day).toUpperCase()}</div>
+              {slots.some((t) => t.open) ? (
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {slots.map((t) => {
+                    const on = start && start.getTime() === t.start.getTime();
+                    return (
+                      <button
+                        key={t.label}
+                        disabled={!t.open}
+                        aria-pressed={!!on}
+                        onClick={() => setStart(t.start)}
+                        style={{ ...chip, ...(on ? chipOn : {}), ...(t.open ? {} : { opacity: 0.35, textDecoration: "line-through", cursor: "not-allowed" }) }}
+                      >
+                        {t.label}
+                        {t.taken ? " · booked" : ""}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div style={{ ...muted, fontSize: 13 }}>No start times left that day for a detail this long. Try another day.</div>
+              )}
+              <div style={{ ...muted, fontSize: 12, marginTop: 6 }}>Done by {settings.dayEnd === "18:00" ? "6 PM" : settings.dayEnd}. Times are Atlanta time.</div>
+            </>
+          )}
+
           <div style={{ ...label, marginTop: 14 }}>YOUR CAR</div>
           {cars.length > 1 && (
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
@@ -135,8 +328,6 @@ export default function DetailingRequest({ user, onClose, onToast, onNeedAccount
           )}
           <input style={field} maxLength={80} placeholder="Year, make and model" value={car} onChange={(e) => setCar(e.target.value)} />
 
-          <div style={{ ...label, marginTop: 14 }}>WHEN WORKS FOR YOU? (OPTIONAL)</div>
-          <input style={field} maxLength={120} placeholder="e.g. weekends, weekdays after 5" value={when} onChange={(e) => setWhen(e.target.value)} />
 
           <div style={{ ...label, marginTop: 14 }}>YOUR AREA (OPTIONAL)</div>
           <input style={field} maxLength={80} placeholder="e.g. Marietta" value={area} onChange={(e) => setArea(e.target.value)} />
@@ -169,8 +360,8 @@ export default function DetailingRequest({ user, onClose, onToast, onNeedAccount
           <div style={{ ...muted, fontSize: 12, marginTop: 8 }}>🧾 After your detail, upload the receipt in Perks → Points for ⭐ points.</div>
 
           {error && <div role="alert" style={{ ...muted, color: "var(--a-f87171)", marginTop: 10 }}>{error}</div>}
-          <button className="action-btn" disabled={busy} onClick={send} style={{ ...bigButton, marginTop: 14, opacity: busy ? 0.6 : 1 }}>
-            {busy ? "SENDING…" : "SEND REQUEST"}
+          <button className="action-btn" disabled={busy || !start} onClick={send} style={{ ...bigButton, marginTop: 14, opacity: busy || !start ? 0.6 : 1 }}>
+            {busy ? "BOOKING…" : start ? `BOOK ${shortDayLabel(day).toUpperCase()} · ${timeLabelOf(start)}` : "PICK A DAY AND TIME"}
           </button>
           <button className="action-btn" onClick={onClose} style={{ ...quietButton, marginTop: 8 }}>CANCEL</button>
         </>
@@ -192,3 +383,12 @@ const chip = {
   fontFamily: "'Barlow Condensed', sans-serif",
 };
 const chipOn = { border: "1px solid #0080F0", color: "var(--a-3cabfd)", background: "rgba(0, 128, 240,0.12)" };
+
+const timeLabelOf = (d) => new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }).format(d);
+const WHY = { closed: "unavailable", past: "already passed", too_soon: "too soon to book", too_far: "not open for booking yet", full: "fully booked" };
+const navBtn = { width: 36, height: 36, borderRadius: 18, border: "1px solid var(--n-2a2a2a)", background: "var(--n-161616)", color: "var(--n-f0f0f0)", fontSize: 20, fontWeight: 900, cursor: "pointer" };
+const dayCell = { minHeight: 40, borderRadius: 10, fontSize: 15, fontWeight: 800, fontFamily: "'Barlow Condensed', sans-serif", padding: 0, lineHeight: 1.1 };
+const dayOpen = { background: "rgba(0,128,240,0.12)", border: "1px solid rgba(0,128,240,0.55)", color: "var(--n-f0f0f0)", cursor: "pointer" };
+const dayShut = { background: "transparent", border: "1px solid var(--n-1a1a1a)", color: "var(--n-555555)", cursor: "not-allowed" };
+const dayOn = { background: "#0080F0", border: "1px solid #0080F0", color: "white" };
+const legendDot = { display: "inline-block", width: 10, height: 10, borderRadius: 3, border: "1px solid var(--n-2a2a2a)", marginRight: 5, verticalAlign: -1 };

@@ -69,7 +69,7 @@ export default function BoostedPage({ onOpenPerks, user, onToast, onNeedAccount 
               <button onClick={() => openInvites()} style={chip}>🎁 Invite friends</button>
             )}
             {b.contact_form && (
-              <button onClick={() => setRequesting(true)} style={{ ...chip, ...chipHot }}>🧽 Request a detail</button>
+              <button onClick={() => setRequesting(true)} style={{ ...chip, ...chipHot }}>🧽 Book a detail</button>
             )}
             {webLink(b.booking_url) && <a href={webLink(b.booking_url)} target="_blank" rel="noreferrer" style={{ ...chip, ...chipHot }}>📅 Book</a>}
             {webLink(b.website) && <a href={webLink(b.website)} target="_blank" rel="noreferrer" style={chip}>🌐 Website</a>}

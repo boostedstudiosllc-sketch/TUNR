@@ -50,6 +50,7 @@ import LocalShopsAdmin from "./LocalShopsAdmin.jsx";
 import TicketsAdmin from "./TicketsAdmin.jsx";
 import MeetClaimsAdmin from "./MeetClaimsAdmin.jsx";
 import FoundMeetsAdmin from "./FoundMeetsAdmin.jsx";
+import DetailBookingsAdmin from "./DetailBookingsAdmin.jsx";
 import { failWith } from "../lib/toast.js";
 
 const PAGES = {
@@ -66,6 +67,7 @@ const PAGES = {
   ticketsAdmin: "Tickets",
   meetClaims: "Meet claims",
   foundMeets: "Found meets",
+  detailBookings: "Detailing bookings",
   email: "Email",
   password: "Password",
   points: "Points & rewards",
@@ -441,6 +443,7 @@ export default function SettingsScreen({
                 <Row icon="📥" label="Inbox" sub="Contact messages and suggestions" onClick={() => open("inbox")} />
                 <Row icon="🏁" label="Boosted businesses" sub="Edit the Boosted Studios page" onClick={() => open("boostedAdmin")} />
                 <Row icon="🔎" label="Found meets" sub="Meets and shows found online, to add or dismiss" onClick={() => open("foundMeets")} />
+                <Row icon="🧽" label="Detailing bookings" sub="Boosted Detailing appointments and which days are open" onClick={() => open("detailBookings")} />
                 <Row icon="📸" label="Instagram import" sub="Meets from @tunr.app's posts, added by themselves" onClick={() => open("instagramImport")} />
                 <Row icon="🎮" label="TUNR Rush" sub="Game on/off, daily goal, points, boosts, traffic" onClick={() => open("rushAdmin")} />
                 <Row icon="📊" label="Insights" onClick={() => open("insights")} />
@@ -572,6 +575,8 @@ function SubPage({ page, user, profile, account, onToast, onCohostChange, onFoll
       return <PromotionsAdmin onToast={onToast} />;
     case "membershipAdmin":
       return <MembershipAdmin onToast={onToast} />;
+    case "detailBookings":
+      return <DetailBookingsAdmin onToast={onToast} />;
     case "foundMeets":
       return <FoundMeetsAdmin onToast={onToast} onOpenLink={onFollow} />;
     case "boostAdmin":

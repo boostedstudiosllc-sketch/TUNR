@@ -137,3 +137,76 @@ export async function answerFeedback(id, reply) {
   const { error } = await supabase.rpc("answer_feedback", { p_id: id, p_reply: reply });
   if (error) throw new Error(friendlyWriteError(error, "Couldn't send your reply."));
 }
+
+// ---- Boosted Detailing appointments (181_detail_bookings.sql) ----
+
+export async function loadDetailSettings() {
+  if (!supabase) return null;
+  const { data, error } = await supabase.from("detail_booking_settings").select("*").eq("id", 1).maybeSingle();
+  if (error) throw new Error(withReason("Couldn't load the detailing calendar.", error));
+  return data;
+}
+
+// Busy times only (never who), for greying out taken start times.
+export async function loadDetailBusy(from, to) {
+  if (!supabase) return [];
+  const { data, error } = await supabase.rpc("detail_busy", { p_from: from.toISOString(), p_to: to.toISOString() });
+  if (error) throw new Error(withReason("Couldn't load which times are taken.", error));
+  return data || [];
+}
+
+export async function bookDetail({ service, addons, car, start, area, phone, email, notes }) {
+  if (!supabase) throw new Error("Booking needs an account.");
+  const { data, error } = await supabase.rpc("book_detail", {
+    p_service: service,
+    p_addons: addons || [],
+    p_car: car,
+    p_start: start.toISOString(),
+    p_area: area || null,
+    p_phone: phone || null,
+    p_reply_email: email || null,
+    p_notes: notes || null,
+    p_device: deviceLabel(),
+  });
+  if (error) throw new Error(friendlyWriteError(error, "Couldn't book that time."));
+  return data;
+}
+
+export async function loadMyDetailBookings(userId) {
+  if (!supabase || !userId) return [];
+  const { data, error } = await supabase
+    .from("detail_bookings")
+    .select("id, service, addons, car, starts_at, ends_at, status")
+    .eq("user_id", userId)
+    .eq("status", "booked")
+    .gt("ends_at", new Date().toISOString())
+    .order("starts_at");
+  if (error) throw new Error(withReason("Couldn't load your bookings.", error));
+  return data || [];
+}
+
+export async function cancelDetailBooking(id) {
+  if (!supabase) throw new Error("Not connected.");
+  const { error } = await supabase.rpc("cancel_detail_booking", { p_id: id });
+  if (error) throw new Error(friendlyWriteError(error, "Couldn't cancel that booking."));
+}
+
+// Admins: every upcoming booking, with the member's contact details.
+export async function loadDetailBookingsAdmin() {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("detail_bookings")
+    .select("id, user_id, service, addons, car, area, phone, reply_email, notes, starts_at, ends_at, status, created_at")
+    .eq("status", "booked")
+    .gt("ends_at", new Date().toISOString())
+    .order("starts_at")
+    .limit(200);
+  if (error) throw new Error(withReason("Couldn't load detailing bookings.", error));
+  return data || [];
+}
+
+export async function setDetailOpenDays(days) {
+  if (!supabase) throw new Error("Not connected.");
+  const { error } = await supabase.rpc("set_detail_open_days", { p_days: days });
+  if (error) throw new Error(friendlyWriteError(error, "Couldn't change the open days."));
+}

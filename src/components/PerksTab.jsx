@@ -447,7 +447,7 @@ export function PerkCard({ perk, revealed, onReveal, user, onNeedAccount, onRequ
         ) : onRequest ? (
           <>
             <button className="action-btn" onClick={onRequest} style={unlockButton}>
-              🧽 REQUEST A DETAIL
+              🧽 BOOK A DETAIL
             </button>
             <div style={{ fontSize: 11.5, color: "var(--n-777777)", marginTop: 6, fontFamily: "'Barlow', sans-serif" }}>
               Send a request in the app and we'll reply with a time and price. Your discount is included.
