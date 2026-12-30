@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { FLYER_SCHEMA, buildUserText, normalizeFlyer } from "../api/_lib/flyer.js";
 import { createHandler } from "../api/_routes/read-flyer.js";
-import { flyerToDraft } from "../src/lib/flyer.js";
+import { flyerToDraft, eventCover } from "../src/lib/flyer.js";
 
 const NOW = new Date("2026-10-12T16:00:00Z");
 const SUPA = "https://proj.supabase.co";
@@ -233,4 +233,18 @@ test("the year is always the current year; month and day come from the flyer", (
   assert.equal(normalizeFlyer({ is_meet: true, date: "2026-01-09" }, dec).date, "2027-01-09");
   assert.equal(normalizeFlyer({ is_meet: true, date: "2026-12-31" }, dec).date, "2026-12-31");
   assert.equal(normalizeFlyer({ is_meet: true, date: "2026-02-05" }, dec).date, "2026-02-05");
+});
+
+test("a meet's cover is its flyer wherever one exists, then the host photo, else none", () => {
+  const flyer = "https://tunr-gules.vercel.app/flyers/a.jpg";
+  const photo = `${SUPA}/storage/v1/object/public/event-photos/${UID}/1.jpg`;
+  assert.deepEqual(eventCover({ flyerUrl: flyer, photoUrl: photo }), { url: flyer, flyer: true });
+  assert.deepEqual(eventCover({ flyerUrl: flyer }), { url: flyer, flyer: true });
+  assert.deepEqual(eventCover({ photoUrl: photo }), { url: photo, flyer: false });
+  assert.deepEqual(eventCover({ flyerUrl: "", photoUrl: photo }), { url: photo, flyer: false });
+  // No picture at all → null, so the card draws the placeholder car.
+  assert.equal(eventCover({}), null);
+  assert.equal(eventCover({ flyerUrl: null, photoUrl: null }), null);
+  assert.equal(eventCover(null), null);
+  assert.equal(eventCover(undefined), null);
 });

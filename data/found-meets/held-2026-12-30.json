@@ -1,0 +1,39 @@
+{
+  "found_at": "2026-12-30",
+  "note": "Entries from Muse's Dec 18 evening – Dec 30 morning checks that were not loaded into Found meets, and why. Items Muse marked hold/flag but with a full date, time and place were loaded with a ⚠️ flag instead (Apex Wicked Wednesday, SpeedGate Dyno Day). The 'missed' list is meets that were sent in time but had already happened by the time the emails were loaded on Dec 30, so the loader would skip them.",
+  "held": [
+    { "title": "OSM Crew Friday meet (Fri Jan 1)", "why": "UNVERIFIED: New Year's Day edition not confirmed by the host; the weekly series is loaded from Jan 8. Source: https://www.instagram.com/p/DhQd2GdzhI_/" },
+    { "title": "Locals & Legends Weekly (Thu Dec 31)", "why": "Holiday occurrence not confirmed by the host; aggregator projection only. The live weekly series is unchanged." },
+    { "title": "New Year's Day Pizza Cruise'in (Fri Jan 1, Dahlonega)", "why": "UNVERIFIED: aggregator-only, no organizer post. Sources: https://autolnk.autolnkusa.com/e/new-years-day-pizza-cruisein ; https://somo.social/e/crowder-woodstock-ga-1030/similar" },
+    { "title": "Moonlight Society: New Years Final Lap (Wed Dec 30)", "why": "Already in the queue with a CONFLICT flag (end time and route); Muse still marks it CONFLICT. Not loaded again." },
+    { "title": "Acediior Rideout to Buccees (Richmond Hill)", "why": "UNVERIFIED: no date published, meetup 'at 5'. Source: https://www.instagram.com/p/DhLDa9Hhnu1/" },
+    { "title": "Car Nuts and Donuts Alpharetta Cruise-In (Sat Feb 27)", "why": "UNVERIFIED projection from aggregators; no street address or organizer confirmation." },
+    { "title": "Set It Off Car, Truck & Bike Show (Sat Feb 27, Pooler)", "why": "Time CONFLICT (11 AM–7 PM vs 1–7 PM); already held in held-2027.json." },
+    { "title": "Urban Hardware Cruise-In (Sun Feb 28, Alpharetta)", "why": "UNVERIFIED projection; Muse: hold." },
+    { "title": "Petrol & Pastries (Sun Feb 28, Cornelia)", "why": "UNVERIFIED projection of the series; Muse: hold." },
+    { "title": "Prepping And Octane (Sun Jan 3, Morrow, AutoLNK)", "why": "Aggregator copy of the HCD Visuals ride-out with conflicting time and address; the organizer's version is loaded instead." }
+  ],
+  "missed": [
+    { "title": "FastLane x Cobb Friday Night Park N Chill (Dec 18)", "source": "https://www.instagram.com/p/DhGLj56pUfF/" },
+    { "title": "Limitless Friday Night Lights (Dec 18)", "source": "https://www.instagram.com/p/DhGh9KEM75D/" },
+    { "title": "Tuned Ladies Trunk Challenge, Cumming stop (Dec 19)", "source": "https://www.instagram.com/p/DhHOwa9N_SD/" },
+    { "title": "Cobb Car Meets Pop Up Park N Chill (Dec 19)", "source": "https://www.instagram.com/p/DhI7fciM_B_/" },
+    { "title": "Nawfside Saturday Night Lights (Dec 19, address flag)", "source": "https://www.instagram.com/p/DhI34x_Rhrt/" },
+    { "title": "Limitless x YNWA Content After Meet (Dec 19)", "source": "https://www.instagram.com/p/DhIwAPHlviW/" },
+    { "title": "Cars vs Trucks pop-up (Dec 20)", "source": "https://www.instagram.com/p/DhLzHIvh0i_/" },
+    { "title": "Ruined Culture x Legends: Final Banger of the Year (Dec 20)", "source": "https://www.instagram.com/p/DhLozkPSkjF/" },
+    { "title": "Limitless Pop Up Parking Garage Meet (Dec 20)", "source": "https://www.instagram.com/p/DhL2vh6O6yT/" },
+    { "title": "Apex x Nameless Pies & Pistons (Dec 21)", "source": "https://www.instagram.com/p/DhJGG6khAhv/" },
+    { "title": "The Return of 6.4PACE Content Meet (Dec 21)", "source": "https://www.instagram.com/p/DhLgGqsxIox/" },
+    { "title": "Mak and Friends Christmas Cruise (Dec 24)", "source": "https://www.instagram.com/p/DhTctmehLM1/" },
+    { "title": "Nawfside Christmas Night Lights (Dec 25)", "source": "https://www.instagram.com/p/DhYp7zRvo8w/" },
+    { "title": "GentlemenZ Speed VS Style (Dec 26)", "source": "https://www.instagram.com/p/DhLhW2AS2J9/" },
+    { "title": "Nawfside Whataburger x Supercar Saturday (Dec 26)", "source": "https://www.instagram.com/p/DhTjSIOD_bi/" },
+    { "title": "\"Scottie\" memorial balloon release (Dec 26)", "source": "https://www.instagram.com/p/DhTzu27xfBF/" },
+    { "title": "OSM Crew Pop Up (Dec 26)", "source": "(Dec 26 evening check)" },
+    { "title": "Sundays at Wolfpen 2026 Finale (Dec 27)", "source": "(Dec 21 evening check)" },
+    { "title": "Sencillo Truckin Trucks vs Cars (Dec 27, Dalton)", "source": "(Dec 21 evening check)" },
+    { "title": "Limitless x YNWA.TM Late Night Underground (Dec 27)", "source": "https://www.instagram.com/p/DhdjFUdxYtV/" },
+    { "title": "Limitless Taco Tuesday (Dec 29)", "source": "https://www.instagram.com/p/DhiePA6BxF2/" }
+  ]
+}

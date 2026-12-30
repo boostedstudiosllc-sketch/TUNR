@@ -2,9 +2,11 @@ import usePop from "./usePop.js";
 import { VIBES } from "../data/events.js";
 import ProfileBadge from "./Badge.jsx";
 import { displayDate, displayTime, startsInLabel, isHappeningNow } from "../lib/dates.js";
+import { eventCover } from "../lib/flyer.js";
 import IssueFlag from "./IssueFlag.jsx";
 
 export default function MeetCard({ event, rsvp, onOpen, onRsvp, onOpenHost, now, index = 0 }) {
+  const cover = eventCover(event); // the flyer first, else the host photo
   const color = VIBES[event.vibe] || "#0080F0";
   const going = rsvp === "going";
   const interested = rsvp === "interested";
@@ -34,16 +36,16 @@ export default function MeetCard({ event, rsvp, onOpen, onRsvp, onOpenHost, now,
           background: `linear-gradient(135deg, ${color}22, var(--n-0a0a0a) 65%)`,
         }}
       >
-        {event.photoUrl || event.flyerUrl ? (
+        {cover ? (
           <img
-            src={event.photoUrl || event.flyerUrl}
+            src={cover.url}
             alt=""
             loading="lazy"
             style={{
               width: "100%",
               height: "100%",
               objectFit: "cover",
-              objectPosition: event.photoUrl ? "center" : "top",
+              objectPosition: cover.flyer ? "top" : "center",
               display: "block",
             }}
           />

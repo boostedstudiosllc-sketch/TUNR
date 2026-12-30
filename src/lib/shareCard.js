@@ -1,4 +1,5 @@
 import { frame } from "./driveRules.js";
+import { eventCover } from "./flyer.js";
 
 // Share cards: a branded picture of a meet, a car or a part for sale, made
 // on the phone (canvas), for the Share sheet (ShareSheet.jsx): Save, Copy
@@ -25,7 +26,7 @@ export function cardContent(kind, data, { origin = "", now = Date.now() } = {}) 
       sub: [e.when, e.city].filter(Boolean).join(" · "),
       lines: [e.location ? `📍 ${e.location}` : "", e.host ? `Hosted by ${e.host.startsWith("@") ? e.host : `@${e.host}`}` : ""].filter(Boolean),
       chips: [e.vibe, going > 0 ? `${going} going` : "", e.verified ? "✓ Verified host" : ""].filter(Boolean),
-      image: e.photoUrl || e.flyerUrl || null,
+      image: eventCover(e)?.url || null,
       link: `${origin}/m/${e.slug || e.id}`,
       accent: "#0080F0",
       footer,

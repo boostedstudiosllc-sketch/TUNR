@@ -21,3 +21,13 @@ export function flyerToDraft(flyer, draft) {
   put("description", flyer.description);
   return { draft: next, filled };
 }
+
+// The picture on the front of a meet (its card and the top of its page).
+// The organizer's flyer wins wherever there is one, because it carries the
+// meet's look and details; the host's photo is used when there's no flyer,
+// and null means neither, so the screen draws the placeholder car.
+export function eventCover(event) {
+  if (event?.flyerUrl) return { url: event.flyerUrl, flyer: true };
+  if (event?.photoUrl) return { url: event.photoUrl, flyer: false };
+  return null;
+}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { loadProfile, hasBackend, getPerson, loadMyCohostInvites, loadProfileCounts } from "../lib/store.js";
+import { eventCover } from "../lib/flyer.js";
 import { useAccount } from "../lib/account.js";
 import { loadPosts, loadPersonClubs, kindLabel } from "../lib/community.js";
 import { displayDate, displayTime, isPast, sortKey } from "../lib/dates.js";
@@ -568,7 +569,7 @@ function MeetsPanel({ events, rsvps, filter, onFilter, onOpenMeet }) {
         <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
           {rows.map((e) => {
             const past = isPast(e, now);
-            const photo = e.photoUrl || e.flyerUrl;
+            const photo = eventCover(e)?.url;
             return (
               <button
                 key={e.id}

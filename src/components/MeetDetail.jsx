@@ -1,5 +1,6 @@
 import { webLink } from "../lib/safeUrl.js";
 import { activeTheme } from "../lib/theme.js";
+import { eventCover } from "../lib/flyer.js";
 import { useEffect, useState } from "react";
 import { VIBES } from "../data/events.js";
 import { displayDate, displayTime, isPast, isHappeningNow, nextOccurrence } from "../lib/dates.js";
@@ -100,6 +101,7 @@ export default function MeetDetail({
   // The share card (Save / Copy Image / Copy Link / Share to…).
   const [sharing, setSharing] = useState(false);
   const [zoom, setZoom] = useState(null);
+  const cover = eventCover(event); // the flyer first, else the host photo
   function share() {
     track("meet_shared", { eventId: event.id });
     setSharing(true);
@@ -148,23 +150,23 @@ export default function MeetDetail({
             background: `linear-gradient(135deg, ${color}26, var(--n-0a0a0a) 70%)`,
           }}
         >
-          {event.photoUrl || event.flyerUrl ? (
+          {cover ? (
             // Tap the picture to see all of it (the top of the page only shows
             // a strip, and a flyer's fine print is unreadable there).
             <button
               type="button"
-              onClick={() => setZoom(event.photoUrl || event.flyerUrl)}
+              onClick={() => setZoom(cover.url)}
               aria-label="Open the picture full screen"
               style={{ display: "block", width: "100%", height: "100%", padding: 0, border: "none", background: "none", cursor: "zoom-in" }}
             >
               <img
-                src={event.photoUrl || event.flyerUrl}
+                src={cover.url}
                 alt=""
                 style={{
                   width: "100%",
                   height: "100%",
                   objectFit: "cover",
-                  objectPosition: event.photoUrl ? "center" : "top",
+                  objectPosition: cover.flyer ? "top" : "center",
                   display: "block",
                 }}
               />
@@ -381,6 +383,8 @@ export default function MeetDetail({
           )}
 
           {!locked && event.flyerUrl && <Flyer url={event.flyerUrl} title={event.title} />}
+          {/* The flyer took the top spot, so the host's own photo shows here. */}
+          {!locked && event.flyerUrl && event.photoUrl && <Flyer url={event.photoUrl} title={event.title} label="PHOTO" />}
 
           <div style={{ display: "flex", gap: 8, marginTop: 16, flexWrap: "wrap" }}>
             {event.tags.map((tag) => (
@@ -681,14 +685,14 @@ function StatBox({ label, value, sub }) {
 }
 
 // The organizer's flyer, whole. Tap for full screen to read the fine print.
-function Flyer({ url, title }) {
+function Flyer({ url, title, label = "FLYER" }) {
   const [open, setOpen] = useState(false);
   return (
     <div style={{ marginTop: 16 }}>
-      <div style={{ fontSize: 11, color: "var(--n-555555)", letterSpacing: 2, marginBottom: 8 }}>FLYER</div>
+      <div style={{ fontSize: 11, color: "var(--n-555555)", letterSpacing: 2, marginBottom: 8 }}>{label}</div>
       <button
         onClick={() => setOpen(true)}
-        aria-label="Open the flyer full screen"
+        aria-label={`Open the ${label.toLowerCase()} full screen`}
         style={{
           display: "block",
           width: "100%",
@@ -702,7 +706,7 @@ function Flyer({ url, title }) {
       >
         <img
           src={url}
-          alt={`Flyer for ${title}`}
+          alt={`${label === "FLYER" ? "Flyer" : "Photo"} for ${title}`}
           loading="lazy"
           style={{ width: "100%", maxHeight: 520, objectFit: "contain", display: "block" }}
         />
