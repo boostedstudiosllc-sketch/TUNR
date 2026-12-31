@@ -1,4 +1,4 @@
--- 182: the Jan 3 special displays land on the existing Caffeine & Octane meet,
+-- 182 and 183: the Jan 3 special displays land on the existing Caffeine & Octane meet,
 -- once, and nothing else changes. The live row only exists in production, so
 -- this runs the same statement against a stand-in with that id.
 begin;
@@ -21,12 +21,19 @@ do $$ begin
      where id = 'ab580236-c177-4e51-b2a8-c926363bf1e6'
        and description is not null
        and position('Classic JDM and Chevy Trucks' in description) = 0;
+    -- 183
+    update public.events
+       set description = description || E'\n\nAlso on Jan 3: DDATL Exotics'' Classic Supercar Collection (Ferrari F40, Lamborghini Countach and dozens of exotics), and a Butler Tire vendor booth.'
+     where id = 'ab580236-c177-4e51-b2a8-c926363bf1e6'
+       and description is not null
+       and position('Classic Supercar Collection' in description) = 0;
   end loop;
 end $$;
 
 select tests.eq((select description from public.events where id = 'ab580236-c177-4e51-b2a8-c926363bf1e6'),
-  E'America''s largest monthly car show.\n\nSun Jan 3, 2027: special displays of Classic JDM and Chevy Trucks (flyers above).',
-  'the displays are added to the existing meet''s description, once');
+  E'America''s largest monthly car show.\n\nSun Jan 3, 2027: special displays of Classic JDM and Chevy Trucks (flyers above).'
+  || E'\n\nAlso on Jan 3: DDATL Exotics'' Classic Supercar Collection (Ferrari F40, Lamborghini Countach and dozens of exotics), and a Butler Tire vendor booth.',
+  'both detail updates are added to the existing meet''s description, once each, in order');
 select tests.eq((select flyer_url from public.events where id = 'ab580236-c177-4e51-b2a8-c926363bf1e6'),
   'https://tunr-gules.vercel.app/flyers/caffeine-octane-chevy-trucks-jan3.jpg', 'its flyer stays');
 select tests.eq((select count(*)::int from public.events), (select n from before_count), 'no second event is made');

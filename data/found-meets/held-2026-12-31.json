@@ -1,0 +1,13 @@
+{
+  "found_at": "2026-12-31",
+  "note": "Entries from Muse's Dec 30 evening, Dec 31 morning and Dec 31 evening checks that were not loaded into Found meets, and why. Standing holds from held-2026-12-30.json are unchanged (Locals & Legends Dec 31, OSM Crew Jan 1, Moonlight Society Dec 30 CONFLICT, Pizza Cruise Dahlonega Jan 1).",
+  "held": [
+    { "title": "ATL Legends: New Years Eve Park N' Chill (Thu Dec 31, 11 PM-1 AM)", "why": "UNVERIFIED: no address published ('DM for location'), nothing to put on the map. Source: https://www.instagram.com/p/DhlUsgzh4qJ/" }
+  ],
+  "missed": [
+    { "title": "Limitless x YNWA.TM Cars vs Trucks (Wed Dec 30, 8-11 PM, 471 Northolt Pkwy, Suwanee)", "source": "https://www.instagram.com/p/Dhlkx_jll1N/" }
+  ],
+  "not_flyers": [
+    { "title": "Butler Tire at Caffeine & Octane (Jan 3)", "why": "Vendor booth photo, not a flyer; kept as a note only. Source: https://www.instagram.com/p/DhmEEe8Bigi/" }
+  ]
+}
