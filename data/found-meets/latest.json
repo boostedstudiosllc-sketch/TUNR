@@ -1,29 +1,22 @@
 {
  "found_at": "2027-01-01",
- "source": "Muse meet check Jan 1, 2027 morning (direct upload). Sencillo Performance & Truckin New Years Party is held (address dropped day of, no city) and left out.",
+ "source": "Muse meet check Jan 1, 2027 evening (direct upload), loaded after the Jan 1 morning check.",
  "meets": [
   {
-   "kind": "cruise",
-   "ends_local": "2027-01-01T20:00",
-   "host": "@gt_fly_ for Loud Culture Park & Chill Car Meets",
-   "instagram": "gt_fly_",
-   "details": "Feeder cruise to tonight's Loud Culture Park & Chill in Athens (Wing Stop, 122 Alps Rd, 8-11 PM). Meet up 7:00 PM, leave 7:30 PM. All cars and bikes welcome.",
+   "kind": "meet",
+   "ends_local": "2027-01-02T00:00",
+   "host": "Nawfside with Limitless",
+   "instagram": "nawfside.tm_",
+   "details": "New Years Park 'N' Chill. At the spot with permission: no revving, no hooning.",
    "source_name": "Instagram via Muse",
-   "title": "Cruise to Loud Culture Meet (Jefferson to Athens)",
-   "starts_local": "2027-01-01T19:00",
-   "location": "Jefferson Speedway, 115 Speedway Dr, Jefferson, GA 30549",
-   "city": "Jefferson, GA",
-   "source_url": "https://www.instagram.com/p/DhorVAyRbw9/",
-   "flyer_url": "https://tunr-gules.vercel.app/flyers/loud-culture-cruise-jefferson-jan1.jpg"
+   "title": "Nawfside x Limitless: New Years Park 'N' Chill",
+   "starts_local": "2027-01-01T21:00",
+   "location": "1860 Atkinson Rd, Lawrenceville, GA",
+   "city": "Lawrenceville, GA",
+   "source_url": "https://www.instagram.com/p/DhqY9x2JM2P/",
+   "flyer_url": "https://tunr-gules.vercel.app/flyers/nawfside-new-years-park-n-chill-jan1.jpg",
+   "flag": "The flyer prints '9PM - 12PM' (a typo); the host's caption says 9 PM - 12 AM, so it ends at midnight."
   }
  ],
- "corrections": [
-  {
-   "title": "Loud Culture Park & Chill (Athens)",
-   "starts_local": "2027-01-01T20:00",
-   "fields": {
-    "note": "Feeder cruise from Jefferson Speedway (115 Speedway Dr, Jefferson): meet up 7:00 PM, leave 7:30 PM, queued separately as 'Cruise to Loud Culture Meet (Jefferson to Athens)'. https://www.instagram.com/p/DhorVAyRbw9/"
-   }
-  }
- ]
+ "corrections": []
 }
