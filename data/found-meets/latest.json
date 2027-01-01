@@ -1,57 +1,28 @@
 {
- "found_at": "2026-12-31",
- "source": "Muse meet checks Dec 30 evening (email), Dec 31 morning (email) and Dec 31 evening (direct upload). Limitless x YNWA.TM Cars vs Trucks (Wed Dec 30) had already happened when these were loaded and is left out.",
+ "found_at": "2027-01-01",
+ "source": "Muse meet check Jan 1, 2027 morning (direct upload). Sencillo Performance & Truckin New Years Party is held (address dropped day of, no city) and left out.",
  "meets": [
   {
-   "kind": "meet",
-   "ends_local": null,
-   "host": "@tempted.kami with SpeedGate Motorsports and Peak Performance Media",
-   "instagram": "tempted.kami",
-   "details": "S2 EP3 Automotive New Year Party: food, drinks and cars, 7 PM until whenever (no end time published). No drinking and driving, please call an Uber.",
+   "kind": "cruise",
+   "ends_local": "2027-01-01T20:00",
+   "host": "@gt_fly_ for Loud Culture Park & Chill Car Meets",
+   "instagram": "gt_fly_",
+   "details": "Feeder cruise to tonight's Loud Culture Park & Chill in Athens (Wing Stop, 122 Alps Rd, 8-11 PM). Meet up 7:00 PM, leave 7:30 PM. All cars and bikes welcome.",
    "source_name": "Instagram via Muse",
-   "title": "Automotive New Years House/Yard Party",
-   "starts_local": "2026-12-31T19:00",
-   "location": "5852 Sunflower Ct, Ellenwood, GA",
-   "city": "Ellenwood, GA",
-   "source_url": "https://www.instagram.com/p/DhmBZHCH-Nt/",
-   "flyer_url": "https://tunr-gules.vercel.app/flyers/automotive-new-years-yard-party-dec31.jpg",
-   "flag": "House/yard party at a home address the organizer posted publicly. Decide whether a residential party belongs in the public listings before approving."
-  },
-  {
-   "kind": "meet",
-   "ends_local": "2027-01-01T01:00",
-   "host": "Limitless with Nawfside and YNWA.TM",
-   "instagram": "limitless.tm_",
-   "details": "New Years Eve car meet. Good cars, good people and a new year together; APD will be notified before the event. No revving, no burnouts, no drama, and absolutely no drinking and driving.",
-   "source_name": "Instagram via Muse",
-   "title": "Limitless Countdown Party: New Years Eve Car Meet",
-   "starts_local": "2026-12-31T21:00",
-   "location": "1200 Spring St NW, Atlanta, GA",
-   "city": "Atlanta, GA",
-   "source_url": "https://www.instagram.com/p/DhntK5khETh/",
-   "flyer_url": "https://tunr-gules.vercel.app/flyers/limitless-countdown-party-nye-dec31.jpg"
-  },
-  {
-   "kind": "meet",
-   "ends_local": "2027-01-14T21:00",
-   "host": "Gearbox Paddock Club",
-   "instagram": "gearboxpaddockclub",
-   "details": "Second Gear Social, a midweek meet on the front patio. Japanese cars in the spotlight (Skylines, Supras, RX-7s, NSXs, Miatas); all makes and models welcome. Details: gearboxpaddock.club",
-   "source_name": "Instagram via Muse",
-   "title": "Gearbox Paddock Club Second Gear Social: Japanese Night",
-   "starts_local": "2027-01-14T18:30",
-   "location": "Gearbox Paddock Club, 440 Interstate N Pkwy, Atlanta, GA 30339",
-   "city": "Atlanta, GA",
-   "source_url": "https://www.instagram.com/p/DhlEwIaKP_h/",
-   "flyer_url": "https://tunr-gules.vercel.app/flyers/gearbox-japanese-night-jan14.jpg"
+   "title": "Cruise to Loud Culture Meet (Jefferson to Athens)",
+   "starts_local": "2027-01-01T19:00",
+   "location": "Jefferson Speedway, 115 Speedway Dr, Jefferson, GA 30549",
+   "city": "Jefferson, GA",
+   "source_url": "https://www.instagram.com/p/DhorVAyRbw9/",
+   "flyer_url": "https://tunr-gules.vercel.app/flyers/loud-culture-cruise-jefferson-jan1.jpg"
   }
  ],
  "corrections": [
   {
-   "title": "Caffeine and Octane ATL",
-   "starts_local": "2027-01-03T09:00",
+   "title": "Loud Culture Park & Chill (Athens)",
+   "starts_local": "2027-01-01T20:00",
    "fields": {
-    "note": "Special displays this edition: Classic JDM, Chevy Trucks, and DDATL Exotics' Classic Supercar Collection (Ferrari F40, Lamborghini Countach and dozens of exotics, led by @rammjaeger; https://www.instagram.com/p/DhmN7tfA0hX/). Butler Tire has a vendor booth (https://www.instagram.com/p/DhmEEe8Bigi/). Ride-outs from Jonesboro and Morrow are queued separately."
+    "note": "Feeder cruise from Jefferson Speedway (115 Speedway Dr, Jefferson): meet up 7:00 PM, leave 7:30 PM, queued separately as 'Cruise to Loud Culture Meet (Jefferson to Athens)'. https://www.instagram.com/p/DhorVAyRbw9/"
    }
   }
  ]
