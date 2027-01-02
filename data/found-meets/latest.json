@@ -1,21 +1,22 @@
 {
- "found_at": "2027-01-01",
- "source": "Muse meet check Jan 1, 2027 evening (direct upload), loaded after the Jan 1 morning check.",
+ "found_at": "2027-01-02",
+ "source": "Muse meet check Jan 2, 2027 morning (direct upload), loaded after the Jan 1 evening check.",
  "meets": [
   {
    "kind": "meet",
-   "ends_local": "2027-01-02T00:00",
-   "host": "Nawfside with Limitless",
-   "instagram": "nawfside.tm_",
-   "details": "New Years Park 'N' Chill. At the spot with permission: no revving, no hooning.",
+   "ends_local": null,
+   "host": "South Georgia Classic Car Club (SGCCC)",
+   "instagram": "sgccc1984",
+   "details": "First Saturday Cruise In at Hog 'N' Bones Breakfast & BBQ. Details: www.sgccc.org",
    "source_name": "Instagram via Muse",
-   "title": "Nawfside x Limitless: New Years Park 'N' Chill",
-   "starts_local": "2027-01-01T21:00",
-   "location": "1860 Atkinson Rd, Lawrenceville, GA",
-   "city": "Lawrenceville, GA",
-   "source_url": "https://www.instagram.com/p/DhqY9x2JM2P/",
-   "flyer_url": "https://tunr-gules.vercel.app/flyers/nawfside-new-years-park-n-chill-jan1.jpg",
-   "flag": "The flyer prints '9PM - 12PM' (a typo); the host's caption says 9 PM - 12 AM, so it ends at midnight."
+   "title": "SGCCC First Saturday Cruise In",
+   "starts_local": "2027-01-02T08:00",
+   "location": "Hog 'N' Bones Breakfast & BBQ, 1001 St. Augustine Rd, Valdosta, GA",
+   "city": "Valdosta, GA",
+   "source_url": "https://www.instagram.com/p/DhsHZr6GwrI/",
+   "flyer_url": "https://tunr-gules.vercel.app/flyers/sgccc-first-saturday-cruise-in-jan2.jpg",
+   "unverified": true,
+   "flag": "End time unknown: the flyer says only 8 AM and the caption is empty. Don't add an end time unless the host posts one."
   }
  ],
  "corrections": []
